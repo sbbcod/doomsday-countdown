@@ -1,0 +1,251 @@
+# engine.js part 1
+b3a76f78d1	Mom is quiet for a long time, then says: "You never lied, not even as a kid. Mom believes you."
+fc7dfad3e9	She promises to come over on the evening of day 5 with rice and cured meat from home.
+27b607f83c	"Son, are you under too much stress at work? Why don't you come home for a few days?"
+91bc927566	Mom's voice is full of worry.
+4dd73dc9fe	Dad stubs out his cigarette: "Fine. Tell me how many boards you need; I'll get them from the plant."
+1256377041	He promises to come over the night before the end, and bring his tools.
+5b877d44b2	"Nonsense! Why isn't it on the news?" Dad hangs up.
+288467d4d6	A-Jie scratches his head: "I don't get it, but I believe you, bro!"
+3964cccd3f	He slaps the pickup keys into your hand: "Drive it whenever you want these next few days."
+bbbcef3e54	"Bro, have you been reading too many web novels?" A-Jie roars with laughter.
+4ef4e2a27c	Lin Xiao's hands are shaking: "Three died in our department this week... the autopsy reports were sealed. I'm coming with you."
+ff59fdac4e	She'll find a way to bring some medicine out of the hospital.
+f08fb65e8c	"There's no such thing, medically speaking." Lin Xiao pushes up her glasses. "You should see a psychiatrist."
+93cdf37c04	Uncle Zhou nods, his eyes sharp as a blade: "Twelve years in the army, I've seen a lot. What do you need me to do?"
+9a7f0f6c94	With his help, upgrading the safehouse will go faster.
+80b4fd8560	Uncle Zhou gives you one look, says nothing, and closes the door.
+e65c175ecc	Second Uncle freezes, half believing: "...Really? Then maybe I'll... stock up a bit?"
+86c4209b36	"Hahahaha!" Second Uncle laughs till he cries. "I always said there was something wrong with your head! I'm telling the family group right now!"
+9055301b3c	For the first time, Zhang Wei looks serious: "...Bro, don't scare me."
+a19f311ead	"The end of the world? Hahaha, just wait, I'm screenshotting this for the group chat!"
+646c954bcd	"Mom, keep more rice and medicine at home lately, don't ask why." Mom grumbles that you nag too much, but agrees.
+2ce810189a	You ask Dad to fix up the doors and windows at home. He mutters "making trouble for nothing", but picks up his toolbox.
+64e76b524f	"Don't travel far lately, and keep extra fuel at the shop." A-Jie says "got it", sounding a little puzzled.
+1ebb03f5dc	"If strange patients show up at the hospital, protect yourself." Lin Xiao says she'll be careful.
+04242df883	"Uncle Zhou, things aren't safe lately; keep some extra food." Uncle Zhou looks at you for a long moment and nods.
+d664ec3000	boss "The Skinflint"
+af5e7fe564	Company
+bb8dd07fd0	Company
+57f0d744e5	Slack off at work
+2f75bd555c	Daily pay + overtime
+2e1dae84ab	At your desk, you watch your coworkers argue red-faced over a PowerPoint, and it all feels absurd.
+635399a97e	Your boss spends half an hour promising the moon in a meeting; you write a full page of hoarding lists in your notebook.
+3e480e3c25	Bank credit loan
+5c51c2425a	Private car
+36db7567e0	E-bike
+c6d08c1c74	Warehouse full:
+ab4d6e8a96	won't fit and had to be thrown away.
+661b8ba9c4	:
+6a82719102	...luckily, not much was lost.
+326d98684a	The supplies in your pocket space are safe.
+6ef568bed8	:
+ddad64936e	: points
+627611236d	—— Day 1 ——
+3d5a7c5043	You're a
+fbac3772c8	.
+2c0d70e107	[
+a604dbd246	]
+df3c4d608d	 [
+56cf2c9109	]
+92e83659e3	The bank will lend you up to
+f4d9f83e56	The bank won't lend you money
+af655b759d	Renting
+4fc0e0f354	No car
+ae4114aa5e	Savings
+65d641f6d4	· credit limit
+388a8128c9	[Doomsday Survival System] bound.
+c5347ce205	A global zombie virus outbreak has been detected 5 days from now.
+427109e5d9	Host, begin preparations immediately.
+c8280a56ee	You sit bolt upright in bed. ...Was that in your head?
+7791801370	Your phone screen is lit: Monday, 08:00. Traffic outside, the breakfast stall downstairs calling out the same as always.
+f2696ef699	The Host need not doubt.
+5097c6e0c3	This System issues daily quests. Complete them to earn [points], and trade them for cheat abilities in the [System Shop].
+cf8ee9c72b	Starter gift: 100 points credited.
+4c6bc3b5f3	Starter gift
+c87e10a78b	You stare at the blue panel floating in your mind for a long time.
+efb2a90d18	Then you smile. Mortgage? Credit app? Credit cards? — In five days, those are just numbers.
+36eb0797c4	Tip: each day has 12 hours, 08:00–20:00, and every action takes time. Warehouse space, money and time are all limited; you'll have to choose.
+30cea747f5	You can't do that right now
+00746f9cdb	Already done
+f52cb6b6ed	Needs a truck or pickup
+b3a822f6ca	Not enough time today
+352c2d6c6c	No action points left today
+2d006c37ec	Not enough money
+bbf8b45f38	Scavenging power
+1b29c37abc	.
+e784283f93	[
+17515a6efd	]
+40a7ca5718	Today's System quests:
+1d72867fb2	(
+3a3a13e9d7	points)
+3b3c58094a	Quest complete:
+19290f80e0	(points
+0ee0815001	)
+78d88a29cb	Reward:
+0790717f12	points
+5650c75036	System quest:
+709f941d65	(within 3 days,
+bdc54f5f7d	points)
+f898533eaa	Quest failed:
+48e3a5bd85	Redeemed
+5dd28ebd8d	Prep phase only
+edfa4fcf87	Only after the outbreak
+9e07ce8373	Can't redeem right now
+a91f9c6154	Redeem "
+2b11bcf453	" first
+1e0e85b9bb	Already used today
+732dd38f40	No damage
+1d55241f10	Not enough warehouse space
+e6a62f821a	Not enough points
+59deb946fe	Redeemed [
+aaea93e87d	] (
+26f2df93ac	points)
+321de2d947	Lottery win
+7259853d30	You bought a lottery ticket with the numbers the System gave you.
+3b927d8d57	A flash of blue light, and every crack in the doors and windows closes up.
+91df7dfd25	You sprinkle the potion around the doors and windows. The human smell in the air fades.
+f4465e9450	The appraisal card is in your bag: tap someone under "Team" to see through them.
+058a0f39c1	Redeemed: [
+e329ff01b4	]
+9340050898	Got an [Access Shard] (
+b78a89a63d	)
+c57f1ade78	...Access complete. On day
+876eee1a90	, you'll know everything.
+83b0ad5b81	Collect 3 shards and you might learn the truth about the System.
+2f5b88bd10	Got [Access Shard] ×1 (
+6ef02df4ca	)
+233524dc28	Source:
+def75437ba	Salary
+2aa6b2fc1b	Progress payment
+9bbc78c7f2	Income
+36c6b3adb3	Pocket money
+09928d878f	(
+6f7b1e10fd	)
+ecae919579	Sales commission
+0820532bc4	The client signs on the spot. Watching the commission come in, you think: this is probably the last apartment you'll ever sell.
+ecc83bbbc6	Writing inspiration
+da8c4f5601	Brought back
+d327a9977f	.
+7709b0bbd7	Collect payment
+7f7175da80	In the client's office, the project manager holds his teacup: "Money's a bit tight lately, just wait a little, just wait."
+7bdea2564c	Final payment of
+d2a30ffd44	, already six months late.
+2095d7a7b2	Wear him down
+47894e5101	60% chance to get it all back, otherwise only half
+a56a9021ca	Bring twenty workers to block his door
+e0bda9c96a	You'll definitely get it, but the workers take ¥8,000 for their trouble
+b705b5929e	"20% off, pay today"
+bf786d3bbe	Guaranteed
+a3f7a6cb51	Forget it, come back another day
+283bddb458	Takes no time
+bfd4831c77	Final project payment
+42cdc7ea08	You sit in his office all afternoon until the ashtray is full. He finally gives in.
+d6cb11bf10	Final project payment (half)
+1e19738173	"Half now, the rest next month." You know there is no next month.
+c841b1d291	Final project payment (minus the workers' cut)
+b0d07f5019	Twenty workers in hard hats line up at the door; finance transfers the money in five minutes. The workers say "stick with the boss and you eat well".
+2133fa378d	Final project payment (20% off)
+7b71658a80	He grins like he got a bargain. You grin too — in five days his money is paper.
+4398180b49	Sell
+954988ca96	Supercar
+7331b1c544	The dealer walks around your supercar five times and offers half price. When you sign, his hand is shakier than yours.
+35c653b309	The used car dealer circles your car three times and lowballs you brutally. You sign without blinking.
+492f721633	Your resignation letter is written. How do you want to hand it in?
+3b26fdfa28	Resign gracefully
+e1edb27d51	Get your final pay
+94c9f353ff	Slap the letter on your
+01864cb96e	's face
+ef340bfad7	Only get
+d5ea5ea432	, but it feels great (points +15)
+6b7712fdce	Think it over
+a0cb6d206c	HR handles the paperwork and politely says "best of luck in the future".
+a5345b8218	Final pay
+9a5753abc7	"SLAP!" The resignation letter lands on your
+886f6c0c43	's shiny, greasy face.
+b47c9acea4	The whole office falls silent. With everyone watching, you walk out with your head held high.
+6ff4090021	Final pay (mostly docked)
+4ac432ee6a	The peak of life
+7021b00d74	Over budget or too much to carry
+d525c94b46	...but by then the end of the world will have come.
+3ede1ea523	.
+091b52f184	Order placed:
+80bcf11565	, total
+0a2a59af27	. Expected on day
+036ce4af5c	∅
+741e411a94	at
+e422327993	bought:
+de5877e8f6	, spent
+b872c4d655	.
+c44d4bb137	(Uncle Zhou helped a lot and saved you time)
+0c624dd14a	done.
+0598f4e2d7	.
+9e3671c53f	An afternoon of banging and every window is boarded up. Defense
+09d16a2396	.
+378b3e76fd	Welding sparks fly everywhere; the steel plates seal the windows tight. Defense
+ae45ddcf19	You find a detached house with a yard on the edge of town. The landlord can't stop grinning when you pay a full year up front.
+2fb83aa5b9	You find an unused civil-defense shelter and pay a crew to renovate it overnight. The thick concrete walls give you a strange sense of safety.
+cd82ae4218	You drive back to your hometown 80 km away. The gate of the old family house creaks open; the well water is as cold as ever.
+ced318348d	The old gatekeeper at the bankrupt machine factory takes the money and hands you a huge ring of keys: "Use it however you like, nobody wants it anyway."
+c7143f8324	You buy a used steel fishing boat from a fisherman and have it taken out to anchor mid-river. Water on every side — for the first time, you sleep soundly.
+b6d9e45da7	th-floor penthouse duplex worth ¥8 million. The owner is rushing abroad and keeps cutting the rent. You have workers seal off every stairwell above floor 30.
+0d4bd07694	You moved into
+ed82980750	.
+5741618c39	No car, so you had to hire movers (¥2,000); it took 2 extra hours.
+f980b51f17	New base:
+d14346802e	(base defense
+2aeba705c0	, warehouse
+53de843b88	slots)
+b2e3135b42	will come to your safehouse before the end.
+8fe4202758	With Lin Xiao's help, there's no limit on how many antibiotics you can buy.
+519623ec0a	Tell them the truth
+4fefb3c4b9	If it works, they'll join your team
+a9d7b6e84e	Success rate about
+2190607db1	.
+96c9187204	Drop a hint: get them to stock up
+b24102a11f	Family will make some preparations of their own; you might be reunited after the end
+5ae0dd9ac9	They'll make some preparations of their own and might come to you after the end
+9e1a7de466	Ask to borrow money
+f38b111e13	, but they'll laugh at you
+813e6ee388	about
+08afba7834	Just chat
+e9f38cd4e2	Stamina
+93f52c277a	:
+b3d1ebef42	They already believe you.
+5d0ec8cd1f	You've already told them
+4efd2eaffd	times.
+e04c35b931	You meet
+c06ae0ae1d	and, gathering your courage, tell them everything: the System, the countdown, the end of the world in five days.
+d1b3ec0b2f	You drop a few vague warnings.
+453eca3985	Second Uncle grudgingly transfers ¥5,000, then posts in the family group: "Young people these days, no savings at all."
+a4ad0a1365	Mom withdraws everything from her savings book: "Take it, take all of it, buy whatever you need."
+0b9030c706	Mom transfers ¥20,000 without a word: "Did something happen? Don't hide it from Mom."
+73e1cf76f8	A-Jie sends ¥10,000 straight away: "Between brothers, who's talking about loans?"
+467c9447fa	's loan
+d465679116	You chat with
+262019b4bd	for a while. One last ordinary day — that's nice too.
+92514741d9	Sore all over, but you can feel your body getting stronger. Max stamina +10, max health +10.
+e98e7b8bfd	You learn to stop bleeding, bandage wounds and do CPR. First aid +1.
+ba0d31ec4a	The coach throws you a hundred times; the hundred and first time, you throw him. Fighting +1.
+68c3a4f2a7	You spend the afternoon practicing drifts and reversing on a muddy road out of town. Driving +1.
+e4225d3c2f	It's late.
+20061ec3d9	Quest not completed:
+62f5c4d82b	Sunny
+9f682de734	Cloudy
+9c3b7649d6	Overcast
+d9d12b52c2	Light rain
+068de9f297	Fog
+5a11e0ae36	—— Day
+93a896a425	——
+38765dd644	Delivery notice: your order is delayed by a day.
+dc22c2cc7b	(no room for it, so someone walked off with it)
+2e5fc4c0ce	Delivery arrived:
+b09e4e5aa3	The supermarket limits every item to 4 today.
+8df36219e4	On the eve of the end,
+7304080641	arrives at your safehouse with their luggage.
+86c9e25596	One online order will never arrive.
+88aaaba4a1	—— THE END BEGINS ——
+72d79b0df2	Survival phase begins.
+cb0e72908b	Every night, each person uses food and water, and the base uses power
+3c4681f226	Each day you have
+a230238fd1	action points: scavenge, fortify, heal, rest...

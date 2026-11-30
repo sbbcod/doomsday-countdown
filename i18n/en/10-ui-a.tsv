@@ -1,0 +1,201 @@
+# ui.js part 1
+577228e1e0	(
+5ed4c7935e	)
+1caa84b3d3	· limit
+4da5ee4dda	· have
+94a38d175e	slots
+aac51baede	(after the end!)
+fbad916796	· deliveries are backed up, may be late
+2a926b98c6	(
+03cc7a69a5	slots already on the way)
+09f429c8ca	Arrives: day
+bf415481b2	∅
+06cd1685fb	· room for
+3111d4190b	slots
+fccf1f26ae	You can carry up to
+d3e0d5f50b	slots this trip · warehouse space left
+db62cd42bf	slots
+0e96e964aa	Never mind
+6c8068ec5e	Check out (takes
+fee0fc1681	h)
+3c8cf7bf93	Total
+fdf489b10d	balance
+65236ecfea	Space
+c3c9a750a8	slots
+0d83d11db7	:
+0b563cc7d5	New ending unlocked!
+aff39aa75e	Ending ·
+f794a16294	Total score
+63b7d3025f	Zombies killed
+d4d20b97f7	times
+e096d353e2	System quests completed
+23bfadc278	∅
+855eb1fc03	Companions lost
+75c2cf4bbd	∅
+481da445f7	Money raised before the end
+8569fb75a0	Play again
+c07a541929	· redeemed
+4edc8cea70	times
+8e2719b2d2	30% off today
+dc3d5875a5	Redeem
+17c8c59e53	points
+0c02ae1263	Cores are crystallized energy formed in zombie brains; only
+c59ea2c1a8	brutes
+3930f0839a	and
+340dfa85bb	have them; you can dig them up on horde nights, at dangerous scavenge sites and from frozen hordes.
+e14efc140e	Absorb
+7b3756162d	cores to awaken / advance an ability. A person can only awaken one.
+2556c3c83e	Another ability awakened
+e055e70e59	Max level
+3e26c59540	:
+6da22326ee	Advance (
+7de493882b	cores)
+af52917fee	Awaken (
+f5a795aadd	cores)
+f2c5f07a8a	(
+a49b1c6deb	)
+ac2cd09c75	Trade cores for points
+8b99db1d25	core → 8 points
+5e75d7a146	Cores you can't use — the System takes them all. You have
+716cb391af	.
+cc90aebd35	All
+4550067b73	Points
+530e71f7ab	Food
+8cee69ca0f	Water
+6a942cf113	Cores
+a782e67f9c	Today is streak day
+422d6cbbf3	:
+991b90569c	Checked in today · streak
+90c8c5badd	days, come back tomorrow
+26cc11aab7	Checked in
+c2dad47c13	Daily check-in
+757f958200	Today's deals (refresh daily)
+4b2301945e	All items
+b1b840e8b7	Points
+e0bb8b268c	 · Cores
+15a6fc49bc	 (earn points from System quests, check-ins and payback moments)
+d6dd53e8e5	Close
+ae49ec3229	Traded
+d6f9cbaad9	cores, points
+f4c28eee6b	Checked in!
+c483217446	???
+ee37fef797	· 🩸infected
+d7c2303e15	, help with their wish
+64f7324550	Still
+24555e0cea	profile pages locked (talk more, raise loyalty
+2bd0549483	)
+49125039f7	Wish:
+6816840fa5	Combat
+2d25269917	· Health
+7eddf01c09	· Together
+f4bd56ac06	days
+1bdaf018bc	Loyalty
+97e4db28cd	Nature
+9323265207	(
+605ef0d982	):
+9fa3675823	Ability:
+92aef3baa7	—
+0d69194382	No ability awakened yet.
+f30f9fc212	Karma
+0cfec1bf42	(
+e1fc1df775	). Rescuing people and sharing food raise it; robbery, trafficking and leaving people to die lower it. Below -30, you're on the road to "Wasteland Tyrant".
+e32ea0a6e4	Host
+c5d9520324	Power
+2072f80dcf	· Health
+7ac91d814a	· Stamina
+4b43d354df	 Cores:
+a5107370c3	.
+fc61d36e5c	Five days ago you were an ordinary office worker. Then the System found you.
+1cb0eaf8d0	Wish:
+b0425a379b	· coming to meet you the night before the end
+5904c73983	· Rationing:
+35678d505f	Solar
+c8c1519664	slots
+889e4f55bb	The warehouse is empty.
+dea92e862f	people · warehouse
+9cbd80e4aa	slots
+7e3e51d9af	Food
+90e70544c7	Lasts
+580307848b	days
+35a6ade2d7	Water
+0da9077560	Power
+1f633399f6	days
+a04da70f66	Bolts
+78fd6d769e	Ammo
+6b45402638	Schedule
+46605289f7	:
+8b9577c3f5	·
+e231a9619c	h left
+43e323f7bb	Doomsday in:
+f773616e0a	d
+a7ff71f6fd	h
+639e53c655	Act
+e80b5d5d9a	"
+ae0b77e63b	Half rations
+3835746f25	Daytime · AP
+b33fb3009c	First evacuation in
+36e0341da5	days
+a776e0444d	Last evacuation in:
+0d5e05974a	days
+369299900f	Tonight is the final night
+5e12bfeb6e	check in, talk with everyone, room chores, work on prisoners
+bcac623f85	Daily Routine
+e0312739fd	 — costs no action points
+6b6862ebc5	Today's routine is all done
+4992dad2d3	[System quests · day
+6101f87d1d	]
+3d3bb65cc8	pts
+5d62cdde86	[System quest]
+dad11189f4	(due day
+3d8bc66a38	)
+4a72af4046	· other
+16a6b6bd8f	Tonight
+dc079fad1a	Defense
+131a7afb05	(structures
+6f7067ef27	· wire
+4f7e714107	· people
+996a1286f9	· lighting
+830fa54945	)
+ce6de7b405	By category
+05dc8b3a1e	By count
+54f78c77e8	By space
+7abcd916fd	By durability
+be41306575	per day
+b14128bc10	fresh:
+63c8c46b92	Food
+bca3c0420c	Lasts
+b618330918	days
+df42901802	Water
+41478b4ba8	days
+aa71019d6e	Self-sufficient
+f72e0dd8f0	enough every day
+93a85b2033	days
+d99e0175d6	Power
+5c0796f24b	Charcoal
+fc407c03b4	Medicine
+c3d7c3fbd9	Parts
+0e03e7f263	people, lasts
+c14b611a29	days
+39cf6df620	Ledger
+5550166511	Rules
+8e4e7846bf	Stash
+c741580686	Broken
+a6f96efb0c	)
+c348111804	, each
+0074a86c24	takes
+146f36559a	slots
+1872ddf835	keep
+fa96fc3368	Nothing in this category.
+4f2e892545	In five days, every slot here will be a matter of life and death.
+3bc7f0926e	Food
+fc847b8863	Water
+62827359dc	and
+ae85476f3c	more
+9b47b0bcdf	Build:
+8e984761bc	Workshop:
+75a0c68b0d	Market trades for:
+fc3b0b6a4d	Everything is at full durability.
+e18beb7732	Repair the most worn one (parts -1, stamina -10,
+1380e30b65	)
+4e912129f5	Durability
+92124bf2b2	Below 50% it loses efficiency, below 20% it can break any time, at 0 it's completely broken.

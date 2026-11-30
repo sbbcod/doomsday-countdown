@@ -1,0 +1,242 @@
+# engine.js part 2
+9fa5a2c637	Night attacks: you hold if defense ≥ zombie strength
+1f477d542a	A horde every 7 days; several disasters over the course of the apocalypse
+550e5ea3ed	You never really know people: not everyone on your team is a good person
+3e357ac4c8	Kill brutes and mutants to dig out cores; absorb them to awaken abilities
+10703e0e00	The apocalypse has four acts: Collapse (days 1-25), Order (26-50), Winter (51-75), Evolution (76-100).
+cd967786fd	The first evacuation is on day 30; the last one is on day 100.
+2b8bd1d598	Survive 100 days — or find an ending of your own.
+f9df4547e2	(
+e9d17b86aa	)
+3745624cc0	Nature:
+7695351417	joined the team!
+213fd1419c	slipped away in the night, taking
+5196bf2f42	portions of food.
+87eef47433	—— Day
+8cfcfb2e84	Acid rain
+223289a661	Deep freeze
+937e4cd8f4	Heatwave
+95919d6037	A light rain; everyone puts buckets outside and catches 2 portions of water.
+fa1826797c	Thick fog. You can't see outside; tonight will be more dangerous.
+63f15b8f9a	The power grid is down. The city goes quiet overnight; only the howling is left.
+ecea5bfa10	The tap water has stopped. From today on, every drop counts.
+1fc4bc43be	(half the pipes froze)
+5827f5d62c	The purifier made
+56706fd578	portions of water.
+1f7d43e799	Supply check-in card: food +2, water +2.
+dfd27cffd8	Spirit spring: water +3, team health +3.
+1f7279571c	Drew
+9263beebb9	portions of water from the well.
+5822afe96c	Boiled river water and got
+b27dffdddd	The rooftop caught
+a49278b86e	portions of rainwater.
+21649810ca	The net off the stern brought up
+1c4f433571	portions of fish.
+88d10e42bd	The rain barrels collected
+bff2d6c60f	The hens laid
+bce16e3431	portions of eggs.
+9bd1b99aa8	No yard: the hens flap around the flat and don't lay a single egg.
+4dc9dea147	Drone recon: tonight's horde is about
+46e145cadd	.
+fb47f6b9d2	(the acid rain ruined half)
+8cb60a8d12	The vegetable plot yielded
+436fca2534	portions of vegetables.
+1eecd3f927	The seedlings are growing; harvest in
+821d3657ba	days.
+8ce1fad28f	Radar: tonight's zombie strength is about
+6df4bd1177	.
+9df3d89e93	HORDE WARNING
+262ffd22b0	A huge horde will pass through tonight, strength about
+d0f3f42367	!
+c4a837ec09	Current defense:
+9ffc31f797	Hidden quest unlocked: [Build a survivor base]
+cd6b532a11	On day 100, if you have:
+a50bf8af9a	6+ teammates
+929c516f17	Vegetable plot level 2+
+026b511d19	3+ base buildings ("Base building")
+18775c67ea	Defense
+02e23ead15	you can choose to stay and become a leader.
+ed683e800c	(This apocalypse has 17 endings. The "Ending Gallery" on the title screen has hints.)
+407f957481	Not enough food!
+7cda95f98e	people short on rations; everyone goes hungry (health
+dd2fbbb95e	).
+57b2928792	Rationing: everyone gets most of a portion; stomachs keep growling.
+c7566cc0a3	In the heatwave, everyone needs half a portion more water.
+71cafb076b	Not enough water! Cracked lips, throats on fire (health
+86b9ea33eb	).
+dc391bd14a	Burning charcoal for heat; the room is nice and warm.
+ea0841b4ff	No power, but the camping lantern is on; there's still a little light.
+8b348cddc4	No power. In the dark, everyone huddles together, listening to the sounds outside.
+44553836f1	The cold cuts to the bone, but luckily everyone is in a sleeping bag.
+191068a4f8	Everyone is shivering with cold (health
+8adf2695be	). Charcoal, power or sleeping bags — you need at least one.
+8dde131ec9	Used up a set of camping stove gas.
+58c3f75922	Everyone shared a
+5b089e50bb	and cracked a smile.
+8ff0ce5ae4	The green light of the healing ability
+7e7d1af427	The medic, following Lin Xiao's notes,
+000773378d	held back
+9b6744bba6	's infection.
+225e1a44ff	took antibiotics; the infection is under control.
+644e851678	's wound infection is getting worse (health -12). Needs antibiotics!
+8b776d2940	The horde is here! A black tide of zombies floods the streets!
+b94685077a	Midnight. The howling downstairs gets closer...
+f3fbd8bf00	Nails scraped the iron door all night.
+0e6c311425	Something in the dark is ramming the door.
+415fcd0d91	hid in the wardrobe and didn't come out all night.
+ce316cdd84	Dug out of the pile of bodies at dawn
+36dbe1938e	barricades were hacked apart.
+91d408d6ad	Set off
+29a5cead69	fire traps.
+73f92166f0	Fired
+c2b461408a	bolts, recovered
+4b11e4289b	at dawn.
+c74e6ac3e5	Fired
+f182faebba	rounds,
+0d5a7fab7d	left.
+80ee0376ce	You charged out to fight hand to hand and got hurt (health
+1e86b4283e	The defenses are badly damaged and need repairs.
+74d9899b5e	The line held! (defense
+6a38a7d62b	zombies
+90430800bb	) Kills:
+7132ca77cd	.
+99f8ccd3c2	Repelled the horde
+5510c95551	The line was broken! (defense
+bd1eda2c98	, but some zombies got into the house.
+f24164a9fe	Everyone fell back into the escape tunnel; losses were halved.
+585ad1f99a	got scratched; the wound is turning black...
+400101469a	Zombies got into the house and destroyed
+e99c3c978c	The Black Tiger Gang used the chaos to steal
+9034dc9a4e	At dawn, the radar shows them pulling back to the south of the city. 🏴 Gang hideout marked.
+cf9b47e0a0	didn't make it...
+7a3b3b4dae	The stand-in puppet in your coat snaps in two with a crack. You come back to life.
+b8db40f4b4	[Stand-in puppet] activated.
+d561a3e191	The Host took a fatal blow; the puppet took it instead.
+0b92e9c7eb	Health restored to 40.
+c3203054e5	Luck like this only comes once.
+1de8139eb9	Night falls.
+04d89f4a42	Morale has hit rock bottom. If this keeps up, everyone will break.
+2cbd575773	The couple sneaked off in the night with some of the supplies.
+b19c3ba936	Xiao Zhou
+00cdb46fb1	Xiao Lin
+c7b2c73a46	Stolen
+cccc3b9daf	Safe
+32f446363a	Risky
+4aa0e016e9	Dangerous
+38ba3a5867	Deadly
+8d29b30b41	plenty
+875825430f	some
+91514e21fc	not much
+edcc39aff1	almost empty
+30ab0dfcb3	· scavenged
+c18ef83ada	times
+7d4f730afe	Danger
+9b8100f8bd	(
+434e553067	) · supplies
+9c56b06a6f	(
+2fd525ce81	)
+343b28e76b	Needs 2 action points
+697d33726c	Never mind, don't go
+20bc2789a5	Your scavenging power:
+7405249e93	(weapons, a flashlight, driving and companions all raise it; you can also tap a place on the radar to go)
+1eca7900d7	You row the dinghy ashore.
+fff8760f54	You climb down the blocked stairwell floor by floor.
+0363e1ddce	Under a 45-degree sun, two steps and you're drenched in sweat.
+e6a686f1fa	The acid rain sizzles on your raincoat. Good thing you wore it.
+09f611e6da	The acid rain burns your skin (health
+4eb78b33e7	). Remember the raincoat next time.
+00cd9a0da0	Fired a few bolts on the way (used
+637e3aafb9	).
+429788e5a1	Fired a few shots (used
+4afa5c883c	rounds); the gunfire drew more zombies.
+0021564a1a	You sneak into
+0bfece0746	.
+d09cd82adf	A few close calls, but nothing serious.
+e4db568ff2	You quietly take out two wandering zombies.
+9e8d05fdb9	Lucky — this place has barely been touched.
+889f6bf21f	A pack of zombies caught you on the way out; you got hurt.
+2416134bec	The horde surrounded you; you dropped most of the loot and barely escaped with your lives.
+01325ed018	This place has been turned upside down; there's not much left to take.
+e73ce37f95	You enter the code Manager Sun gave you; the back storeroom door clicks open.
+f06196e3bb	Food
+1c81fa9607	portions
+f8971fd2e8	Water
+faff0cbc39	portions
+d710122efb	Loot:
+c6fae3aeef	Nothing found.
+f10ab8a5f0	You got hurt (health
+4f336115b6	The wound is turning black... you're infected.
+a6911712e0	In the safe in the director's office, you find a glowing metal plate engraved with "#0427".
+fe1a04f78b	The community hospital safe
+0f0ab3fd1b	Three floors under the research institute, every screen shows the same line: "Observation sample #0427 · Progress 87%".
+4bf7ef921b	Set into the console next to the incubation pods is a shard exactly the color of the System panel in your head.
+47597b3e58	Officer Liu's key opens the armory: a pistol, three boxes of ammo, a stab vest.
+03df90ed9f	From a brute's skull you dug out
+a4cf29bbd0	By the time you got there, the life signal was gone.
+1e0aa4f6a0	A travel-worn stranger stands outside the door.
+d208fffea0	On the way back, you find a survivor inside an overturned bus.
+f2d8289f14	Behind the supermarket freezers, you find someone curled up in a ball.
+571da39e74	Under the footbridge, someone waves a piece of clothing at you.
+a16e33228f	Survivor
+d2e644fc3f	,
+99eb1d3cde	They look like they haven't eaten in days.
+d45e7bf3d1	,
+41457df385	. Combat
+cd20f88e20	.
+ce3e42feb0	(You never really know people. Before you take them home, this is all you can see.)
+49db824003	Take them back
+0f69c12d16	One more pair of hands, one more mouth
+52f97f743e	Give them some food and go separate ways
+8b2f312873	Costs 2 food, points
+bd0d3e3d69	Leave
+05011371d1	Rescued a survivor
+426b64391b	Kindness
+4566d0263d	They take the food and bow deeply to you.
+a089d8ca71	You don't stop.
+220522ada0	Reinforce with 1 board set
+56012eb589	Defense
+727269622e	(repairs damage first)
+085f516189	No boards
+bec603e908	Reinforce with 1 steel plate
+a97b7edcc2	No steel plates
+4d270169e4	Patch by hand with furniture
+f311b886f0	Repair
+f3aa3ea902	damage (current damage
+a069e7125b	)
+b8a5cbde3a	You tear apart a few cabinets and patch the damage. Repaired
+552b838b11	.
+3e29619ae4	,
+c85713ed23	An afternoon of hammering.
+ab258671ea	Defense
+6e1aa35303	: antibiotics stopped the infection
+a35f2ab383	: first-aid kit
+59bc2f5042	: painkillers
+7d52668e59	: common medicine
+666788c0e7	: simple bandage
+9ffd8a201b	;
+9583f08c63	Treatment:
+3bf27ae55b	days until harvest.
+7dbdc570d0	Yield went up.
+5c3d6500ad	You turn the soil, sow and carry water in the yard. Vegetable plot level
+6d27956432	.
+4670b280a4	A clear human voice comes through the static: "...On day thirty, a rescue point will open at the stadium in the east of the city... the Northern bio research institute is the source of the outbreak, stay away..."
+0416443c9f	Picked up a military broadcast
+5fea60ac68	New scavenge site: Bio research institute.
+e002ceeeca	"Copy, copy! Your coordinates are registered; priority rescue on day thirty. Hold on!"
+df6a64a64c	Made contact with the military
+c9c246a3bb	Nothing but static on the radio.
+27104f5571	You hear a broken distress call, then screaming, then silence.
+089638ced5	One frequency is looping an old song. You listen for a long time.
+e5c2ad8c7d	You spend the afternoon training
+af7ad0d81a	in chopping and teamwork.
+df766f21d6	combat +1 (
+312143bf96	).
+96205b88a4	Everyone finally gets a good night's sleep. Stamina +45, health +8.
+716f03ade7	Days survived
+62a1d26d1b	Total stockpile (slots)
+52e81ad0c9	People rescued
+20448d8959	Surviving teammates
+cac4ef5390	Total points
+06dc4329f5	Nights held
+4ddccc3b8a	Teammate wishes fulfilled
+8fd40b7f6c	Ending bonus

@@ -1,0 +1,964 @@
+/* 界面层：渲染 + 实现引擎需要的 io 接口 + 存档 */
+(function () {
+  'use strict';
+  const D = window.GameData;
+  const { ITEMS, CAT_ORDER, CAT_NAMES, SHELTERS, UPGRADES, NPCS, SHOP, SKILLS, CONFIG } = D;
+  const A = window.GameAudio;
+  const GI = window.GameIcons;
+  const ic = (n, cls) => GI.svg(n, cls);
+  const ACT_GI = { shop_gold: 'gold-bar', collect: 'tied-scroll', mortgage: 'bank', unrent: 'door', work: 'notebook', resign: 'hand-bag', credit: 'money-stack', loan: 'money-stack', bank: 'bank', stock: 'dice-six-faces-four', sellcar: 'city-car', sellhouse: 'house',
+    shop_market: 'shopping-cart', shop_pharmacy: 'first-aid-kit', shop_hardware: 'hammer-nails', shop_outdoor: 'backpack', shop_wholesale: 'truck', shop_online: 'cardboard-box-closed', shop_military: 'kevlar-vest', shop_farm: 'chicken', shop_digital: 'delivery-drone', truck: 'truck',
+    up_door: 'padlock', up_storeroom: 'wooden-crate', up_blastdoor: 'shield-reflect', buycar: 'city-car', up_sandbag: 'brick-wall', up_holes: 'crosshair', up_searchlight: 'flashlight', up_efence: 'electric', up_turret: 'crossbow', up_bars: 'shield', up_camera: 'radio-tower', up_shelves: 'wooden-crate', up_tank: 'water-gallon', fort_board: 'planks', fort_steel: 'metal-plate', move_villa: 'family-house', move_bunker: 'biohazard', move_farmhouse: 'house', move_factory: 'toolbox', move_boat: 'water-tank', move_tower: 'radio-tower',
+    gym: 'muscle-up', firstaidc: 'health-normal', fight: 'fist', drive: 'city-car', nap: 'bed', sleep: 'moon',
+    scav: 'backpack', sfort: 'hammer-nails', guard: 'campfire', heal: 'first-aid-kit', farm: 'sprout', radio: 'pocket-radio', drill: 'targeted', srest: 'bed', send: 'moon' };
+  const SHOP_GI = { gift: 'cardboard-box-closed', credit: 'money-stack', talk: 'conversation', timecard: 'hourglass', body: 'muscle-up', lottery: 'dice-six-faces-four', combat: 'fist', radar: 'radar-sweep', heal: 'heart-plus', signin: 'calendar', space: 'portal', barrier: 'shield', truth: 'brain',
+    ration: 'meal', aqua: 'water-bottle', ammopack: 'bullets', box: 'gift-trap', repair: 'hammer-nails', stealth: 'ghost', scavenger: 'eye-target', leader: 'crown', space2: 'portal', freeze: 'ice-cube', spring: 'well', radar3: 'satellite-communication', appraise: 'magnifying-glass', forecast: 'sun-cloud', mind: 'brain', puppet: 'heart-key' };
+  const CAT_COLOR = { food: '#f0a04b', water: '#4fb3ff', med: '#ff6b8b', weapon: '#c9d0da', tool: '#ffd36a', build: '#c99062', energy: '#f2e35c', misc: '#9ad07a' };
+  document.querySelectorAll('[data-gi]').forEach(el => { el.innerHTML = ic(el.dataset.gi); });
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmt = n => '¥' + Math.round(n).toLocaleString('en-US');
+  const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
+  const INSTANT = /[?&]instant=1/.test(location.search); // 调试：跳过所有打字动画
+  window.__INSTANT = INSTANT;
+
+  // ---------------- 存档 ----------------
+  // ?slot=xxx 可以用独立存档位（方便测试）
+  let KEY = CONFIG.saveKey;
+  try { const sl = new URLSearchParams(location.search).get('slot'); if (sl) KEY += '_' + sl.replace(/\W/g, ''); } catch (e) { /* 忽略 */ }
+  const Save = {
+    read() {
+      let s = null;
+      try { const t = localStorage.getItem(KEY); s = t ? JSON.parse(t) : null; } catch (e) { return null; }
+      if (s && window.GameLang && window.GameLang.fixSave(s)) Save.write(s);   // 换了语言：存档里的名字、任务跟着换
+      return s;
+    },
+    write(s) { try { if (s) s.lang = window.GAME_LANG === 'en' ? 'en' : 'zh'; localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* 存储不可用时静默 */ } },
+    clear() { try { localStorage.removeItem(KEY); } catch (e) { /* 忽略 */ } },
+  };
+
+  // ---------------- 串行队列：保证文字、弹窗按顺序出现 ----------------
+  let queue = Promise.resolve();
+  const enqueue = fn => { const p = queue.then(fn, fn); queue = p.catch(() => {}); return p; };
+  let fast = false;          // 点击剧情区加速
+  let pendingPops = {};
+  let prevStats = {};
+
+  // ---------------- 剧情文字（打字机） ----------------
+  const story = $('story');
+  function scrollStory() { story.scrollTop = story.scrollHeight; }
+  function addLineInstant(t, c) {
+    const p = document.createElement('p'); p.className = c ? 'l-' + c : ''; p.textContent = t; story.appendChild(p);
+    while (story.children.length > 220) story.removeChild(story.firstChild);
+  }
+  function typeLine(t, c) {
+    return new Promise(res => {
+      const p = document.createElement('p'); p.className = c ? 'l-' + c : '';
+      story.appendChild(p);
+      while (story.children.length > 220) story.removeChild(story.firstChild);
+      if (fast || document.hidden || INSTANT) { p.textContent = t; scrollStory(); return res(); }
+      let i = 0;
+      const step = () => {
+        if (fast) { p.textContent = t; scrollStory(); return setTimeout(res, 10); }
+        i += 2; p.textContent = t.slice(0, i); scrollStory();
+        if (i % 6 === 0) A.play('type');
+        if (i < t.length) setTimeout(step, 18); else setTimeout(res, c === 'title' ? 260 : 120);
+      };
+      step();
+    });
+  }
+  story.addEventListener('click', () => { fast = true; });
+
+  function markMobileStory() {
+    if (!isMobile()) return;
+    const b = document.querySelector('#mobile-tabs [data-tab="story"]');
+    if (b && !b.classList.contains('active')) b.classList.add('badge');
+  }
+
+  // ---------------- 弹窗：系统提示 ----------------
+  function showSystem(text) {
+    return new Promise(res => {
+      const box = $('sysbox'), body = $('sys-body'), ok = $('sys-ok');
+      box.hidden = false; body.textContent = ''; ok.disabled = true;
+      let i = 0, done = false;
+      const finish = () => { done = true; body.textContent = text; ok.disabled = false; ok.focus(); };
+      const step = () => {
+        if (done) return;
+        i += 1; body.innerHTML = esc(text.slice(0, i)) + '<span class="cursor">&nbsp;</span>';
+        if (i % 3 === 0) A.play('type');
+        if (i < text.length) setTimeout(step, 26); else finish();
+      };
+      box.onclick = e => { if (!done && e.target !== ok) finish(); };
+      ok.onclick = () => { if (!done) return finish(); box.hidden = true; box.onclick = null; A.play('click'); fast = false; res(); };
+      if (INSTANT) finish(); else step();
+    });
+  }
+
+  // ---------------- 弹窗：选择 ----------------
+  // 右上角的 ✕：点它等于点弹窗自己的「关闭 / 算了」按钮，长弹窗不用滑到底
+  function addCloseX(b, target) {
+    if (!target) return;
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'modal-x'; x.textContent = '✕'; x.setAttribute('aria-label', 'Close');
+    x.addEventListener('click', e => { e.stopPropagation(); target.click(); });
+    b.prepend(x); b.classList.add('has-x');
+  }
+  function openModal(html, cls) {
+    const m = $('modal'), b = $('modal-box');
+    b.className = 'modal-box' + (cls ? ' ' + cls : '');
+    b.innerHTML = html; m.hidden = false; b.scrollTop = 0;
+    addCloseX(b, b.querySelector('[id$="-close"], #shop-cancel, [data-it="close"]'));
+    return b;
+  }
+  function closeModal() { $('modal').hidden = true; $('modal-box').innerHTML = ''; }
+
+  // 最后一个选项是「算了 / 不去了 / 返回」这类，或者只有一个「知道了」，就给 ✕
+  const CANCEL_RE = /^(算了|不去了|返回|取消|Never mind|Forget it|Back|Cancel)/; // i18n-ok
+  function showChoice(o) {
+    return new Promise(res => {
+      const btns = o.options.map((op, i) => `<button class="choice" data-i="${i}" ${op.disabled ? 'disabled' : ''}>${esc(op.label)}${op.desc || op.reason ? `<small>${op.desc ? esc(op.desc) : ''}${op.disabled && op.reason ? ` <span class="why">(${esc(op.reason)})</span>` : ''}</small>` : ''}</button>`).join('');
+      const b = openModal(`<div class="modal-title">${o.icon ? `<span>${o.icon}</span>` : ''}${esc(o.title || '')}</div>${o.text ? `<div class="modal-text">${esc(o.text)}</div>` : ''}${btns}`);
+      b.querySelectorAll('.choice').forEach(btn => btn.addEventListener('click', () => {
+        A.play('click'); closeModal(); fast = false; res(+btn.dataset.i);
+      }));
+      const li = o.options.length - 1, last = o.options[li];
+      if (last && !last.disabled && (o.options.length === 1 || CANCEL_RE.test(last.label || ''))) addCloseX(b, b.querySelector(`.choice[data-i="${li}"]`));
+    });
+  }
+
+  // ---------------- 弹窗：商店 ----------------
+  function showShop(o) {
+    return new Promise(res => {
+      const cart = {};
+      const st = o.store;
+      const rows = o.items.map(it => {
+        const I = ITEMS[it.id];
+        return `<div class="shop-row" data-id="${it.id}"><div class="ic" style="color:${CAT_COLOR[I.cat]}">${ic(I.gi)}</div><div class="info"><div class="nm">${esc(I.name)} <span class="pr">${fmt(it.price)}/${I.unit}</span> <span class="ds">· ${I.space} ${(I.space) == 1 ? 'slot' : 'slots'} ${it.max < 99 ? ` · limit ${it.max}` : ''}${engine.count(it.id) ? ` · have ${engine.count(it.id)}` : ''}</span></div><div class="ds">${esc(I.desc)}</div></div><div class="stepper"><button data-d="-1">−</button><span>0</span><button data-d="1">＋</button></div></div>`;
+      }).join('');
+      const head = o.online
+        ? `Arrives: day ${o.eta} ${o.eta > 5 ? ' (after the end!)' : ''}${o.day >= 3 ? ' · deliveries are backed up, may be late' : ''} · room for ${o.carry} ${(o.carry) == 1 ? 'slot' : 'slots'} ${o.reserved ? ` ( ${o.reserved} ${(o.reserved) == 1 ? 'slot' : 'slots'} already on the way)` : ''}`
+        : `You can carry up to ${o.carry} ${(o.carry) == 1 ? 'slot' : 'slots'} this trip · warehouse space left ${o.free} ${(o.free) == 1 ? 'slot' : 'slots'}`;
+      const b = openModal(`<div class="modal-title">${st.icon} ${esc(st.name)}</div><div class="modal-text">${esc(head)}</div><div class="shop-list">${rows}</div><div class="shop-foot"><div class="shop-sum" id="shop-sum"></div><div class="shop-btns"><button class="btn" id="shop-cancel">Never mind</button><button class="btn btn-primary" id="shop-ok">Check out (takes ${st.slots} h)</button></div></div>`, 'wide');
+      const calc = () => {
+        let total = 0, space = 0;
+        for (const k in cart) { const it = o.items.find(x => x.id === k); total += it.price * cart[k]; space += ITEMS[k].space * cart[k]; }
+        return { total, space };
+      };
+      const limitSpace = o.online ? o.carry : Math.min(o.carry, o.free);
+      const render = () => {
+        const { total, space } = calc();
+        const bad1 = total > o.money, bad2 = space > limitSpace;
+        $('shop-sum').innerHTML = `<span class="${bad1 ? 'bad' : ''}">Total ${fmt(total)} / balance ${fmt(o.money)}</span><span class="${bad2 ? 'bad' : ''}">Space ${space} / ${limitSpace} ${(limitSpace) == 1 ? 'slot' : 'slots'}</span>`;
+        $('shop-ok').disabled = !space || bad1 || bad2;
+        b.querySelectorAll('.shop-row').forEach(r => {
+          const id = r.dataset.id; const it = o.items.find(x => x.id === id); const q = cart[id] || 0;
+          r.querySelector('span:not(.pr):not(.ds)') && null;
+          r.querySelector('.stepper span').textContent = q;
+          r.querySelector('[data-d="-1"]').disabled = q <= 0;
+          r.querySelector('[data-d="1"]').disabled = q >= it.max || space + ITEMS[id].space > limitSpace || total + it.price > o.money;
+        });
+      };
+      b.querySelectorAll('.stepper button').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.closest('.shop-row').dataset.id; const d = +btn.dataset.d;
+        cart[id] = Math.max(0, (cart[id] || 0) + d); if (!cart[id]) delete cart[id];
+        A.play('click'); render();
+      }));
+      $('shop-cancel').onclick = () => { closeModal(); res(null); };
+      $('shop-ok').onclick = () => { closeModal(); fast = false; res(cart); };
+      render();
+    });
+  }
+
+  // ---------------- 末日演出 ----------------
+  function showCinematic(lines) {
+    return new Promise(res => {
+      const box = $('cinematic'), txt = $('cine-text'), ok = $('cine-ok');
+      box.hidden = false; txt.innerHTML = ''; ok.hidden = true;
+      let i = 0;
+      const next = () => {
+        if (i >= lines.length) { ok.hidden = false; return; }
+        let t = lines[i++]; let c = '';
+        const m = /^\[(sys|dim|big)\]/.exec(t); if (m) { c = 'c-' + m[1]; t = t.slice(m[0].length); }
+        const p = document.createElement('p'); p.className = c; p.textContent = t; txt.appendChild(p);
+        if (i === 4 || i === 6) { box.classList.add('shake'); setTimeout(() => box.classList.remove('shake'), 500); A.play('hit'); }
+        if (c === 'c-sys') A.play('ding');
+        if (INSTANT) next(); else setTimeout(next, c === 'c-big' ? 1600 : 1300);
+      };
+      next();
+      ok.onclick = () => { box.hidden = true; A.play('click'); res(); };
+    });
+  }
+
+  // ---------------- 结局 ----------------
+  function showEnding(r) {
+    Save.clear();
+    return new Promise(res => {
+      const st = r.stats; const sc = r.score;
+      const rows = sc.parts.map(p => `<tr><td>${esc(p[0])}: ${esc(p[1])}</td><td>+${p[2]}</td></tr>`).join('');
+      const b = openModal(`<div class="ending"><div class="e-icon">${r.ending.icon}</div><div class="e-name">Ending · ${esc(r.ending.name)}</div><div class="e-text">${esc(r.text)}</div>\n <div class="grade ${sc.grade}">${sc.grade}</div><div style="color:var(--dim)">Total score ${sc.total}</div>\n <table class="stats-table">${rows}\n <tr><td>Zombies killed</td><td>${st.kills}</td></tr><tr><td>Go scavenging</td><td>${st.scavs} ${(st.scavs) == 1 ? 'time' : 'times'}</td></tr>\n <tr><td>System quests completed</td><td>${st.tasksDone} </td></tr><tr><td>Companions lost</td><td>${st.deaths} </td></tr>\n <tr><td>Money raised before the end</td><td>${fmt(st.raised)}</td></tr></table>\n ${r.gallery ? `<div class="e-gal">${r.gallery.isNew ? '<b>✨ New ending unlocked!</b> ' : ''} Ending Gallery ${r.gallery.got}/${r.gallery.total}</div>` : ''}\n <div class="shop-btns"><button class="btn" id="btn-gal">📖 Ending Gallery</button><button class="btn btn-danger" id="btn-again">Play again</button></div></div>`);
+      b.querySelector('#btn-again').onclick = () => { closeModal(); showTitle(); };
+      b.querySelector('#btn-gal').onclick = () => openGallery(() => showEnding(r));
+      res(); // 结局画面留在屏幕上，但不阻塞后续队列
+    });
+  }
+
+  // ---------------- 系统商城 ----------------
+  let shopTab = 'all';
+  function shopRow(it, deal) {
+    const s = engine.s; const why = engine.shopState(it); const n = s.shopBought[it.id] || 0; const pr = engine.shopPrice(it);
+    const cnt = it.limit >= 99 ? (n ? ` <span class="ds">· redeemed ${n} ${(n) == 1 ? 'time' : 'times'}</span>` : '') : it.limit > 1 ? ` <span class="ds">· ${n}/${it.limit}</span>` : '';
+    return `<div class="shop-row ${deal ? 'deal' : ''}"><div class="ic sysic">${ic(SHOP_GI[it.id] || 'sparkles')}</div><div class="info"><div class="nm">${esc(it.name)} <span class="pr">${pr} ${(pr) == 1 ? 'point' : 'points'}</span>${deal ? ` <s class="ds">${it.price}</s> <span class="tag-deal">30% off today</span>` : ''}${cnt}</div><div class="ds">${esc(it.desc)}</div></div><button class="btn btn-sys btn-sm" data-id="${it.id}" ${why ? 'disabled' : ''}>${why ? esc(why) : 'Redeem'}</button></div>`;
+  }
+  function coreTab() {
+    const s = engine.s; const cur = s.ability; const AB = D.ABILITIES;
+    let h = `<div class="core-intro">${ic('crystal-growth')}<div>Cores are crystallized energy formed in zombie brains; only<b>brutes</b>and<b>Mutant</b>have them; you can dig them up on horde nights, at dangerous scavenge sites and from frozen hordes.<br>Absorb ${D.ABILITY_COST.join(' / ')} ${(D.ABILITY_COST.join(' / ')) == 1 ? 'core' : 'cores'} to awaken / advance an ability. A person can only awaken one.</div></div>`;
+    h += Object.keys(AB).map(id => {
+      const X = AB[id]; const mine = cur && cur.id === id; const lv = mine ? cur.lv : 0; const cost = D.ABILITY_COST[lv];
+      const why = cur && !mine ? 'Another ability awakened' : lv >= 3 ? 'Max level' : (s.cores || 0) < cost ? `Needs ${cost} ${(cost) == 1 ? 'core' : 'cores'}` : null;
+      return `<div class="ab-card ${mine ? 'mine' : ''}" style="--ac:${X.color}"><div class="ab-ic">${ic(X.gi)}</div><div class="ab-main"><div class="nm">${X.name}${mine ? ` <span class="lv">Lv${lv}</span>` : ''}</div>${X.desc.map((d, i) => `<div class="ab-lv ${i < lv ? 'got' : ''}">Lv${i + 1}: ${esc(d)}</div>`).join('')}</div><button class="btn btn-sys btn-sm" data-awaken="${id}" ${why ? 'disabled' : ''}>${why ? esc(why) : lv ? `Advance (${cost} ${(cost) == 1 ? 'core' : 'cores'})` : `Awaken (${cost} ${(cost) == 1 ? 'core' : 'cores'})`}</button></div>`;
+    }).join('');
+    const cn = s.cores || 0;
+    h += `<div class="shop-row core2"><div class="ic sysic">${ic('crystal-shine')}</div><div class="info"><div class="nm">Trade cores for points <span class="pr">1 core → 8 points</span></div><div class="ds">Cores you can't use — the System takes them all. You have ${cn}.</div></div><div class="c2-btns">${[1, 5].map(n => `<button class="btn btn-sys btn-sm" data-c2p="${n}" ${cn < n ? 'disabled' : ''}>×${n}</button>`).join('')}<button class="btn btn-sys btn-sm" data-c2p="${cn}" ${cn < 1 ? 'disabled' : ''}>All ${cn > 1 ? ` (+${cn * 8})` : ''}</button></div></div>`;
+    return h;
+  }
+  // 兑换完重新渲染时保留滚动位置，不用每次都往下拉
+  const shopY = () => $('modal-box').scrollTop;
+  function openSysShop(tab, keepY) {
+    const s = engine.s; if (!s || (s.phase !== 'prep' && s.phase !== 'survival')) return;
+    if (tab) shopTab = tab;
+    const deals = engine.todayDeals();
+    const si = engine.signinState(); const r = si.reward;
+    const filled = si.can ? (si.next - 1) % 7 : (si.streak % 7 || (si.streak ? 7 : 0));
+    const boxes = Array.from({ length: 7 }, (_, i) => `<span class="sg-day ${i < filled ? 'done' : ''} ${si.can && i === filled ? 'today' : ''}">${i === 6 ? '💎' : (i + 1) % 3 === 0 ? '🎁' : i + 1}</span>`).join('');
+    const rwText = [`Points +${r.points}`, r.food ? `Food +${r.food}` : '', r.water ? `Water +${r.water}` : '', r.cores ? `Cores +${r.cores}` : ''].filter(Boolean).join(' · ');
+    const signin = `<div class="signin"><div class="sg-l"><b>${ic('calendar')} Daily check-in</b><small>${si.can ? `Today is streak day ${si.next}: ${rwText}` : `Checked in today · streak ${si.streak} ${(si.streak) == 1 ? 'day' : 'days'}, come back tomorrow`}</small><div class="sg-days">${boxes}</div></div><button class="btn btn-sys" id="sys-signin" ${si.can ? '' : 'disabled'}>${si.can ? 'Check-in' : 'Checked in'}</button></div>`;
+    const tabs = `<div class="shop-tabs">${D.SHOP_CATS.map(([k, n]) => `<button data-tab="${k}" class="${shopTab === k ? 'on' : ''}">${n}${k === 'core' && s.cores ? ` <b>${s.cores}</b>` : ''}</button>`).join('')}</div>`;
+    let body;
+    if (shopTab === 'core') body = coreTab();
+    else {
+      const list = SHOP.filter(it => shopTab === 'all' || it.cat === shopTab);
+      const dealRows = shopTab === 'all' ? SHOP.filter(it => deals.indexOf(it.id) >= 0) : [];
+      body = (dealRows.length ? `<div class="shop-sec">⚡ Today's deals (refresh daily)</div>${dealRows.map(it => shopRow(it, true)).join('')}<div class="shop-sec">All items</div>` : '') + list.map(it => shopRow(it, deals.indexOf(it.id) >= 0)).join('');
+    }
+    const b = openModal(`<div class="modal-title">✨ System Shop</div><div class="modal-text">Points <b class="pts">${s.points}</b> · Cores <b class="cores">${s.cores || 0}</b> (earn points from System quests, check-ins and payback moments)</div>${signin}${tabs}<div class="shop-list">${body}</div><div class="shop-btns"><button class="btn" id="sys-close">Close</button></div>`, 'wide sysm');
+    if (keepY) b.scrollTop = keepY;
+    b.querySelectorAll('[data-tab]').forEach(t => t.addEventListener('click', () => { A.play('click'); openSysShop(t.dataset.tab); }));
+    b.querySelectorAll('[data-id]').forEach(btn => btn.addEventListener('click', async () => { const y = shopY(); closeModal(); await engine.buyShop(btn.dataset.id); render(); openSysShop(null, y); }));
+    b.querySelectorAll('[data-awaken]').forEach(btn => btn.addEventListener('click', async () => { const y = shopY(); closeModal(); await engine.awaken(btn.dataset.awaken); render(); openSysShop('core', y); }));
+    b.querySelectorAll('[data-c2p]').forEach(btn => btn.addEventListener('click', async () => { const y = shopY(); const n = +btn.dataset.c2p; await engine.coresToPoints(n); A.play('coin'); toast(`Traded ${n} ${(n) == 1 ? 'core' : 'cores'}, points +${n * 8}`); render(); openSysShop('core', y); }));
+    const sg = b.querySelector('#sys-signin'); if (sg) sg.onclick = async () => { const y = shopY(); const rr = await engine.signIn(); if (rr) { A.play('coin'); toast('Checked in!'); } render(); openSysShop(null, y); };
+    $('sys-close').onclick = closeModal;
+  }
+
+  // ---------------- 人物档案 ----------------
+  function openProfile(uid) {
+    const s = engine.s; if (!s) return;
+    if (!uid) return openSelf();
+    const P = engine.profile(uid); if (!P) return;
+    const m = P.m;
+    const nat = P.nature ? `<span class="pf-nat" style="color:${P.nature.color}">${P.nature.icon} ${P.nature.name}</span><small>${esc(P.nature.desc)}</small>` : `<span class="pf-nat unk">???</span><small>${esc(P.hint)}</small>`;
+    const lc = m.loyal >= 70 ? 'hi' : m.loyal >= 40 ? 'mid' : 'lo';
+    const b = openModal(`<div class="pf">\n <div class="pf-head"><div class="pf-ic">${m.icon}</div><div class="pf-hd"><div class="pf-name">${esc(m.name)}<span class="pf-tag">${esc(P.bio.tag || '')}</span></div><div class="pf-sub">Combat ${m.combat}${m.skill ? ' · ' + esc(SKILLS[m.skill]) : ''} · Health ${Math.max(0, m.hp)}/${m.hpMax}${m.infected ? ' · 🩸infected' : ''} · Together ${Math.max(0, engine.joinedDays(m))} ${(Math.max(0, engine.joinedDays(m))) == 1 ? 'day' : 'days'}</div></div></div>\n <div class="pf-row"><span class="k">Loyalty</span><div class="loyal ${lc}"><i style="width:${m.loyal}%"></i></div><b>${m.loyal}</b></div>\n <div class="pf-row nat"><span class="k">Nature</span><div>${nat}</div></div>\n <div class="pf-bio">${P.pages.map(t => `<p>${esc(t)}</p>`).join('')}${P.locked ? `<p class="locked">🔒 Still ${P.locked} profile pages locked (talk more, raise loyalty ${P.wish ? ', help with their wish' : ''})</p>` : ''}</div>\n ${P.wish ? `<div class="pf-wish ${P.quest ? 'done' : ''}">${P.quest ? '✅' : '💭'} Wish: ${esc(P.wish)}</div>` : ''}\n <div class="pf-acts">${P.acts.map(a => `<button class="btn btn-sm ${a.danger ? 'btn-danger' : 'btn-sys'}" data-pa="${a.id}" ${a.disabled ? 'disabled' : ''}>${ic(a.gi)} ${esc(a.label)}<small>${esc(a.disabled && a.reason ? a.reason : a.desc)}</small></button>`).join('')}</div>\n <div class="shop-btns"><button class="btn" id="pf-close">Close</button></div></div>`, 'wide');
+    b.querySelectorAll('[data-pa]').forEach(btn => btn.addEventListener('click', async () => { A.play('click'); closeModal(); await engine.memberAct(uid, btn.dataset.pa); render(); if (engine.memUid(uid) && btn.dataset.pa !== 'expel') openProfile(uid); }));
+    $('pf-close').onclick = closeModal;
+  }
+  function openSelf() {
+    const s = engine.s; const cards = engine.originCards(); const ab = s.ability ? D.ABILITIES[s.ability.id] : null;
+    openModal(`<div class="pf"><div class="pf-head"><div class="pf-ic">🧑</div><div class="pf-hd"><div class="pf-name">${esc(s.name)}<span class="pf-tag">Host</span></div><div class="pf-sub">Power ${engine.playerBase()} · Health ${Math.max(0, s.hp)}/${s.hpMax} · Stamina ${s.stamina}/${s.staminaMax}</div></div></div>\n <div class="pf-bio">${cards.map(c => `<p>${c.icon} <b>${esc(c.name)}</b>(${c.rarity}): ${esc(c.desc)}</p>`).join('')}\n <p>${ab ? `${ab.icon} Ability:<b>${ab.name} Lv${s.ability.lv}</b>—${esc(ab.desc[s.ability.lv - 1])}` : '💎 No ability awakened yet.'} Cores: ${s.cores || 0}.</p>\n ${s.phase === 'survival' && engine.karmaName ? `<p>${(s.karma || 0) >= 0 ? '☯️' : '🩸'} Karma <b>${s.karma || 0}</b>(${engine.karmaName()}). Rescuing people and sharing food raise it; robbery, trafficking and leaving people to die lower it. Below -30, you're on the road to "Wasteland Tyrant".</p>` : ''}\n <p class="locked">Five days ago you were an ordinary office worker. Then the System found you.</p></div>\n <div class="shop-btns"><button class="btn" id="pf-close">Close</button></div></div>`, 'wide');
+    $('pf-close').onclick = closeModal;
+  }
+  function openNpcBio(k) {
+    const N = NPCS[k]; const B = D.BIOS[k]; if (!N || !B) return;
+    openModal(`<div class="pf"><div class="pf-head"><div class="pf-ic">${N.icon}</div><div class="pf-hd"><div class="pf-name">${esc(N.name)}<span class="pf-tag">${esc(B.tag)}</span></div><div class="pf-sub">${esc(N.rel)} · coming to meet you the night before the end</div></div></div><div class="pf-bio"><p>${esc(B.pages[0])}</p></div>${B.wish ? `<div class="pf-wish">💭 Wish: ${esc(B.wish)}</div>` : ''}<div class="shop-btns"><button class="btn" id="pf-close">Close</button></div></div>`, 'wide');
+    $('pf-close').onclick = closeModal;
+  }
+  // ---------------- 盘点 / 日程 ----------------
+  function openStock() {
+    const d = engine.stockData(); const by = {};
+    d.rows.forEach(r => { (by[r.I.cat] = by[r.I.cat] || []).push(r); });
+    const days = v => Math.floor(v / Math.max(1, d.ppl));
+    openModal(`<div class="modal-title">📦 Take stock</div><div class="modal-text">${d.ppl} ${(d.ppl) == 1 ? 'person' : 'people'} · warehouse ${d.used}/${d.cap} ${(d.cap) == 1 ? 'slot' : 'slots'} ${d.ration !== 'normal' ? ` · Rationing: ${d.ration === 'half' ? 'Half' : 'Feast'}` : ''}</div>\n <div class="stk-sum"><div>🍞 Food <b>${d.food}</b><small>Lasts ${days(d.food)} ${(days(d.food)) == 1 ? 'day' : 'days'}</small></div><div>💧 Water <b>${d.water}</b><small>Lasts ${days(d.water)} ${(days(d.water)) == 1 ? 'day' : 'days'}</small></div><div>⚡ Power <b>${d.solar ? '☀️' : ''}${d.power}</b><small>${d.solar ? 'Solar + ' : ''}${d.power} ${(d.power) == 1 ? 'day' : 'days'}</small></div><div>🏹 Bolts <b>${d.bolts}</b><small>🔫 Ammo ${d.ammo} · 💎 ${d.cores}</small></div></div>\n ${CAT_ORDER.filter(c => by[c]).map(c => `<div class="stk-cat"><div class="stk-h" style="color:${CAT_COLOR[c]}">${CAT_NAMES[c]}</div><div class="stk-items">${by[c].map(r => `<span class="stk-i" title="${esc(r.I.desc)}">${ic(r.I.gi)}${esc(r.I.name)} ×${r.n}<small>${r.n * r.I.space} ${(r.n * r.I.space) == 1 ? 'slot' : 'slots'}</small></span>`).join('')}</div></div>`).join('') || '<div class="modal-text">The warehouse is empty.</div>'}\n <div class="shop-btns"><button class="btn" id="stk-close">Close</button></div>`, 'wide');
+    $('stk-close').onclick = closeModal;
+  }
+  function openCalendar() {
+    const list = engine.calendarData();
+    openModal(`<div class="modal-title">📅 Schedule</div><div class="cal-list">${list.map(x => `<div class="cal-row ${x.kind || ''}"><b>${esc(x.day)}</b><span>${esc(x.text)}</span></div>`).join('')}</div><div class="shop-btns"><button class="btn" id="cal-close">Close</button></div>`, 'wide');
+    $('cal-close').onclick = closeModal;
+  }
+  // ---------------- 房间：点家具弹出的小菜单 ----------------
+  let pop = null;
+  function closePop() { if (pop) { pop.remove(); pop = null; } }
+  function openHot(hot, ev) {
+    closePop();
+    const opts = engine.roomOpts(hot);
+    const t = ev.target.closest('[data-tip]');
+    if (!opts.length) { if (t) toast(t.dataset.tip); return; }
+    const el = document.createElement('div'); el.className = 'rpop';
+    el.innerHTML = `<div class="rpop-h">${esc(window.GameRoom.HOT_NAME[hot] || '')}${t ? `<small>${esc(t.dataset.tip)}</small>` : ''}</div>` + opts.map(o => `<button data-k="${o.key}" ${o.disabled ? 'disabled' : ''}>${esc(o.label)}${(o.disabled && o.reason) || o.desc ? `<small>${esc(o.disabled && o.reason ? o.reason : o.desc)}</small>` : ''}</button>`).join('');
+    document.body.appendChild(el);
+    if (isMobile()) el.classList.add('sheet');
+    const W = el.offsetWidth, H = el.offsetHeight;
+    let x = ev.clientX + 10, y = ev.clientY + 10;
+    if (x + W > innerWidth - 8) x = Math.max(8, innerWidth - W - 8);
+    if (y + H > innerHeight - 8) y = Math.max(8, ev.clientY - H - 10);
+    if (!isMobile()) { el.style.left = x + 'px'; el.style.top = y + 'px'; }
+    pop = el; A.play('click');
+    el.addEventListener('click', async e => {
+      e.stopPropagation();
+      const b = e.target.closest('[data-k]'); if (!b || b.disabled) return;
+      A.play('click'); closePop(); fast = false;
+      const r = await engine.roomDo(hot, b.dataset.k);
+      if (r && r.ui === 'stock') openStock();
+      if (r && r.ui === 'calendar') openCalendar();
+      render();
+    });
+  }
+  document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target)) closePop(); }, true);
+  function roomClick(e) {
+    if (e.target.closest('.rzoom')) { openRoomFull(); return; }
+    const p = e.target.closest('[data-uid]');
+    if (p) { const say = p.dataset.say; if (say) toast(`${p.querySelector('.rpn') ? p.querySelector('.rpn').textContent : ''}: "${say}"`); openProfile(+p.dataset.uid); return; }
+    const fk = e.target.closest('[data-fac]');
+    if (fk) { const F = D.BUILDS[fk.dataset.fac]; toast(`${F.icon} ${F.name}: ${F.desc}`); return; }
+    const h = e.target.closest('[data-hot]');
+    if (h && engine.s && (engine.s.phase === 'prep' || engine.s.phase === 'survival')) { openHot(h.dataset.hot, e); return; }
+    const t = e.target.closest('[data-tip]'); if (t) toast(t.dataset.tip);
+  }
+  // 房间、雷达下面的最新动态
+  const feedLines = [];
+  function pushFeed(t, c) { feedLines.push([t, c]); while (feedLines.length > 4) feedLines.shift(); renderFeed(); }
+  function renderFeed() {
+    const html = feedLines.map(([t, c]) => `<p class="l-${c || ''}">${esc(t)}</p>`).join('');
+    document.querySelectorAll('.rfeed').forEach(f => { f.innerHTML = html; });
+    if (window.GameRadar) window.GameRadar.feed(feedLines);
+  }
+  async function radarAct(id) {
+    A.play('click'); fast = false;
+    const k = id.split(':')[0];
+    if (['scav', 'rescue', 'cache', 'raid'].indexOf(k) >= 0) { if (isMobile()) switchTab('center'); setCenterTab('story'); }
+    await engine.radarDo(id);
+    render();
+  }
+
+  // ---------------- io 接口 ----------------
+  const io = {
+    log(t, c) { markMobileStory(); pushFeed(t, c); return enqueue(() => typeLine(t, c)); },
+    system(t) { return enqueue(() => showSystem(t)); },
+    choose(o) { return enqueue(() => showChoice(o)); },
+    shop(o) { return enqueue(() => showShop(o)); },
+    cinematic(l) { return enqueue(() => showCinematic(l)); },
+    battle(p) { return enqueue(() => window.GameTD.open(p)); },
+    ending(r) { return enqueue(() => { showEnding(r); }); },
+    update() { render(); },
+    sfx(n) { A.play(n); },
+    toast(t) { toast(t); },
+    pop(id) { pendingPops[id] = true; },
+    save(s) { Save.write(s); },
+    fx(kind) {
+      enqueue(() => {
+        if (kind === 'shake') { const l = $('layout'); l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake'); }
+        if (kind === 'hurt') { document.body.classList.remove('flash-red'); void document.body.offsetWidth; document.body.classList.add('flash-red'); }
+      });
+    },
+  };
+
+  function toast(t) {
+    const d = document.createElement('div'); d.className = 'toast-item'; d.textContent = t;
+    $('toast').appendChild(d); setTimeout(() => d.remove(), 2500);
+  }
+
+  const engine = new window.GameEngine(io);
+  window.__engine = engine; // 方便调试
+
+  // ---------------- 渲染 ----------------
+  function setStat(id, val, low) {
+    const el = $(id); const str = String(val);
+    if (prevStats[id] !== undefined && prevStats[id] !== str) { const w = el.parentElement; w.classList.remove('flash'); void w.offsetWidth; w.classList.add('flash'); }
+    prevStats[id] = str; el.textContent = str;
+    el.parentElement.classList.toggle('low', !!low);
+  }
+
+  function render() {
+    const s = engine.s; if (!s) return;
+    const surv = s.phase === 'survival' || s.phase === 'ending';
+    // 顶栏
+    if (!surv) {
+      const hour = CONFIG.startHour + s.slot;
+      $('tb-day').textContent = `Day ${Math.min(s.day, 5)} `;
+      $('tb-clock').textContent = `${String(hour).padStart(2, '0')}:00 · ${engine.slotsLeft()} h left ${s.today.weather ? ' · ' + s.today.weather : ''}`;
+      const left = Math.max(0, (6 - s.day) * 24 - s.slot);
+      $('tb-countdown').textContent = `Doomsday in: ${Math.floor(left / 24)} d ${left % 24} h`;
+      $('tb-countdown').classList.remove('calm');
+    } else {
+      const act = D.actOf ? D.actOf(Math.min(s.sDay, CONFIG.surviveDays)) : null;
+      $('tb-day').textContent = `Day ${Math.min(s.sDay, CONFIG.surviveDays)} ${act ? ` · ${act.name}` : ''}`;
+      $('tb-day').title = act ? `Act ${'1234'[act.n - 1]} "${act.name}"` : '';
+      $('tb-clock').textContent = `Daytime · AP ${s.ap}/${Math.max(s.ap, s.apMax || (CONFIG.survivalAP + (engine.abilityLv('spd') >= 3 ? 1 : 0)))}${s.today.weather ? ' · ' + s.today.weather : ''}${s.ration && s.ration !== 'normal' ? ` · ${s.ration === 'half' ? 'Half rations' : 'Feast'}` : ''}`;
+      const left = Math.max(0, CONFIG.surviveDays - s.sDay);
+      $('tb-countdown').textContent = left ? (s.sDay < CONFIG.evacDay ? `First evacuation in ${CONFIG.evacDay - s.sDay} ${(CONFIG.evacDay - s.sDay) == 1 ? 'day' : 'days'}` : `Last evacuation in: ${left} ${(left) == 1 ? 'day' : 'days'}`) : 'Tonight is the final night';
+      $('tb-countdown').classList.add('calm');
+    }
+    setStat('st-money', fmt(s.money));
+    setStat('st-points', s.points);
+    setStat('st-stamina', `${s.stamina}/${s.staminaMax}`, s.stamina < 25);
+    setStat('st-hp', `${Math.max(0, s.hp)}/${s.hpMax}`, s.hp < s.hpMax * 0.35);
+    $('st-morale-wrap').hidden = !surv;
+    setStat('st-morale', s.morale, s.morale < 30);
+    $('st-cores-wrap').hidden = !(s.cores || s.ability);
+    setStat('st-cores', s.cores || 0);
+    $('btn-shop').classList.toggle('dot', (s.phase === 'prep' || s.phase === 'survival') && engine.signinState().can);
+
+    renderActions(); renderTasks(); renderInventory(); renderShelter(); renderTeam(); renderPerks();
+    if (centerTab === 'room') { window.GameRoom.render($('room'), engine); renderBaseHub(); }
+    if (centerTab === 'radar') window.GameRadar.render($('radar'), engine, radarAct);
+    renderFeed();
+    const bt = document.getElementById('battle');
+    if (!bt || bt.hidden) A.ambient(s.phase === 'prep' || s.phase === 'intro' ? 'city' : s.phase === 'survival' ? 'survival' : s.phase === 'ending' ? 'end' : null);
+    A.rain(!!(s.today && s.today.rain) && s.phase !== 'ending' && (!bt || bt.hidden));
+    document.body.dataset.phase = s.phase;
+  }
+
+  const collapsed = {};
+  function renderActions() {
+    const groups = engine.listActions();
+    const busy = engine.busy;
+    $('action-hint').textContent = engine.s.phase === 'survival' ? `action point ${engine.s.ap}` : '';
+    const s0 = engine.s; const canRoutine = s0.phase === 'survival' || (engine.signinState && engine.signinState().can);
+    $('actions').innerHTML = (canRoutine && engine.dailyRoutine ? `<button class="routine" id="btn-routine" ${busy ? 'disabled' : ''}>☀️ Daily Routine<small>${s0.phase === 'survival' ? 'check in, talk with everyone, room chores, work on prisoners' : 'Daily check-in'} — costs no action points</small></button>` : '') + groups.map(g => `<div class="act-group ${collapsed[g.id] ? 'collapsed' : ''}" data-g="${g.id}"><div class="act-group-head">${esc(g.name)}</div><div class="act-list">${g.actions.map(a =>
+      `<button class="act" data-id="${a.id}" ${a.enabled && !busy ? '' : 'disabled'}><div class="act-name"><span class="act-ic">${ACT_GI[a.id] ? ic(ACT_GI[a.id]) : (a.icon || '')}</span><span class="act-title">${esc(a.name)}</span><span class="act-cost">${esc(a.cost)}</span></div><div class="act-desc">${esc(a.desc || '')}</div>${a.reason && a.reason !== 'hidden' ? `<div class="act-reason">${esc(a.reason)}</div>` : ''}</button>`).join('')}</div></div>`).join('');
+  }
+  $('actions').addEventListener('click', e => {
+    const head = e.target.closest('.act-group-head');
+    if (head) { const g = head.parentElement.dataset.g; collapsed[g] = !collapsed[g]; head.parentElement.classList.toggle('collapsed'); return; }
+    if (e.target.closest('#btn-routine')) {
+      A.play('click'); fast = false;
+      engine.dailyRoutine().then(done => { toast(done.length ? `☀️ ${done.join(' · ')}` : 'Today\'s routine is all done'); render(); });
+      return;
+    }
+    const btn = e.target.closest('.act'); if (!btn || btn.disabled) return;
+    A.play('click');
+    if (btn.dataset.id === 'build') { hubTab = 'fac'; facCat = 'all'; if (isMobile()) switchTab('base'); else setCenterTab('room'); return; }
+    if (isMobile()) switchTab('center');
+    if (centerTab === 'room') setCenterTab('story');
+    fast = false;
+    engine.act(btn.dataset.id).then(render);
+    render();
+  });
+
+  function renderTasks() {
+    const s = engine.s;
+    let html = '';
+    if (s.phase === 'prep' && s.tasks.length) {
+      html = `<div class="tasks-title">[System quests · day ${s.day} ]</div>` + s.tasks.map(t => `<div class="task ${t.done ? 'done' : ''}"><span>◆ ${esc(t.text)}</span><span class="rw">${t.reward} pts</span></div>`).join('');
+    } else if (s.phase === 'survival' && s.sTask) {
+      html = `<div class="tasks-title">[System quest]</div><div class="task"><span>◆ ${esc(s.sTask.text)} (due day ${s.sTask.deadline})</span><span class="rw">${s.sTask.reward} pts</span></div>`;
+    }
+    if (s.phase === 'survival') {
+      const p = engine.defenseParts();
+      html += `<div class="task" style="color:#f1d6a8"><span>🛡️ Defense ${engine.defense()} (structures ${p.base + p.build} · wire ${p.wire} · people ${p.people} · lighting ${p.light}${p.extra ? ` · other ${p.extra}` : ''})</span><span class="rw">${s.perks.radar ? `Tonight 🧟${s.tonight}` : ''}</span></div>`;
+    }
+    $('tasks').innerHTML = html;
+    $('tasks').hidden = !html || centerTab !== 'story';
+  }
+
+  // ---------------- 仓库管理 ----------------
+  let invCat = 'all', invSort = 'cat';
+  const SORT_NAME = { cat: 'By category', count: 'By count', space: 'By space', dur: 'By durability' };
+  const fmtDays = d => (d === Infinity ? '∞' : d);
+  function minDur(k) { if (!D.DURABLE || !D.DURABLE[k] || !engine.durArr) return null; const a = engine.durArr(k); return a.length ? a[a.length - 1] : null; }
+  function durCls(d) { return d >= 50 ? 'ok' : d >= 20 ? 'mid' : 'low'; }
+  function renderInventory() {
+    const s = engine.s; const cap = engine.cap(); const used = engine.used();
+    $('cap-text').textContent = `${used} / ${cap} ${(cap) == 1 ? 'slot' : 'slots'}`;
+    const fill = $('cap-fill'); fill.style.width = Math.min(100, used / cap * 100) + '%'; fill.classList.toggle('full', used / cap > 0.9);
+    const surv = s.phase === 'survival' && engine.supplyOverview;
+    if (surv) {
+      const o = engine.supplyOverview();
+      const flow = (inc, need) => `<small class="flow">+${Math.round(inc * 10) / 10} / -${Math.round(need * 10) / 10} per day</small>`;
+      $('supply-summary').innerHTML = `<div class="sup ${o.foodDays < 4 ? 'warn' : ''}">🍞 Food<b>${o.food}</b>Lasts ${fmtDays(o.foodDays)} ${(fmtDays(o.foodDays)) == 1 ? 'day' : 'days'} ${flow(o.foodIn, o.foodNeed)}${o.fresh ? `<small class="flow">fresh: ${o.fresh}</small>` : ''}</div>`
+        + `<div class="sup ${o.waterDays < 4 ? 'warn' : ''}">💧 Water<b>${o.water}</b>Lasts ${fmtDays(o.waterDays)} ${(fmtDays(o.waterDays)) == 1 ? 'day' : 'days'} ${flow(o.waterIn, o.waterNeed)}</div>`
+        + `<div class="sup ${!o.powerSelf && o.powerDays < 3 ? 'warn' : ''}">⚡ Power<b>${o.powerSelf ? 'Self-sufficient' : o.powerDays}</b>${o.powerSelf ? 'enough every day' : 'days'}</div>`
+        + `<div class="sup sm ${o.winter && o.wood < 3 ? 'warn' : ''}">🪵 Charcoal <b>${o.wood}</b></div><div class="sup sm ${o.meds < 3 ? 'warn' : ''}">💊 Medicine <b>${o.meds}</b></div><div class="sup sm">⚙️ Parts <b>${o.parts}</b></div>`
+        + (o.warn.length ? `<div class="sup-warn">⚠️ About to break: ${esc(o.warn.join(', '))}</div>` : '');
+    } else {
+      const people = 1 + s.team.length + (s.phase === 'prep' ? Object.keys(s.npcs).filter(k => s.npcs[k].believed && !NPCS[k].mocker).length : 0);
+      const food = engine.foodTotal(), water = engine.waterTotal();
+      const pw = engine.powerDays(); const solar = Math.min(2, engine.count('solar'));
+      $('supply-summary').innerHTML = `<div class="sup ${food < people * 3 ? 'warn' : ''}">🍞 Food<b>${food}</b>${people} ${(people) == 1 ? 'person' : 'people'}, lasts ${Math.floor(food / people)} ${(Math.floor(food / people)) == 1 ? 'day' : 'days'}</div><div class="sup ${water < people * 3 ? 'warn' : ''}">💧 Water<b>${water}</b>Lasts ${Math.floor(water / people)} ${(Math.floor(water / people)) == 1 ? 'day' : 'days'}</div><div class="sup ${!solar && pw < 3 ? 'warn' : ''}">⚡ Power<b>${solar ? '☀️' + (pw ? '+' + pw : '') : pw}</b>${solar ? 'Solar' : 'days'}</div>`;
+    }
+    const broken = Object.values(s.broken || {}).reduce((x, y) => x + y, 0);
+    const stashOn = engine.stashCap && engine.stashCap();
+    const cats = [['all', 'All']].concat(CAT_ORDER.filter(c => Object.keys(s.inv).some(k => ITEMS[k].cat === c)).map(c => [c, CAT_NAMES[c]]));
+    if (!cats.some(c => c[0] === invCat)) invCat = 'all';
+    $('inv-tools').innerHTML = `<div class="inv-btns">${s.phase === 'survival' ? `<button data-inv="ledger">📒 Ledger</button><button data-inv="rules">⚙️ Rules</button>` : ''}${stashOn ? `<button data-inv="stash">🗝️ Stash ${engine.stashUsed()}/${stashOn}</button>` : ''}${broken ? `<button data-inv="broken" class="hot">🔧 Broken ${broken}</button>` : ''}<button data-inv="sort">↕ ${SORT_NAME[invSort]}</button></div>
+      <div class="inv-cats">${cats.map(([k, n]) => `<button data-icat="${k}" class="${invCat === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+    let keys = Object.keys(s.inv).filter(k => invCat === 'all' || ITEMS[k].cat === invCat);
+    const cmp = { cat: (a, b) => CAT_ORDER.indexOf(ITEMS[a].cat) - CAT_ORDER.indexOf(ITEMS[b].cat), count: (a, b) => s.inv[b] - s.inv[a], space: (a, b) => s.inv[b] * ITEMS[b].space - s.inv[a] * ITEMS[a].space, dur: (a, b) => (minDur(a) == null ? 999 : minDur(a)) - (minDur(b) == null ? 999 : minDur(b)) };
+    keys.sort(cmp[invSort]);
+    $('inventory').innerHTML = keys.length ? keys.map(k => {
+      const I = ITEMS[k]; const d = minDur(k); const keep = s.keep && s.keep[k]; const lock = s.lock && s.lock[k];
+      return `<div class="inv-cell ${pendingPops[k] ? 'pop' : ''}" data-item="${k}" style="--cc:${CAT_COLOR[I.cat]}" title="${esc(`${I.name} (${CAT_NAMES[I.cat]})×${s.inv[k]}, each ${I.unit} takes ${I.space} ${(I.space) == 1 ? 'slot' : 'slots'}\n${I.desc}`)}">${ic(I.gi)}<span class="q">${s.inv[k]}</span>${lock ? '<span class="lk">🔒</span>' : keep ? `<span class="lk kp">keep ${keep}</span>` : ''}${d != null ? `<span class="dur ${durCls(d)}"><i style="width:${Math.max(4, d)}%"></i></span>` : ''}</div>`;
+    }).join('') : `<div class="inv-empty">${Object.keys(s.inv).length ? 'Nothing in this category.' : 'The warehouse is empty.<br>In five days, every slot here will be a matter of life and death.'}</div>`;
+  }
+  $('inv-tools').addEventListener('click', e => {
+    const c = e.target.closest('[data-icat]'); if (c) { invCat = c.dataset.icat; A.play('click'); renderInventory(); return; }
+    const b = e.target.closest('[data-inv]'); if (!b) return; A.play('click');
+    const k = b.dataset.inv;
+    if (k === 'sort') { const order = Object.keys(SORT_NAME); invSort = order[(order.indexOf(invSort) + 1) % order.length]; renderInventory(); }
+    else if (k === 'ledger') openLedger(); else if (k === 'rules') openRules(); else if (k === 'stash') openStash(); else if (k === 'broken') openBroken();
+  });
+  $('inventory').addEventListener('click', e => { const c = e.target.closest('[data-item]'); if (c) { A.play('click'); openItem(c.dataset.item); } });
+  const goods = (o, sign) => Object.keys(o).map(k => k === 'food' ? `🍚Food ${sign}${o[k]}` : k === 'water' ? `💧Water ${sign}${o[k]}` : ITEMS[k] ? `${ITEMS[k].icon}${ITEMS[k].name} ${sign}${o[k]}` : '').filter(Boolean);
+  function itemUses(id) {
+    const out = [];
+    const bl = Object.keys(D.BUILDS || {}).filter(k => D.BUILDS[k].cost[id] && (!D.BUILDS[k].only || D.BUILDS[k].only.indexOf(engine.s.shelter.id) >= 0)).map(k => D.BUILDS[k].name);
+    if (bl.length) out.push(`🏗️ Build: ${bl.slice(0, 6).join(', ')}${bl.length > 6 ? ` and ${bl.length} more` : ''}`);
+    const rc = (D.RECIPES || []).filter(r => r.cost[id]).map(r => r.name); if (rc.length) out.push(`🛠️ Workshop: ${rc.join(', ')}`);
+    const mk = (D.MARKET || []).filter(m => m.give[id]).map(m => Object.keys(m.get).map(k => (ITEMS[k] ? ITEMS[k].name : k === 'food' ? 'Food' : k === 'water' ? 'Water' : 'Cores')).join('+')); if (mk.length) out.push(`⚖️ Market trades for: ${[...new Set(mk)].join(', ')}`);
+    return out;
+  }
+  function openItem(id) {
+    const s = engine.s; const I = ITEMS[id]; if (!I || !s.inv[id]) { closeModal(); return; }
+    const surv = s.phase === 'survival';
+    const dur = D.DURABLE && D.DURABLE[id] ? engine.durArr(id) : null;
+    const keep = (s.keep && s.keep[id]) || 0; const lock = !!(s.lock && s.lock[id]);
+    const stashOn = engine.stashCap && engine.stashCap();
+    const why = engine.repairWhy ? engine.repairWhy() : '';
+    const uses = itemUses(id);
+    const html = `<div class="sheet-h"><span class="sh-ic" style="--cc:${CAT_COLOR[I.cat]}">${ic(I.gi)}</span><div><b>${esc(I.name)} ×${s.inv[id]}</b><small>${CAT_NAMES[I.cat]} · each ${I.unit} takes ${I.space} ${(I.space) == 1 ? 'slot' : 'slots'} · total ${s.inv[id] * I.space} ${(s.inv[id] * I.space) == 1 ? 'slot' : 'slots'}</small></div></div>\n <div class="sheet-ds">${esc(I.desc)}</div>\n ${dur ? `<div class="sheet-sec">Durability</div><div class="dur-list">${dur.map((d, i) => `<div class="dur-row"><span>#${i + 1}</span><span class="dur big ${durCls(d)}"><i style="width:${Math.max(3, d)}%"></i></span><b>${Math.round(d)}%</b></div>`).join('')}</div>\n <div class="sheet-tip">Below 50% it loses efficiency, below 20% it can break any time, at 0 it's completely broken.</div>\n ${surv ? (dur[dur.length - 1] >= 100 ? '<div class="sheet-tip">✅ Everything is at full durability.</div>' : `<button class="btn btn-sys sheet-btn" data-it="repair" ${why ? 'disabled' : ''}>🔧 Repair the most worn one (parts -1, stamina -10, +${engine.repairAmt()}%) ${why ? ` · ${why}` : ''}</button>`) : ''}` : ''}\n ${uses.length ? `<div class="sheet-sec">Uses</div><div class="sheet-uses">${uses.map(u => `<div>${esc(u)}</div>`).join('')}</div>` : ''}\n ${surv ? `<div class="sheet-sec">Reserve and lock</div>\n <div class="keep-row"><span>Keep</span><button class="btn btn-sm" data-it="keep-" ${keep <= 0 ? 'disabled' : ''}>－</button><b>${keep}</b><button class="btn btn-sm" data-it="keep+">＋</button><button class="btn btn-sm ${lock ? 'btn-danger' : ''}" data-it="lock">${lock ? '🔒 Locked' : '🔓 Lock'}</button></div>\n <div class="sheet-tip">Anything below its reserve, or locked, won't be touched by building, the workshop or the market (meals and treatment still use it).</div>` : ''}\n ${stashOn ? `<div class="sheet-sec">Stash (${engine.stashUsed()}/${stashOn} ${(stashOn) == 1 ? 'slot' : 'slots'})</div><div class="keep-row"><button class="btn btn-sm" data-it="st1">Hide 1 ${I.unit}</button><button class="btn btn-sm" data-it="stall">Hide all of it</button></div>` : ''}\n <div class="shop-btns"><button class="btn" data-it="close">Close</button></div>`;
+    const b = openModal(html, 'sheet');
+    b.onclick = e => {
+      const t = e.target.closest('[data-it]'); if (!t || t.disabled) return; A.play('click');
+      const k = t.dataset.it;
+      if (k === 'close') return closeModal();
+      if (k === 'repair') engine.repair(id);
+      if (k === 'keep+') engine.setKeep(id, keep + 1);
+      if (k === 'keep-') engine.setKeep(id, keep - 1);
+      if (k === 'lock') engine.toggleLock(id);
+      if (k === 'st1') engine.stashMove(id, 1, true);
+      if (k === 'stall') engine.stashMove(id, s.inv[id] || 0, true);
+      render(); openItem(id);
+    };
+  }
+  function openLedger() {
+    const s = engine.s; const L = s.ledger || {};
+    const days = Object.keys(L).map(Number).sort((a, b) => b - a).slice(0, 4);
+    const rows = days.map(d => {
+      const x = L[d]; const inn = goods(x.in, '+'), out = goods(x.out, '-'), lost = goods(x.lost, '-');
+      return `<div class="lg-day"><div class="lg-h">Day ${d} ${d === s.sDay ? ' (today)' : ''}</div>\n ${inn.length ? `<div class="lg-in">📥 ${inn.map(esc).join(' ')}</div>` : ''}${out.length ? `<div class="lg-out">📤 ${out.map(esc).join(' ')}</div>` : ''}\n ${lost.length ? `<div class="lg-lost">💥 Lost: ${lost.map(esc).join(' ')}</div>` : ''}${x.theft ? '<div class="lg-lost">⚠️ The books don\'t balance: things went missing with no explanation. There may be a thief in the house.</div>' : ''}</div>`;
+    }).join('') || '<div class="modal-text">No records yet.</div>';
+    const b = openModal(`<div class="modal-title">📒 Supply ledger</div><div class="modal-text">What came in, what got used and what was lost over the last few days.</div>${rows}<div class="shop-btns"><button class="btn" id="lg-close">Close</button></div>`, 'sheet');
+    b.querySelector('#lg-close').onclick = closeModal;
+  }
+  function openRules() {
+    const s = engine.s; const R = engine.rules();
+    const opt = (k, v, label) => `<button class="btn btn-sm ${R[k] === v ? 'btn-sys' : ''}" data-rule="${k}" data-v="${v}">${label}</button>`;
+    const ration = s.ration || 'normal';
+    const b = openModal(`<div class="modal-title">⚙️ Consumption rules</div>\n <div class="sheet-sec">Eating order</div><div class="rule-row">${opt('order', 'cheap', 'Cheapest first')}${opt('order', 'morale', 'Tastiest first')}${opt('order', 'space', 'Bulkiest first')}</div>\n <div class="sheet-tip">"Bulkiest first" frees up warehouse space; "Tastiest first" keeps morale higher, but your cans and hotpots run out first.</div>\n <div class="sheet-sec">Fresh food</div><div class="rule-row">${opt('freshFirst', true, 'Fresh food first')}${opt('freshFirst', false, 'Stored food first')}</div>\n <div class="sheet-sec">Hand out treats automatically when morale is low (chocolate, coffee, liquor & cigarettes...)</div><div class="rule-row">${opt('autoMorale', false, 'Off')}${[50, 70, 90].map(v => `<button class="btn btn-sm ${R.autoMorale && R.moraleAt === v ? 'btn-sys' : ''}" data-rule="moraleAt" data-v="${v}">Morale &lt; ${v}</button>`).join('')}</div>\n <div class="sheet-sec">Rationing</div><div class="rule-row">${[['normal', 'Normal'], ['half', 'Half'], ['feast', 'Feast']].map(([v, n]) => `<button class="btn btn-sm ${ration === v ? 'btn-sys' : ''}" data-ration="${v}">${n}</button>`).join('')}</div>\n <div class="sheet-tip">Half rations save 40% food but cost 4 morale a day; feasting gives +3 morale a day.</div>\n <div class="shop-btns"><button class="btn" id="ru-close">Close</button></div>`, 'sheet');
+    b.onclick = e => {
+      if (e.target.id === 'ru-close') return closeModal();
+      const r = e.target.closest('[data-rule]'); const ra = e.target.closest('[data-ration]');
+      if (r) { A.play('click'); let v = r.dataset.v; v = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; if (r.dataset.rule === 'moraleAt') engine.setRule('autoMorale', true); engine.setRule(r.dataset.rule, v); }
+      else if (ra) { A.play('click'); s.ration = ra.dataset.ration; engine.save(); }
+      else return;
+      render(); openRules();
+    };
+  }
+  function openStash() {
+    const s = engine.s; const st = s.stash || {}; const cap = engine.stashCap();
+    const rows = Object.keys(st).map(k => `<div class="st-row"><span>${ITEMS[k].icon} ${esc(ITEMS[k].name)} ×${st[k]}</span><button class="btn btn-sm" data-out="${k}" data-n="1">Take 1</button><button class="btn btn-sm" data-out="${k}" data-n="${st[k]}">Take all</button></div>`).join('') || '<div class="modal-text">The stash is empty. Tap an item in the warehouse to hide it here.</div>';
+    const b = openModal(`<div class="modal-title">🗝️ Stash <small>${engine.stashUsed()}/${cap} ${(cap) == 1 ? 'slot' : 'slots'}</small></div><div class="modal-text">Things hidden here can't be stolen, robbed or wrecked by zombies — but they also won't be eaten or used.</div>${rows}<div class="shop-btns"><button class="btn" id="st-close">Close</button></div>`, 'sheet');
+    b.onclick = e => {
+      if (e.target.id === 'st-close') return closeModal();
+      const t = e.target.closest('[data-out]'); if (!t) return; A.play('click');
+      engine.stashMove(t.dataset.out, +t.dataset.n, false); render(); openStash();
+    };
+  }
+  function openBroken() {
+    const s = engine.s; const br = s.broken || {};
+    const rows = Object.keys(br).map(k => `<div class="st-row"><span>${ITEMS[k].icon} ${esc(ITEMS[k].name)} ×${br[k]}</span><button class="btn btn-sm btn-sys" data-fix="${k}" ${engine.count('parts') < 2 ? 'disabled' : ''}>Repair (parts ×2)</button><button class="btn btn-sm" data-scrap="${k}">Strip for parts</button></div>`).join('') || '<div class="modal-text">Nothing is broken.</div>';
+    const b = openModal(`<div class="modal-title">🔧 Broken gear</div><div class="modal-text">Parts: ${engine.count('parts')} ${(engine.count('parts')) == 1 ? 'box' : 'boxes'}. Repaired items come back at 50% durability.</div>${rows}<div class="shop-btns"><button class="btn" id="br-close">Close</button></div>`, 'sheet');
+    b.onclick = e => {
+      if (e.target.id === 'br-close') return closeModal();
+      const f = e.target.closest('[data-fix]'), sc = e.target.closest('[data-scrap]');
+      if (f && !f.disabled) { A.play('click'); engine.fixBroken(f.dataset.fix); }
+      else if (sc) { A.play('click'); engine.scrap(sc.dataset.scrap); }
+      else return;
+      render(); if (Object.keys(engine.s.broken || {}).length) openBroken(); else closeModal();
+    };
+  }
+
+  // ---------------- 据点页 ----------------
+  let hubTab = 'fac', facCat = 'all', facAvail = false;
+  function meter(label, val, cls) { return `<div class="hm ${cls || ''}"><small>${label}</small><b>${val}</b></div>`; }
+  function costHTML(cost) { return Object.keys(cost).map(k => `<span class="cc ${engine.count(k) >= cost[k] ? '' : 'miss'}">${ITEMS[k].icon}${esc(ITEMS[k].name)}×${cost[k]}</span>`).join(''); }
+  function facCard(k) {
+    const s = engine.s; const F = D.BUILDS[k]; const done = !!(s.builds && s.builds[k]); const why = done ? null : engine.facWhy(k);
+    const fd = D.FAC_DUR && D.FAC_DUR[k] && done ? Math.round((s.fdur && s.fdur[k] != null ? s.fdur[k] : 100)) : null;
+    const catName = (D.FAC_CATS.find(c => c[0] === F.cat) || [, ''])[1];
+    const pj = !done && engine.projOf ? engine.projOf(k) : null;
+    const aw = done || !engine.assignWhy ? 'x' : engine.assignWhy(k);
+    const sk = F.skill && !done ? `<span class="fac-cat sk ${engine.crewWhy(k) ? 'miss' : ''}" title=" Needs someone who knows the trade ">${F.skill.map(x => D.SKILL_ICONS[x] + esc(D.SKILL_NAMES[x])).join(' / ')}</span>` : '';
+    let foot = '';
+    if (pj) { const ws = engine.projWorkers(k); foot = `<div class="fac-proj">🚧 Under construction ${pj.done}/${pj.need} worker-days · ${ws.length ? '👷 ' + esc(ws.map(m => m.name).join(', ')) : 'nobody working, stalled'}<div class="hub-bar"><i style="width:${Math.min(100, Math.round(pj.done / pj.need * 100))}%"></i></div></div>`; }
+    else if (!done) foot = `<div class="fac-cost">${costHTML(F.cost)}</div>`;
+    let act;
+    if (done) act = fd != null ? `<span class="dur big ${durCls(fd)}"><i style="width:${Math.max(3, fd)}%"></i></span><small>${fd}%</small>${fd < 100 ? `<button class="btn btn-sm" data-frepair="${k}" ${engine.repairWhy() ? 'disabled' : ''}>Fix</button>` : ''}` : '<span class="fac-ok">✓ Built</span>';
+    else if (pj) act = `<button class="btn btn-sm btn-sys" data-passign="${k}" ${aw ? 'disabled' : ''}>👷 Add worker</button><button class="btn btn-sm" data-build="${k}" ${why ? 'disabled' : ''} title="${esc(why || '')}">${why ? esc(why) : `Finish ◆${F.ap || 1}`}</button>`;
+    else if (!why) act = `<button class="btn btn-sm btn-sys" data-build="${k}">Build ◆${F.ap || 1}</button>${aw ? '' : `<button class="btn btn-sm" data-passign="${k}">👷 Assign</button>`}`;
+    else if (!aw) act = `<button class="btn btn-sm btn-sys" data-passign="${k}">👷 Assign</button><small>${esc(why)}</small>`;
+    else act = `<button class="btn btn-sm" disabled>${esc(why)}</button>`;
+    return `<div class="fac ${done ? 'built' : pj ? 'proj' : (why && aw) ? 'lock' : 'can'}" data-fk="${k}"><div class="fac-ic">${F.icon}</div><div class="fac-main"><div class="fac-nm">${esc(F.name)}<span class="fac-cat">${catName}</span>${(F.ap || 1) > 1 ? '<span class="fac-cat">Full day</span>' : ''}${F.lv ? `<span class="fac-cat">${D.BASE_LEVELS[F.lv - 1][1]}</span>` : ''}${sk}</div><div class="fac-ds">${esc(F.desc)}</div>${foot}</div>
+      <div class="fac-act">${act}</div></div>`;
+  }
+  // 分工页
+  function workHub() {
+    const s = engine.s; const team = s.team;
+    let h = '<div class="hub-tip">Teammates\' work is settled before nightfall and costs none of your action points. At fatigue 60 they slow down; at 90 they collapse for a day — rotate them. Some facilities need someone who knows the trade.</div>';
+    if (!team.length) return h + '<div class="hub-note">No teammates yet. Once you rescue survivors or win over friends and family, you can put them to work.</div>';
+    const busy = team.filter(m => m.work || m.away).length;
+    const ovWhy = s.today && s.today.oversee ? 'Already supervising today' : !team.some(m => m.work && m.work !== 'trip' && !m.away) ? 'Give someone a job first' : s.ap < 1 ? 'No action points left' : s.stamina < 15 ? 'Not enough stamina' : null;
+    h += `<div class="hub-btns"><button class="btn btn-sm ${ovWhy ? '' : 'btn-sys'}" data-hact="oversee" ${ovWhy ? 'disabled' : ''}>📋 Supervise ◆1${ovWhy ? ' · ' + esc(ovWhy) : ': everyone works ×1.5'}</button></div>`;
+    h += `<div class="hub-sec">👷 Jobs<small>${busy}/${team.length} have a job</small></div>`;
+    h += team.map(m => {
+      const t = engine.tired(m); const tc = t >= 90 ? 'bad' : t >= 60 ? 'warn' : '';
+      const st = `${m.skill ? D.SKILL_ICONS[m.skill] + esc(D.SKILL_NAMES[m.skill]) + ' · ' : ''} Combat ${m.combat || 0} · Health ${Math.max(0, Math.round(m.hp))}/${m.hpMax}${m.infected ? ' · 🩸infected' : ''}${m.iso ? ' · 🚪in isolation' : ''}`;
+      return `<div class="wk-row ${m.away ? 'away' : ''}"><div class="wk-ic">${m.icon}</div><div class="wk-main"><b>${esc(m.name)}</b><small>${st}</small><div class="wk-tired ${tc}"><span>Fatigue ${t}</span><i style="width:${Math.max(2, t)}%"></i></div></div><button class="btn btn-sm wk-job ${m.work ? 'on' : ''}" data-wjob="${m.uid}" ${m.away || m.iso ? 'disabled' : ''}>${esc(engine.jobLabel(m))}</button></div>`;
+    }).join('');
+    const pk = Object.keys(s.projects || {});
+    h += `<div class="hub-sec">🚧 Construction<small>${pk.length ? '' : 'Tap "Assign" in "🏗️ Facilities" to start one'}</small></div>`;
+    h += pk.map(k => {
+      const F = D.BUILDS[k], p = s.projects[k], ws = engine.projWorkers(k), ok = engine.projCrewOK(k), fw = engine.facWhy(k), aw = engine.assignWhy(k);
+      return `<div class="hub-pr"><div>${F.icon} <b>${esc(F.name)}</b><small>${p.done}/${p.need} worker-days · ${ws.length ? '👷 ' + esc(ws.map(m => m.name).join(', ')) : 'Stalled: nobody working'}${ok ? '' : ` · ⚠ needs ${esc(engine.skillNames(F.skill))}`}</small><div class="hub-bar"><i style="width:${Math.min(100, Math.round(p.done / p.need * 100))}%"></i></div></div>\n <div class="pr-acts"><button class="btn btn-sm btn-sys" data-passign="${k}" ${aw ? 'disabled' : ''}>👷 Add workers</button><button class="btn btn-sm" data-build="${k}" ${fw ? 'disabled' : ''}>${fw ? esc(fw) : `Finish ◆${F.ap || 1}`}</button><button class="btn btn-sm btn-danger" data-pcancel="${k}">Stop & refund</button></div></div>`;
+    }).join('');
+    const away = {}; team.filter(m => m.away).forEach(m => { (away[m.trip] = away[m.trip] || []).push(m); });
+    const ak = Object.keys(away);
+    if (ak.length) h += '<div class="hub-sec">🚶 Out on expeditions</div>' + ak.map(k => { const v = D.SCAV[k] || { icon: '🚶', name: '' }; const L = away[k]; return `<div class="hub-row"><span>${v.icon} ${esc(v.name)}<small>${esc(L.map(m => m.name).join(', '))} · back on the morning of day ${L[0].away} </small></span></div>`; }).join('');
+    return h;
+  }
+  function renderBaseHub() {
+    const el = $('basehub'); const s = engine.s; if (!el || !s || centerTab !== 'room') return;
+    if (s.phase !== 'survival' || !engine.baseLevel) { el.innerHTML = `<div class="hub-note">🏗️ After the end, you can build an isolation room, a stash, a greenhouse, a smokehouse, a wind turbine... over 40 kinds of facilities here.<br>For now, stock up on building materials: boards, steel plates, parts (sold at the hardware store).</div>`; return; }
+    const L = engine.baseLevel(); const pct = L.next != null ? Math.round((L.n - D.BASE_LEVELS[L.lv - 1][0]) / (L.next - D.BASE_LEVELS[L.lv - 1][0]) * 100) : 100;
+    const beds = engine.bedsTotal(), used = engine.bedsUsed(), hyg = Math.round(s.hyg == null ? 80 : s.hyg), nz = engine.noise(), sm = engine.smell();
+    let h = `<div class="hub-head"><div class="hub-lv"><b>🏰 ${esc(L.name)}</b><small>${L.n} ${(L.n) == 1 ? 'facility' : 'facilities'} ${L.next != null ? ` · build ${L.next - L.n} more to reach "${L.nextName}"` : ' · already the highest level'}</small><div class="hub-bar"><i style="width:${pct}%"></i></div></div>\n <div class="hub-meters">${meter('🛏️ Beds', `${used}/${beds}`, used > beds ? 'bad' : '')}${meter('🧼 Hygiene', hyg, hyg < 35 ? 'bad' : hyg < 60 ? 'warn' : '')}${meter('🔊 Noise', nz, nz >= 5 ? 'bad' : nz >= 3 ? 'warn' : '')}${meter('👃 Smell', sm, sm >= 5 ? 'bad' : sm >= 3 ? 'warn' : '')}</div></div>`;
+    const tabs = [['fac', '🏗️ Facilities'], ['work', '👷 Jobs'], ['live', '🛏️ Living conditions'], ['care', '🚪 Isolation · Cells'], ['make', '🥓 Food · Power']];
+    h += `<div class="hub-tabs">${tabs.map(([k, n]) => `<button data-htab="${k}" class="${hubTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+    if (hubTab === 'fac') {
+      h += `<div class="hub-filter">${D.FAC_CATS.map(([k, n]) => `<button data-fcat="${k}" class="${facCat === k ? 'on' : ''}">${n}</button>`).join('')}<label><input type="checkbox" id="fac-avail" ${facAvail ? 'checked' : ''}> Only show buildable</label></div>`;
+      const rank = k => (s.builds[k] ? 1 : engine.facWhy(k) ? 2 : 0);
+      const ids = engine.facList(facCat).filter(k => !facAvail || !engine.facWhy(k)).sort((a, b) => rank(a) - rank(b));
+      h += `<div class="fac-list">${ids.map(facCard).join('') || '<div class="hub-note">Nothing you can build right now. Scavenge for the missing materials, or trade for them at the market.</div>'}</div>`;
+    } else if (hubTab === 'work') {
+      h += workHub();
+    } else if (hubTab === 'live') {
+      const tip = (t) => `<div class="hub-tip">${t}</div>`;
+      h += `<div class="hub-sec">🛏️ Beds ${used}/${beds}</div>` + tip(used > beds ? `${used - beds} ${(used - beds) == 1 ? 'person' : 'people'} are sleeping on the floor: morale drops every day and hygiene falls faster.` : 'Everyone has a place to sleep. Add beds when more people join.')
+        + `<div class="fac-list">${['bunks', 'tents', 'dorm', 'breakwall', 'cabin'].filter(k => D.BUILDS[k] && engine.facAllowed(k)).map(facCard).join('')}</div>`
+        + `<div class="hub-sec">🧼 Hygiene ${hyg}</div>` + tip('Drops every day, faster with more people. Below 35, people get sick easily. Baths (bathroom), a shower and an outhouse keep it in check.')
+        + `<div class="fac-list">${['shower', 'latrine'].map(facCard).join('')}</div>`
+        + `<div class="hub-sec">🔊 Noise ${nz} · 👃 Smell ${sm}</div>` + tip('At noise 3+, more zombies come at night (generators, crowds and signal lights are all loud). At smell 4+, rats come more easily (crowds, smoking meat and poor hygiene all stink).')
+        + `<div class="fac-list">${['soundproof', 'garbagepit', 'camo'].map(facCard).join('')}</div>`;
+    } else if (hubTab === 'care') {
+      const isoCap = engine.isoCap(), iso = engine.isoList();
+      const sick = s.team.filter(m => m.infected && !m.iso);
+      h += `<div class="hub-sec">🚪 Isolation room ${isoCap ? `${iso.length}/${isoCap}` : ' (not built)'}</div>`;
+      if (!isoCap) h += `<div class="fac-list">${facCard('isolation')}</div>`;
+      else {
+        h += iso.map(m => `<div class="hub-row"><span>${m.icon} ${esc(m.name)}<small>Isolation day ${s.sDay - (m.isoStart || s.sDay) + 1} · ${m.infected ? '🩸 still infected' : 'Fine now'}</small></span><button class="btn btn-sm" data-uniso="${m.uid}">Let out</button></div>`).join('');
+        h += sick.map(m => `<div class="hub-row bad"><span>${m.icon} ${esc(m.name)}<small>🩸 Infected and not isolated: may turn at night</small></span><button class="btn btn-sm btn-danger" data-iso="${m.uid}" ${iso.length >= isoCap ? 'disabled' : ''}>Send to isolation</button></div>`).join('');
+        if (!iso.length && !sick.length) h += '<div class="hub-tip">Nobody is infected right now. Bitten teammates will show up here.</div>';
+      }
+      const pc = engine.prisonCap(), prs = s.prisoners || [];
+      h += `<div class="hub-sec">⛓️ Prison cell ${pc ? `${prs.length}/${pc}` : ' (not built)'}</div>`;
+      if (!pc) h += `<div class="fac-list">${facCard('prison')}</div>`;
+      else {
+        h += prs.map(pr => `<div class="hub-pr"><div>${pr.icon || '🧍'} <b>${esc(pr.name)}</b><small>Held for ${s.sDay - pr.day} ${(s.sDay - pr.day) == 1 ? 'day' : 'days'} · eats 1 food a day</small></div><div class="pr-acts">${engine.prisonOpts(pr).map(o => `<button class="btn btn-sm ${o.danger ? 'btn-danger' : ''}" data-pr="${pr.pid}:${o.id}" ${o.disabled ? 'disabled' : ''} title="${esc(o.desc)}">${esc(o.label)}</button>`).join('')}</div></div>`).join('')
+          || '<div class="hub-tip">The cell is empty. People you beat when they come for protection money, and thieves or moles you catch (from a teammate\'s profile), can be locked up here.</div>';
+      }
+    } else {
+      const fresh = engine.freshTotal(); const first = (s.fresh || []).slice().sort((a, b) => a[1] - b[1])[0];
+      h += `<div class="hub-sec">🥬 Fresh food ${fresh} ${(fresh) == 1 ? 'portion' : 'portions'} ${first ? `<small>The oldest batch must be eaten before day ${first[1]} </small>` : ''}</div><div class="hub-tip">Food from the vegetable plot, greenhouse, fish pond and livestock is fresh and spoils in a few days. Smoked into cured meat or pickled, it keeps; an ice cellar makes it last a few days longer ${s.builds.icecellar ? ` (ice: ${s.ice || 0})` : ''}.</div>`;
+      h += `<div class="hub-btns">${s.builds.smokehouse ? `<button class="btn btn-sm btn-sys" data-proc="smoke" ${s.today.proc_smoke || fresh < 5 ? 'disabled' : ''}>🥓 Smoke cured meat (5 food → 1 string) ${s.today.proc_smoke ? '· done today' : ''}</button>` : ''}${s.builds.pickle ? `<button class="btn btn-sm btn-sys" data-proc="pickle" ${s.today.proc_pickle || fresh < 4 ? 'disabled' : ''}>🫙 Pickle vegetables (4 food → 1 jar) ${s.today.proc_pickle ? '· done today' : ''}</button>` : ''}</div>`;
+      h += `<div class="fac-list">${['smokehouse', 'pickle', 'icecellar', 'mushroom', 'rabbit', 'fishpond', 'beehive', 'barn', 'nets'].filter(k => D.BUILDS[k] && engine.facAllowed(k) && !s.builds[k]).map(facCard).join('')}</div>`;
+      const fp = (s.today && s.today.facPower) || 0;
+      h += `<div class="hub-sec">⚡ Power</div><div class="hub-tip">Facilities made ${fp} ${(fp) == 1 ? 'day' : 'days'} of power today ${s.bikePower ? ` · pedal-stored: ${s.bikePower} ${(s.bikePower) == 1 ? 'day' : 'days'}` : ''}. Generator durability ${engine.count('generator') ? Math.round(engine.durArr('generator')[0]) + '%' : '—'}, solar panels ${engine.count('solar') ? engine.durArr('solar').map(d => Math.round(d) + '%').join('/') : '—'}.</div>`;
+      h += `<div class="hub-btns">${s.builds.bikegen ? `<button class="btn btn-sm btn-sys" data-pedal="1" ${s.today.pedal || s.stamina < 20 ? 'disabled' : ''}>🚲 Pedal for power (stamina -20) ${s.today.pedal ? '· pedaled today' : ''}</button>` : ''}${s.builds.workshop ? `<button class="btn btn-sm" data-hact="craft">🛠️ To the workshop (◆1)</button>` : ''}</div>`;
+      h += `<div class="fac-list">${['bikegen', 'windmill', 'biogas', 'nuke'].filter(k => D.BUILDS[k] && engine.facAllowed(k)).map(facCard).join('')}</div>`;
+    }
+    el.innerHTML = h;
+  }
+  $('basehub').addEventListener('click', async e => {
+    const t = e.target.closest('button, input'); if (!t || t.disabled) return;
+    const d = t.dataset; const s = engine.s;
+    if (t.id === 'fac-avail') { facAvail = t.checked; renderBaseHub(); return; }
+    A.play('click');
+    if (d.htab) { hubTab = d.htab; renderBaseHub(); return; }
+    if (d.fcat) { facCat = d.fcat; renderBaseHub(); return; }
+    fast = false;
+    if (d.passign) await engine.assignBuild(d.passign);
+    else if (d.pcancel) { const i = await showChoice({ title: 'Stop & refund', icon: '🚧', text: 'The materials go back to the warehouse. The work done so far is wasted.', options: [{ label: 'Stop work' }, { label: 'Never mind' }] }); if (i === 0) engine.cancelProject(d.pcancel); }
+    else if (d.wjob) await engine.pickJob(+d.wjob);
+    else if (d.build) { const F = D.BUILDS[d.build]; const n0 = engine.buildCount(); await engine.buildFac(d.build); if (engine.buildCount() > n0) toast(`${F.icon} ${F.name} is built`); }
+    else if (d.frepair) engine.repair(d.frepair);
+    else if (d.iso) engine.isolate(+d.iso);
+    else if (d.uniso) engine.release(+d.uniso);
+    else if (d.pr) { const [pid, act] = d.pr.split(':'); if (act === 'kill') { const i = await showChoice({ title: 'Execute', text: 'Are you sure about this?', options: [{ label: 'Do it' }, { label: 'Never mind' }] }); if (i !== 0) return; } await engine.prisonerAct(+pid, act); }
+    else if (d.proc) await engine.processFood(d.proc);
+    else if (d.pedal) await engine.pedal();
+    else if (d.hact) { if (d.hact !== 'oversee' || s.ap <= 1) { if (isMobile()) switchTab('story'); else setCenterTab('story'); } engine.act(d.hact).then(render); }
+    render();
+  });
+
+  function renderShelter() {
+    const s = engine.s; const sh = s.shelter; const S = SHELTERS[sh.id];
+    const ups = Object.keys(sh.upgrades).map(k => `<span class="chip">${UPGRADES[k].icon}${UPGRADES[k].name.replace(/^(安装|加装|Install (an? )?|Add )/, '')}</span>`); // i18n-ok：中英两种前缀都去掉
+    if (sh.fort) ups.push(`<span class="chip">🪵Fortified +${sh.fort}</span>`);
+    if (engine.count('wire')) ups.push(`<span class="chip">➰Barbed wire ×${Math.min(5, engine.count('wire'))}</span>`);
+    if (s.farm) ups.push(`<span class="chip">🌱Plot level ${s.farm} </span>`);
+    const wear = Math.min(sh.wear, engine.structTotal());
+    const def = engine.defense();
+    const lv = def >= 140 ? 5 : def >= 100 ? 4 : def >= 70 ? 3 : def >= 40 ? 2 : 1;
+    $('shelter').innerHTML = `<div class="shelter-card"><div class="sh-name">${S.icon} ${esc(S.name)} <span style="color:var(--amber)">${'★'.repeat(lv)}${'☆'.repeat(5 - lv)}</span></div><div>Defense <span class="sh-def">${def}</span>${wear ? ` <span style="color:#e07a7a">(damage -${wear})</span>` : ''} · warehouse ${engine.cap()} ${(engine.cap()) == 1 ? 'slot' : 'slots'}</div><div class="chips">${ups.join('') || '<span class="chip">Not upgraded</span>'}</div></div>`;
+  }
+
+  function hpbar(hp, max) { const r = Math.max(0, hp) / max; return `<div class="hpbar"><div class="${r < 0.35 ? 'low' : r < 0.65 ? 'mid' : ''}" style="width:${Math.max(0, Math.min(100, r * 100))}%"></div></div>`; }
+  function renderTeam() {
+    const s = engine.s;
+    const sk = s.skills;
+    const skills = [sk.fitness && `Fitness ${sk.fitness}`, sk.firstaid && `First aid ${sk.firstaid}`, sk.combat && `Fighting ${sk.combat}`, sk.driving && `Driving ${sk.driving}`].filter(Boolean).join(' · ');
+    const ab = s.ability ? D.ABILITIES[s.ability.id] : null;
+    let html = `<div class="member click" data-uid="0"><div class="m-icon">🧑</div><div class="m-main"><div>${esc(s.name)} (you) ${s.pInfected ? ' 🩸Infected' : ''}${ab ? ` <span class="m-ab" style="color:${ab.color}">${ab.icon}${ab.name} Lv${s.ability.lv}</span>` : ''}</div><div class="m-sub">${skills || (engine.jobCard() ? engine.jobCard().name : 'Ordinary office worker')} · power ${engine.playerBase()}</div>${hpbar(s.hp, s.hpMax)}</div></div>`;
+    html += s.team.map(m => {
+      const N = m.knownAs ? D.NATURES[m.knownAs] : null;
+      const lc = m.loyal >= 70 ? 'hi' : m.loyal >= 40 ? 'mid' : 'lo';
+      return `<div class="member click" data-uid="${m.uid}"><div class="m-icon">${m.icon}</div><div class="m-main"><div>${esc(m.name)}${m.infected ? ' 🩸Infected' : ''} <span class="m-nat" title="${N ? esc(N.name + ':' + N.desc) : 'Nature unknown'}" style="${N ? `color:${N.color}` : ''}">${N ? N.icon + N.name : '?'}</span> <span style="color:var(--dim);font-size:12px">${Math.max(0, m.hp)}/${m.hpMax}</span></div><div class="m-sub">Combat ${m.combat}${m.skill ? ' · ' + esc(SKILLS[m.skill]) : ''}${m.quest === 'done' ? ' · 💞' : ''}</div>${s.phase === 'survival' && engine.jobLabel ? `<div class="m-job">${esc(engine.jobLabel(m))}${engine.tired(m) >= 60 ? ` · 😩fatigue ${engine.tired(m)}` : ''}</div>` : ''}${hpbar(m.hp, m.hpMax)}<div class="m-loyal ${lc}" title=" Loyalty ${m.loyal}"><i style="width:${m.loyal}%"></i></div></div></div>`;
+    }).join('');
+    if (s.phase === 'prep') {
+      html += Object.keys(s.npcs).filter(k => s.npcs[k].believed && NPCS[k].member && !NPCS[k].mocker && !(s.flags.noFamily && (k === 'mom' || k === 'dad'))).map(k => `<div class="member pending click" data-npc="${k}"><div class="m-icon">${NPCS[k].icon}</div><div class="m-main"><div>${NPCS[k].name}</div><div class="m-sub">Believes you · coming to meet you the night before the end</div></div></div>`).join('');
+    }
+    $('team').innerHTML = html;
+    $('team-count').textContent = `${1 + s.team.length} ${(1 + s.team.length) == 1 ? 'person' : 'people'}`;
+  }
+  $('team').addEventListener('click', e => {
+    const m = e.target.closest('[data-uid]'); if (m) { A.play('click'); openProfile(+m.dataset.uid); return; }
+    const n = e.target.closest('[data-npc]'); if (n) { A.play('click'); openNpcBio(n.dataset.npc); }
+  });
+  function renderPerks() {
+    const s = engine.s;
+    const chips = engine.originCards().map(c => `<span class="chip" style="border:1px solid ${D.ORIGINS.RARITY[c.rarity].color}" title="${esc(c.desc)}">${c.icon}${esc(c.name)}</span>`);
+    SHOP.filter(i => s.perks[i.id] || (i.id === 'body' && s.shopBought.body)).forEach(i => chips.push(`<span class="chip sys">${i.icon}${i.name}</span>`));
+    if (s.fragments) chips.push(`<span class="chip sys">🧩Access Shard ${s.fragments}/3</span>`);
+    if (s.ability) { const X = D.ABILITIES[s.ability.id]; chips.push(`<span class="chip sys" style="border-color:${X.color}">${X.icon}${X.name} Lv${s.ability.lv}</span>`); }
+    if (s.cores) chips.push(`<span class="chip sys">💎Cores ${s.cores}</span>`);
+    if (s.phase === 'survival') {
+      const nb = engine.buildCount ? engine.buildCount() : 0;
+      if (nb) chips.push(`<span class="chip" title="${esc(Object.keys(s.builds).filter(k => s.builds[k]).map(k => D.BUILDS[k].name).join(', '))}">🏗️Buildings ${nb}</span>`);
+      const al = engine.allyList ? engine.allyList() : [];
+      if (al.length) chips.push(`<span class="chip" title="${esc(al.map(a => a.name).join(', '))}">🤝Allies ${al.length}</span>`);
+      if (s.flags.cureLab) chips.push(`<span class="chip sys">🧪Vaccine ${s.cure || 0}%</span>`);
+      if (s.flags.boatFound) chips.push(`<span class="chip">⛵Boat ${s.flags.boatReady ? 'ready to sail' : (s.boatRepair || 0) + '/3'}</span>`);
+      if (s.karma) chips.push(`<span class="chip" title=" Karma affects your ending ">${s.karma > 0 ? '☯️' : '🩸'}${engine.karmaName()} ${s.karma > 0 ? '+' : ''}${s.karma}</span>`);
+    }
+    if (s.appraiseCards) chips.push(`<span class="chip sys">🔍Appraisal cards ×${s.appraiseCards}</span>`);
+    const dis = engine.disaster(); if (dis) chips.push(`<span class="chip warn">${D.DISASTERS[dis].icon}${D.DISASTERS[dis].name}</span>`);
+    if (s.flags.protector) chips.push('<span class="chip">🔥Fire-awakened bodyguard</span>');
+    if (s.truck) chips.push('<span class="chip">🚛Truck</span>');
+    if (s.hasCar && s.carName) chips.push(`<span class="chip">🚗${esc(s.carName)}</span>`);
+    else if (s.ebike) chips.push('<span class="chip">🛵E-bike</span>');
+    if (s.pickup && !(engine.finance().car || {}).pickup) chips.push('<span class="chip">🛻Pickup</span>');
+    if (s.phase === 'prep') { const h = engine.finance().home; chips.push(`<span class="chip">${h.type === 'rent' ? '🔑Renting' : h.type === 'estate' ? '🏞️Ancestral home' : '🏠' + (h.type === 'mortgage' ? 'Mortgaged' : 'Owns home')}${s.flags.soldHouse ? ' (sold)' : s.flags.mortgaged ? ' (mortgaged)' : ''}</span>`); }
+    if (s.flags.cat) chips.push('<span class="chip">🐱Tuntun</span>');
+    if (s.flags.dog) chips.push('<span class="chip">🐕Momo</span>');
+    $('perks').innerHTML = `<div class="chips">${chips.join('') || '<span class="chip">None yet (check the System Shop)</span>'}</div>`;
+  }
+
+  // ---------------- 剧情 / 房间 ----------------
+  let centerTab = 'story';
+  function setCenterTab(t) {
+    centerTab = t;
+    document.querySelectorAll('.center-tabs button').forEach(b => b.classList.toggle('active', b.dataset.ct === t));
+    $('room').hidden = t !== 'room'; $('basehub').hidden = t !== 'room'; $('radar').hidden = t !== 'radar'; $('story').hidden = t !== 'story'; $('story-skip').hidden = t !== 'story';
+    if (t !== 'radar') window.GameRadar.stop();
+    if (t === 'room') { $('tasks').hidden = true; window.GameRoom.render($('room'), engine); renderBaseHub(); renderFeed(); }
+    else if (t === 'radar') { $('tasks').hidden = true; window.GameRadar.render($('radar'), engine, radarAct); renderFeed(); }
+    else { render(); scrollStory(); }
+  }
+  document.querySelectorAll('.center-tabs button').forEach(b => b.addEventListener('click', () => { A.play('click'); setCenterTab(b.dataset.ct); syncNav(); }));
+  function openRoomFull() {
+    let f = $('room-full');
+    if (!f) { f = document.createElement('div'); f.id = 'room-full'; f.innerHTML = '<button class="btn rf-close">✕ Close</button><div class="rf-box" id="room-full-box"></div>'; document.body.appendChild(f);
+      f.querySelector('.rf-close').onclick = () => { f.hidden = true; };
+      f.addEventListener('click', roomClick);
+    }
+    f.hidden = false; window.GameRoom.render($('room-full-box'), engine);
+    const z = f.querySelector('.rzoom'); if (z) z.remove();
+  }
+  $('room').addEventListener('click', roomClick);
+
+  // ---------------- 手机标签页 ----------------
+  // 底部四个标签：行动 / 剧情 / 据点 / 仓库（剧情和据点都在中间面板）
+  let curPanel = 'center';
+  function syncNav() {
+    const key = curPanel === 'center' ? (centerTab === 'room' ? 'base' : 'story') : curPanel;
+    document.querySelectorAll('#mobile-tabs button').forEach(b => { b.classList.toggle('active', b.dataset.tab === key); if (b.dataset.tab === key) b.classList.remove('badge'); });
+  }
+  function switchTab(tab) {
+    let panel = tab;
+    if (tab === 'story') { panel = 'center'; if (centerTab === 'room') setCenterTab('story'); }
+    else if (tab === 'base') { panel = 'center'; if (centerTab !== 'room') setCenterTab('room'); }
+    curPanel = panel;
+    ['left', 'center', 'right'].forEach(t => $('panel-' + t).classList.toggle('show', t === panel));
+    syncNav();
+    if (panel === 'center' && centerTab === 'story') scrollStory();
+  }
+  document.querySelectorAll('#mobile-tabs button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  switchTab('center');
+
+  // ---------------- 结局图鉴 ----------------
+  function openGallery(back) {
+    const g = window.GameGallery ? window.GameGallery.read() : {};
+    const ids = D.ENDING_ORDER || Object.keys(D.ENDINGS);
+    const got = ids.filter(k => g[k]).length;
+    const KIND = { win: 'Win', exit: 'Leave', lose: 'Death' };
+    const cards = ids.map(k => {
+      const E = D.ENDINGS[k]; const r = g[k];
+      return `<div class="gal-card ${r ? 'got' : ''} k-${E.kind}"><div class="gal-ic">${r ? E.icon : '❔'}</div><div class="gal-main"><div class="gal-nm">${r ? esc(E.name) : '???'}<span class="gal-kind">${KIND[E.kind] || ''}</span>${r ? `<span class="gal-best g-${r.best}">${r.best}</span>` : ''}</div><div class="gal-hint">${esc(E.hint || '')}${r && r.n > 1 ? ` · achieved ${r.n} ${(r.n) == 1 ? 'time' : 'times'}` : ''}</div></div></div>`;
+    }).join('');
+    const b = openModal(`<div class="modal-title">📖 Ending Gallery <small>${got}/${ids.length}</small></div><div class="modal-text">Every ending you reach is recorded here (only in this device's browser).</div><div class="gal-grid">${cards}</div><div class="shop-btns"><button class="btn" id="gal-close">${back ? 'Back' : 'Close'}</button></div>`, 'wide');
+    b.querySelector('#gal-close').onclick = () => { closeModal(); if (back) back(); };
+  }
+
+  // ---------------- 标题 / 菜单 ----------------
+  const HELP = `[Start]\nA new game begins with the "Draw of Fate": one card each for job, background and talent, in four rarities (N/R/SR/SSR), with 3 rerolls.\n\n[Goal]\nZombies break out in five days. In the prep phase, use what only you know to raise money, hoard supplies, upgrade your safehouse and win over friends and family; in the survival phase, survive 100 days.\n\n[Prep phase]\n· Each day has 12 hours, 08:00–20:00; every action takes time\n· Warehouse space, carrying capacity and money are all limited, and prices climb as the end gets closer\n· Daily System quests earn points; trade them for abilities in the "System Shop"\n· Tell friends and family the truth: if they believe you they join your team, if not they think you're crazy\n\n[Survival phase]\n· Every night, each person uses food and water, and the base uses power\n· 2 action points a day: scavenge, fortify, heal, rest...\n· Night attacks: you hold if defense ≥ zombie strength; a horde every 7 days\n· Defense = base + fortifications + barbed wire + people and weapons + lighting\n· Night attacks are tower defense: zombies pour in from the street and your team fires automatically; you can tap zombies for precise shots, throw Molotovs (uses liquor & cigarettes), make emergency repairs (uses boards) or use a flashbang (flashlight). Or auto-resolve\n· The base tab shows your safehouse: shelves fill up slot by slot, and upgrades, devices and teammates all appear in the rooms\n\n[Where the money comes from]\nYour job decides your savings, credit limit, how much the bank will lend and what you drive; your background decides whether you rent, carry a mortgage, or own property you can sell or mortgage. Office workers have a boss and can quit; contractors, riders, web novelists and rich kids each make money their own way.\n\n[People]\nTeammates have their own profiles, wishes and loyalty. Their nature is hidden by default — they might be reliable, or a thief, a coward, a saint, even a Black Tiger Gang mole. Talking, watching, family meetings and the System's appraisal cards help you see through them.\n\n[Radar & room]\n"Radar" tab: tap a blip to head to a store, scavenge site, rescue or airdrop.\nThe room: the bed, kitchen, bathtub, sofa, desk, windows, door, storage, devices and people can all be tapped.\n\n[Disasters & abilities]\nThe apocalypse brings acid rain, deep freezes and heatwaves. Kill brutes and mutants to dig out cores, then absorb them in the System Shop to awaken abilities.\n\n[Four acts · 100 days]\nAct 1 "Collapse", days 1–25: the power goes, the water stops, the first horde.\nAct 2 "Order", days 26–50: the black market opens, the Black Tiger Gang collects protection money, the first evacuation is on day 30 (you can choose to leave early). +1 action point a day with 4+ teammates.\nAct 3 "Winter", days 51–75: heavy snow and deep freezes; charcoal and sleeping bags are life.\nAct 4 "Evolution", days 76–100: zombies evolve, the Zombie King appears, the last evacuation is on day 100, and the Zombie King attacks in force on the final night.\n\n[Base · the long game]\n· Base building: watchtower, greenhouse, infirmary, workshop, cistern, rec room, cellar, radio mast, trap belt, concrete wall\n· Workshop crafting: turn boards, steel and diesel into bolts, barricades, traps, charcoal and ammo\n· Black market: barter, with rare finds like a sea chart, the barracks' location or the Original Strain\n· Allies: the neighbors' squad, a caravan, fishermen, a farm, a church, the safe zone... ask them for supplies or people to keep watch\n· Vaccine: research it after visiting the bio research institute; needs the "Original Strain"\n· Boat: there's a boat at the riverside docks; repair it, get a sea chart and diesel, and you can set sail\n· Karma: your choices are remembered\n\n[Base page (the "🏰 Base" tab in the middle, also at the bottom on phones)]\n· 40+ facilities across defense, production, living, medical, rooftop and unique upgrades for each base; the more you build, the more your base grows from "Hideout" to "Citadel", unlocking better facilities\n· Beds: more people than beds means sleeping on the floor and losing morale\n· Hygiene, noise, smell: too dirty and people get sick, too loud and hordes come, too smelly and rats come\n· Isolation room: bitten people go in for observation; otherwise they may turn at night\n· Prison cell: hold thieves, moles and gang members; interrogate, ransom, win them over or execute them\n· Food processing: fresh vegetables and meat spoil in days; smoke or pickle them to keep them\n\n[Warehouse management]\n· The top shows how many days each supply will last and how much comes in and goes out each day\n· Tap any item: see durability, repair, set a reserve, lock it, hide it in the stash\n· Generators, solar panels, purifiers and weapons wear out; repair them with "parts"; broken ones can be fixed or stripped for parts\n· The ledger records each day's ins and outs; if the books don't balance, someone's stealing\n· Rules let you set the eating order, automatic treats and rationing\n\n[Jobs]\n· Base page "👷 Jobs": every teammate takes a job — construction, farming, foraging nearby, expeditions, fortifying, repairs, cleaning, lookout or rest\n· Tap "Assign" on a facility: materials are paid up front and teammates finish it in a few days; you can also finish it yourself for ◆1\n· Some facilities need someone who knows the trade: the infirmary needs a Medic, the workshop a Handyman or Mechanic, the sniper nest a Veteran... your own job counts too\n· Work is tiring: at fatigue 60 people slow down, at 90 they collapse, so rotate them; workers also eat more\n· An expedition takes two days and brings back a lot, but the house is short of defenders for those two nights\n· Action "Supervise": spend 1 action point and everyone works ×1.5 today ×1.5\n\n[Daily Routine]\nAt the top of the actions panel: check in, talk with everyone, do the room chores and work on prisoners, all in one tap, with no action points spent.\n\n[Endings]\nThere are 17 endings; the "Ending Gallery" on the title screen shows which you've unlocked, with hints. If you meet several conditions on day 100, you choose your ending. Each ending gets an S–D grade based on how you did.`;
+
+  function showTitle() {
+    closeModal();
+    $('game-screen').hidden = true; $('gacha-screen').hidden = true; $('title-screen').hidden = false;
+    const sv = Save.read();
+    const ok = sv && sv.phase && sv.phase !== 'ending' && sv.phase !== 'intro';
+    $('btn-continue').hidden = !ok;
+    $('continue-info').textContent = ok ? `Save: ${sv.name} · ${sv.phase === 'prep' ? `Prep day ${sv.day} ` : `Day ${sv.sDay} `}` : '';
+  }
+  function enterGame() {
+    $('title-screen').hidden = true; $('game-screen').hidden = false;
+    story.innerHTML = ''; prevStats = {};
+  }
+
+  if ($('btn-gallery')) $('btn-gallery').onclick = () => { A.play('click'); openGallery(); };
+  $('btn-new').onclick = () => {
+    const sv = Save.read();
+    const go = () => {
+      A.play('click');
+      const name = ($('player-name').value || '').trim().slice(0, window.GAME_LANG === 'en' ? 14 : 6) || 'Chen Mo';
+      openGacha(name);
+    };
+    if (sv && sv.phase !== 'ending' && sv.phase !== 'intro') {
+      showChoice({ title: 'Start a new game?', text: 'Your current save will be overwritten.', options: [{ label: 'Start a new game' }, { label: 'Cancel' }] }).then(i => { if (i === 0) go(); });
+    } else go();
+  };
+  // ---------------- 命运抽签 ----------------
+  const O = D.ORIGINS;
+  let gacha = null;
+  function cardHTML(cat, id) {
+    const c = O.find(cat.key, id); const R = O.RARITY[c.rarity];
+    return `<div class="gcard-face gcard-back"><div class="q">?</div>${cat.name}</div>
+      <div class="gcard-face gcard-front" style="--rc:${R.color}"><span class="cat">${cat.name}</span><span class="rar">${c.rarity}</span><div class="ic">${c.icon}</div><div class="nm">${esc(c.name)}</div><div class="ds">${esc(c.desc)}</div>${O.finLine(cat.key, id) ? `<div class="fin">💰 ${esc(O.finLine(cat.key, id))}</div>` : ''}</div>`;
+  }
+  function renderGacha() {
+    $('gacha-cards').innerHTML = O.CATS.map(cat => `<div class="gslot"><div class="gcard" id="gc-${cat.key}"><div class="gcard-inner"><div class="gcard-face gcard-back"><div class="q">?</div>${cat.name}</div></div></div>\n <button class="btn btn-sys" data-re="${cat.key}" hidden>Reroll (${gacha.rerolls})</button></div>`).join('');
+    $('gacha-cards').querySelectorAll('[data-re]').forEach(b => b.addEventListener('click', () => reroll(b.dataset.re)));
+    $('gacha-info').textContent = 'Every card shapes your road through the apocalypse. You get 3 rerolls after drawing.';
+  }
+  function flipIn(key) {
+    const cat = O.CATS.find(c => c.key === key); const id = gacha.picks[key]; const c = O.find(key, id);
+    const el = $('gc-' + key);
+    el.classList.remove('flipped'); el.dataset.rar = c.rarity;
+    el.querySelector('.gcard-inner').innerHTML = cardHTML(cat, id);
+    return new Promise(res => setTimeout(() => {
+      el.classList.add('flipped');
+      if (c.rarity === 'SSR') { A.play('ssr'); const g = $('gacha-screen'); g.classList.remove('ssr-flash'); void g.offsetWidth; g.classList.add('ssr-flash'); }
+      else A.play(c.rarity === 'SR' ? 'win' : 'ding');
+      setTimeout(res, INSTANT ? 0 : 650);
+    }, INSTANT ? 0 : 120));
+  }
+  function updateGachaButtons() {
+    $('gacha-cards').querySelectorAll('[data-re]').forEach(b => { b.hidden = !gacha.drawn; b.disabled = gacha.rerolls <= 0 || gacha.busy; b.textContent = `Reroll · ${gacha.rerolls}left`; });
+    $('gacha-draw').hidden = gacha.drawn; $('gacha-ok').hidden = !gacha.drawn; $('gacha-ok').disabled = !!gacha.busy;
+  }
+  async function reroll(key) {
+    if (!gacha || gacha.busy || gacha.rerolls <= 0) return;
+    gacha.busy = true; gacha.rerolls--; updateGachaButtons();
+    $('gc-' + key).classList.remove('flipped');
+    await new Promise(r => setTimeout(r, INSTANT ? 0 : 450));
+    gacha.picks[key] = O.draw(key);
+    await flipIn(key);
+    gacha.busy = false; updateGachaButtons();
+  }
+  function openGacha(name) {
+    gacha = { name, picks: {}, rerolls: 3, drawn: false, busy: false };
+    $('title-screen').hidden = true; $('gacha-screen').hidden = false;
+    renderGacha(); updateGachaButtons();
+  }
+  $('gacha-draw').onclick = async () => {
+    if (!gacha || gacha.busy) return;
+    gacha.busy = true; $('gacha-draw').disabled = true;
+    for (const cat of O.CATS) { gacha.picks[cat.key] = O.draw(cat.key); await flipIn(cat.key); }
+    gacha.drawn = true; gacha.busy = false; $('gacha-draw').disabled = false;
+    const best = O.CATS.map(c => O.find(c.key, gacha.picks[c.key]).rarity);
+    $('gacha-info').textContent = best.includes('SSR') ? 'System: ...the Host\'s luck is almost ridiculous.' : best.includes('SR') ? 'System: A decent start.' : 'System: An ordinary life can survive too.';
+    updateGachaButtons();
+  };
+  $('gacha-ok').onclick = () => {
+    if (!gacha || gacha.busy || !gacha.drawn) return;
+    A.play('click');
+    engine.newGame(gacha.name, Object.assign({}, gacha.picks)); Save.clear();
+    $('gacha-screen').hidden = true;
+    enterGame(); render();
+    engine.busy = true;
+    engine.intro().then(() => { engine.busy = false; render(); });
+    gacha = null;
+  };
+
+  $('btn-continue').onclick = () => {
+    const sv = Save.read(); if (!sv) return;
+    A.play('click');
+    engine.load(sv);
+    enterGame();
+    (sv.log || []).slice(-80).forEach(([t, c]) => addLineInstant(t, c));
+    addLineInstant('—— Save loaded ——', 'dim');
+    scrollStory(); render();
+    if (engine.s.phase === 'outbreak') {
+      engine.busy = true;
+      engine.outbreak().finally(() => { engine.busy = false; render(); });
+    }
+  };
+  $('btn-help').onclick = () => showChoice({ title: 'How to Play', icon: '📖', text: HELP, options: [{ label: 'Got it' }] });
+  $('btn-shop').onclick = () => { A.play('click'); openSysShop(); };
+  $('btn-sound').onclick = () => { const on = A.toggle(); $('btn-sound').innerHTML = ic(on ? 'sound-on' : 'sound-off'); };
+  $('btn-sound').innerHTML = ic(A.enabled ? 'sound-on' : 'sound-off');
+  $('btn-menu').innerHTML = ic('hamburger-menu');
+  $('btn-shop').innerHTML = ic('sparkles') + ' System Shop';
+  // 标题画面：街上游荡的丧尸
+  (function titleStreet() {
+    const el = $('title-street'); if (!el) return;
+    el.innerHTML = Array.from({ length: 9 }, (_, i) => `<img src="assets/chars/zombie_hold.png" style="top:${8 + (i * 37) % 84}%;animation-duration:${26 + (i * 13) % 20}s;animation-delay:-${(i * 7) % 26}s;width:${34 + (i % 3) * 8}px" alt="">`).join('')
+      + '<img class="hero" src="assets/chars/survivor1_machine.png" alt="">';
+  })();
+  $('btn-menu').onclick = () => {
+    if (engine.busy) return;
+    const auto = window.GameTD.getAuto();
+    showChoice({ title: 'Menu', icon: '☰', text: 'The game saves automatically after every action.', options: [{ label: 'Continue' }, { label: 'How to Play' }, { label: `Night attacks: ${auto ? 'Auto-resolve' : 'Command it myself'}`, desc: 'tap to switch' }, { label: '🌐 ' + window.GameLang.otherLabel, desc: window.GameLang.menuDesc }, { label: 'Back to title screen' }] }).then(i => {
+      if (i === 1) $('btn-help').onclick();
+      if (i === 2) { window.GameTD.setAuto(!auto); toast(`Night attacks set to: ${auto ? 'Command it myself' : 'Auto-resolve'}`); }
+      if (i === 3) { engine.save(); window.GameLang.toggle(); }
+      if (i === 4) { engine.save(); showTitle(); A.ambient(null); }
+    });
+  };
+  document.addEventListener('pointerdown', () => A.unlock(), { capture: true });
+  window.addEventListener('keydown', e => {
+    if (e.key === ' ' || e.key === 'Enter') { if (!$('sysbox').hidden) { e.preventDefault(); $('sys-ok').click(); } else fast = true; }
+  });
+
+  showTitle();
+})();

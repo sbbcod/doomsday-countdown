@@ -1,0 +1,182 @@
+# events.js part 4
+9d3fb9c1d4	Points
+000970e7db	Let it go
+a827741aaf	A long silence on the other end, then they hang up. You don't know if they'll listen.
+a1de092150	Hang up
+bdc14ad279	You put your phone on silent.
+8b46d0bff8	limits
+0d12ff9529	A text from the bank: "Due to a system upgrade, daily withdrawals and transfers are now limited to ¥20,000."
+5e9e0f2c59	The line of people waiting to withdraw cash already wraps around the corner.
+98d2a1e9ab	Good thing I prepared
+0dc3291a81	One step ahead
+f7db829501	Your money was turned into supplies long ago. You look at the line and feel completely calm.
+f7cedad3c8	The little girl downstairs
+ab2c1970f8	The little girl downstairs hands you a drawing: a little person carrying lots of boxes, with the words "Go go, moving guy!"
+3eb572a438	Morale after the outbreak
+3e0c9f86a7	You stick the drawing on the back of your door.
+8e83fee2cf	Water shutoff notice
+8e1066acec	Residents' group: "The water company says supply may be unstable from the day after tomorrow. Residents should store water in advance."
+6346f905b0	Fill the bathtub
+bd0d0516c0	water (takes no warehouse space)
+2278fc5699	Bathtub, buckets, pots and pans — you fill everything that holds water.
+8fb67e8f2e	Food spoiled
+745f3a1fed	Without power the flat is as stuffy as a steamer. A sour stench comes from the corner — the opened food has gone bad.
+a4e6272cca	Throw it out
+8f5b7af015	Threw out
+9474b5efbf	portions of spoiled food. Without power, nothing keeps.
+82d430b743	The roof leaks
+60dbee6154	Last night's rain seeped through a crack in the ceiling and dripped onto the boxes in the storeroom.
+e9f9c644e9	Save the supplies
+cd528ee05c	Uses 1 action
+ced5407cce	You move the boxes out of the way and catch a bucket of rainwater while you're at it.
+c073186e7a	Leave it
+3fd3847e6e	Might lose some supplies
+1cc54e7ce6	Soaked
+075e6ed88e	Horde migration
+c99f690617	From the roof you see, on a distant overpass, an endless horde moving slowly — toward you.
+18e9572a8d	Stay on high alert
+4520c0fa5f	Tonight will be rough.
+36288d9a17	Underground garage
+22ad1029cc	In the underground garage you find an almost new SUV with a full tank and the key still in it — the owner is nowhere to be seen.
+a5cff2d127	Drive it away
+291ec8b8c3	With this car, you can go much farther.
+df8e3c6b87	Drone leaflets
+9b164ba8f3	A military drone flies low overhead and scatters leaflets:
+761485f95f	"Hold on. Rescue is advancing. Stay away from the north of the city."
+a3fb6b4e46	Pick up a leaflet
+76081ca8eb	Morale
+599dd1be6d	On the back is a simple map. The place circled in red in the north is a bio research institute.
+15626a962d	Arson
+8958807bbf	In the middle of the night, someone downstairs sets a car on fire; the flames light up the whole street. The horde is drawn in and blocks your door.
+5cc83ebb1f	Use the fire extinguisher
+515a2ad548	Uses 1 fire extinguisher
+aed1ed87bd	No fire extinguisher
+eb144d8a4c	White fog billows out and the fire goes out quickly.
+250b16d6cf	Put it out with water
+2f85dfafa5	Uses 5 water
+4f92b218f6	Not enough water
+e8aaaa64f0	The fire goes out and the horde slowly disperses.
+d1fd325eeb	Hide and keep quiet
+04e1bb2e60	Defenses damaged
+3a21cb87d9	The fire burned all night and scorched your doors and windows.
+3026418767	An eerie song
+6f39cf8c77	At midnight, every surviving loudspeaker in the city plays the same nursery rhyme at once, looping it for a full hour.
+337f51dd45	Nobody knows who played it.
+bc3751bfc4	Cover your ears
+2e06a6d8f5	Morale
+c2e3b503eb	The lyrics are just one line: "Zero four two seven, grow up quick..."
+0ac0ac9ac4	Zombie dog
+3d56fe37c5	A huge dog covered in rotting sores bursts through the gate and lunges at you, baring blackened teeth!
+d3dea50fa4	Fight it
+d49cd5b1ad	Together you beat it to the ground.
+4d9eb1b525	You've been bitten...
+d69c1fbcbd	It knocks you down, and it takes everything you have to kill it.
+11025f17ac	The injured doctor
+0cc86b63c7	A middle-aged man in a bloodstained white coat collapses at your door with a deep wound in his leg — not a bite.
+2769c01143	"I'm a surgeon... please, give me some antibiotics."
+087e298fc5	Save him and take him in
+f3878169ad	Uses 1 box of antibiotics, +1 medic teammate
+3d7d2df65e	Old Xu
+142d330904	Surgeon
+1826afa7bf	A kind heart
+08ddba5acf	Give him a first-aid kit and send him off
+5844634062	He limps away and looks back to nod at you.
+58324b34f6	Close the door
+5acca8f554	When it goes quiet outside, it's worse than when he was shouting.
+f52402ae7b	People on the rooftop
+9763adbc4b	On the roof of the office building across the street, a few people are flashing SOS with a flashlight. They've been stuck up there for days.
+fdf0484ca4	Go save them
+094c00aaa0	Uses all of today's actions; the result depends on your strength
+bd86f9437d	A-Lin
+84f306f062	Old Gao
+0f6f58cc5f	Rooftop rescue
+6b6620b207	The stairwell was full of zombies; you only saved one person.
+fdcffa273d	Signal back with a mirror: hold on
+02e1548b00	Their flashlight blinks three times. You don't know if they'll last until rescue.
+f07a9a6a8f	Birthday
+f719544a3b	Today is
+3017933967	's birthday. Even they forgot.
+96949035fe	Make a "cake" out of chocolate
+5374e5b682	Uses chocolate ×1, morale
+963276b11e	No chocolate
+39edee3c3f	A box of chocolate with a candle stuck in it. Everyone sings an off-key birthday song; someone cries.
+3ca20e0da3	Say happy birthday
+a1198b9d9c	Morale
+3cb5ca22d1	"Happy birthday." "...Thank you."
+485d9a2ebc	A survivor caravan
+4c82d4e3ed	A heavily armed survivor caravan passes by. They're willing to trade supplies for "hard currency".
+4a69502945	carton of liquor & cigarettes → 1 barrel of diesel
+c2981cc773	carton of liquor & cigarettes → 8 food
+eacc03a363	first-aid kits → 1 fire axe
+2beb294f51	Not enough first-aid kits
+ed871c0a20	No trade
+8d7f17bf7b	The caravan leader nods and leads his people away.
+65dcbdb66e	A familiar figure
+f202d43e89	On the way back from scavenging, you see a zombie wearing a company badge wandering in the middle of the road.
+63bb0030f8	The name on the badge: Zhang Wei.
+f548152167	Morale
+ea6a458faf	You walk around him. His phone still hangs around his neck, the screen cracked.
+a3a79b121b	A light in the primary school
+f4f565b389	A faint candlelight flickers in the primary school building nearby. Through the binoculars you see a teacher with three children hiding in a third-floor classroom.
+1ced4c2c44	Go get them
+5c9d533f58	Uses 1 action; +4 people, 3 of them children who can't fight
+50fd66dd8e	Teacher Wang
+78576eec12	Xiao Dou
+8d014ce789	Niuniu
+67f811f595	A-Bao
+588b251e9b	Protecting the children
+d1618b6b5c	Send them some supplies
+fc5ee22794	The children wave to you from the window.
+3eca08a7ca	A fan
+0c0a8ca626	A young man knocks at the door: "You're that survival vlogger, right? I watched your video and stocked up early... I want to follow you."
+411cbda628	Welcome
+572694c1d6	teammate, +6 food
+0e7104bdef	Young fan
+36dfd3ecb3	Your fan
+3e2087f304	Talking on watch
+7125d687ff	When all this is over, what do you want to do?
+3eb02b5c3a	I keep dreaming about squeezing onto the subway for work. It felt like hell back then, but now...
+cc81e726cd	Thank you. If it weren't for you that day, I'd be dead.
+caf77ee307	How did you know the end was coming? ...Never mind, I won't ask.
+abfaf2043c	It's your turn on watch with
+f7d789c457	. In the moonlight,
+327e0bafa1	suddenly speaks:
+215332071b	"
+9c3e4de09d	"
+01685c8417	Talk with them until dawn
+f0fb109c77	Morale +6, stamina
+e8081fe298	You talk about a lot of things. About the past, about what comes next.
+d69095c8f4	"Get some sleep."
+822d22d577	The night is long.
+c6ab100efd	The overturned police car
+730b2f115c	There's an overturned police car at the intersection, door half open; the person in the driver's seat isn't moving. The trunk lock is broken.
+25dbd1a6a4	Check the trunk
+a394993a6b	Uses 1 action, might have guns and ammo
+cdbe49aab6	Seized police gear
+4710cd1367	You find a gun case in the trunk.
+cbef8bc7b8	The "person" in the driver's seat suddenly moves! You take a hit and only grab a few things.
+d0a332de9e	Go around it
+857911e340	You don't take the risk.
+c6bf0e484d	The guys from the site
+88c53a6fd6	A familiar loud voice outside the door: "Boss! It's me, Old Li!"
+b1e48e92ba	Old Li and Xiao Liu stand at the door with steel pipes on their shoulders and toolboxes in hand, covered in dust.
+81d9cb776e	"We can't hold the site anymore. Boss, we're with you!"
+0c6e3f657b	Old Li and Xiao Liu are standing outside, both so starved they're barely recognizable.
+0220d121b4	"Boss... forget the wages. Just give us something to eat."
+a765fbcb1e	"Come in!"
+c038beef6b	workers (handy, can fight)
+31a412b66b	Old Li
+030fc5c6ec	An old worker who's been with you ten years
+8080e9cf72	Xiao Liu
+c0901b2ce5	A rebar worker from the site
+90a35bf23a	Repaid a kindness
+d6c4a39445	They brought two board sets too.
+b819606b97	Give them some food and send them off
+a20726f3e9	Uses 4 food
+602e410ad2	Old Li takes the food and says nothing.
+264ef9388b	Recover bolts
+3c249332a0	At dawn, the bodies outside the wall are bristling with crossbow bolts. Pull them out and wash them, and they're good to use again.
+ea5c938d8f	Go recover them
+d52b224ff0	Bolts +1 bundle, a little risky
+0b49a4cc85	A "corpse" suddenly grabs your ankle.
+67ebd0be03	Recovered a bundle of bolts.

@@ -1,0 +1,221 @@
+# data.js part 2
+32d3c0b75c	Needs power: night fights aren't pitch black anymore, accuracy goes up
+8694c023ca	Electric fence
+9026889bbf	Needs power: zombies at the wall keep getting shocked (useless in a blackout)
+34439e536c	Homemade repeating crossbow
+f8593d02a3	An automatic repeating crossbow, uses bolts (you recover half)
+2ad9d168b9	Expand the storeroom
+0bf895ba78	Have a crew knock out the partitions and build shelves: warehouse +40 slots
+812a1a49d2	Custom blast door
+5136945ee2	The same steel blast door used in civil-defense works: defense
+fcf751e0fa	Mom
+4b01a6cac1	Family
+2ca163b478	Lives in an old neighborhood in the west of the city and calls every day to ask if you've eaten.
+938189c753	Dad
+4fce155bbf	A retired fitter. Stubborn. Only trusts the state news.
+3342e44af4	A-Jie
+e259d161f9	Childhood friend
+c51f13ed08	Your childhood friend who runs an auto repair shop. Loyal to a fault, owns a pickup.
+919f776e8d	Lin Xiao
+dd46062dc6	College classmate
+b732580345	An ER doctor at the No. 2 City Hospital. Rational type.
+feb98bc0c1	Uncle Zhou
+046c7516ae	Neighbor across the hall
+ea570184e0	An army veteran. Doesn't say much, sharp eyes.
+38818147e1	Second Uncle
+86de895779	Relative
+348f43c513	Wang Jianguo, the self-appointed "life coach" of the family group chat who loves lecturing the younger ones.
+ea58603de4	Zhang Wei
+1ec0671fdc	Coworker
+9eaa98ead3	The coworker at the next desk. A gossip who loves watching other people fail.
+30ca579a51	Cooking: daily morale
+81b32e7825	Handy: fortifying effect
+dd70765cdc	Mechanic: diesel lasts 1 day longer, scavenging power
+40c4b60096	Medic: heals the injured every day, medicine effect
+be3aea1de8	Veteran: night defense
+0bc047aa69	Tech: radio contact progress doubled
+388b8fcdcb	Farmer: the vegetable plot makes 2 more food a day
+ca016b1312	Da Zhuang
+6ab38e92db	Fitness trainer
+73506686af	Su Qing
+5be796dfc5	Private chef
+85ff01ff8f	Old Ma
+03d4269563	Construction worker
+9ca3118815	Xiao Ya
+baf7cb1f9a	Medical student
+e13cbcbb66	A-Feng
+96ce592ec2	Firefighter
+98e3bbe2f9	A-Qiang
+263489f632	Suburban vegetable farmer
+3a650fec88	Radio hobbyist
+4c7865b13a	Officer Liu
+08001d1401	Local police officer
+f5bf93cf50	Xiao Mi
+ea695d5850	A lost primary-school kid
+b07ed61424	Supplies
+ec6fd68ceb	Abilities
+b06657d8d0	Space
+b410d84401	Intel
+2e5f668269	Special
+158f692604	Starter pack
+fb9112476b	Canned meat ×2, bottled water ×2, first-aid kit ×1 (needs 5 slots)
+0e0cb4108a	System rations
+cd08aedfc8	food portions straight into your reserves (no warehouse space)
+15885f37c1	System water
+0089fc7b42	water portions straight into your reserves (no warehouse space)
+beac978ed6	Ammo resupply
+e8abb572b5	20 rounds + 12 bolts (loose, no warehouse space)
+58fd568073	Mystery box
+4c3594e8a7	A random item: could be a box of noodles, could be a shotgun
+39b5513163	Total repair
+43c1e070b4	Every bit of damage to your safehouse fixed instantly
+d277df018c	Scent blocker
+a35ef19a08	Hides your base's scent: zombie strength -30% tonight (1 bottle per day)
+2240134892	Silver tongue
+671513ecd2	Persuasion success rate with family and friends
+4577ac946f	Body enhancement
+99163bb49e	Max stamina +25, max health
+6009f27623	Fighting instinct
+61eb115d66	Your own combat
+ecc7e611cd	Scavenger's eye
+7d9a7c2bcb	Scavenging loot +30%: you always spot the corners others missed
+26814d8d54	Healing aura
+7f23652332	The whole team heals 6 health a day after the outbreak
+a0d0fd3357	Leader's aura
+3776e6893e	Whole team loyalty +2 and morale +2 a day: united hearts can move mountains
+d56c975d1a	Barrier shield
+5629df639e	Safehouse defense
+cf94079f2f	Pocket space
+84e72a36e2	Warehouse +50 slots; supplies in the space can't be robbed or destroyed
+ebc09fc693	Space expansion
+8bd7238201	Pocket space another +40 slots
+7434b6fc86	Time stasis
+ddbe0763e6	Time stops inside the space: food never spoils and rats can't get in
+5d15d81b29	Spirit spring
+0fe0b5911f	A spring wells up inside the space: +3 water a day, whole team health
+f85f8ab0d9	Doomsday Radar
+50be0c7779	Radar level 2: see hordes, tonight's zombie strength and survivors' life signals; scavenging danger
+16b3313a97	Radar · Omniscient mode
+e2b7513e48	Radar level 3: picks up hidden caches, disaster fronts and suspicious signals inside your base
+616cdf46e4	Character appraisal card
+872d7ca42c	See through one teammate's true nature and loyalty
+7e7dbb9627	Disaster forecast
+e52d203515	Know in advance when every disaster (acid rain, deep freeze, heatwave) will hit
+9eca7d1d22	Mind reading
+77012c01eb	See everyone's nature and loyalty at a glance, including people who join later
+92ab272eea	System credit line
+a1e6de6e31	¥100,000 appears out of thin air. Money? It's just paper after the end.
+a789b7b3ba	Time pause card
+7c88cb5f6c	3 extra hours today (1 card per day)
+e6eb812168	Lottery number foresight
+9621999f6e	Drawn tonight, paid out tomorrow morning
+5d968eb692	Supply check-in card
+f9fb673870	2 food + 2 water delivered automatically every day after the outbreak
+1ed87d9974	Repair toolkit
+3e4a7c5527	Devices and weapons wear 25% slower; each repair restores an extra
+5be1fc1d95	Stand-in puppet
+26abf7ad49	When the Host takes a fatal blow, the puppet breaks instead, once (restores 40 health)
+d61c56523b	Access Shard
+ab4ce1440e	??? (System: is the Host sure they want to know?)
+005c6701ef	Stock up
+f149a9dd93	food portions today
+c5bfc66fd5	water portions today
+87c390faef	Raise
+f3aac48f02	×¥10k today
+4793b35740	Convince a friend or relative the end is coming
+18d4aff655	Contact
+c148339e91	friends or relatives today
+27ee013b7e	Raise safehouse defense today by
+2da2118741	points
+19be784ba6	Do a workout or learn a skill
+4b52e777dd	Buy at least
+47d2071c09	medical items
+40ec9d376e	Get a weapon
+64a475ef16	Fill the warehouse to
+c8838a8a57	Get a steady power source (generator or solar panel)
+76426f7545	Make a bulk purchase at the wholesale market
+ce7994e127	Move to a safer base
+a5e133fe46	Spend
+0acc899f1b	×¥10k today (you won't need it later anyway)
+357f5c7b0f	Hand your boss your resignation
+60b263010a	Place an online order
+4362f7043e	Hold 3 nights in a row
+366becdc22	Rescue a survivor
+2a1f034503	Go scavenging 2 times
+380a57eaf2	Raise defense by 15
+62d27cb55b	Raise defense to
+981720be24	Keep everyone's health above 60
+d4f29bc894	Get your food reserves to 40 portions
+1572677d4b	Finish one base building project
+db5e6a0182	Make 3 things in the workshop
+d47e888f11	Make 2 trades at the black market
+4939e9056e	Kill 60 zombies
+9381188939	Get 3 cores
+3bbd09b07c	Keep morale above 70
+b90737f36a	Vaccine research progress
+e3985cc5c1	Neighborhood corner store
+46fe8fec17	Close, low danger, not much stock
+5eb64b2a96	Big supermarket
+0e94f36578	Lots of supplies, lots of zombies
+662c653dbc	Community hospital
+b665427684	Medicine, and... some things that are hard to explain
+518f3a38ec	Hardware & building supplies
+493b077a74	Fortification materials
+6f4492b38f	Gas station
+263881425b	Diesel and car batteries
+dcca99126a	Police station
+307e20672a	Far, takes a whole day. The armory might not be cleaned out yet
+a994a6b9ea	Logistics warehouse
+60d71a2a5f	Far, takes a whole day. Tons of supplies
+0da71e9490	Bio research institute
+1e37403a70	Where it all began?
+66c3648adf	Next-door estate
+1700fd6e5d	Knock door to door; empty flats always turn up something
+db4706b34b	Corner pharmacy
+a40ac57073	Close; medicine gets looted fast
+fec262eae3	Experimental Primary School
+a4c0a15459	A canteen and a nurse's office, maybe people hiding too
+f3e4e4da2b	Food street
+975441d4cc	Stuff in the kitchen freezers spoils fast
+678a3d8a2b	Outdoor gear store
+8e4e91991e	Survival gear; everyone who knows their stuff comes here
+6ace0244c2	Waterworks
+cb60df4641	There's still water in the settling tanks, and purification chemicals
+2382208fac	Suburban farm
+b27144f315	Far, takes a whole day. Seeds, grain, live chickens
+370eb2616c	Wanda Plaza mall
+de5a12940c	Far, takes a whole day. Has everything, and the biggest hordes
+5dc87121c2	No. 2 City Hospital
+eb5a274dd1	Far, takes a whole day. Where the outbreak started
+fb409692e8	Military checkpoint
+a44b825f45	Far, takes a whole day. A fallen checkpoint full of military supplies
+65fdd2f30f	Red Star furniture factory
+ae555a968b	Boards and charcoal; come here before winter
+b3a19db823	Riverside docks
+3bca7aab53	Far, takes a whole day. Fishing boats, diesel, and fish in the river
+bcfc0740a9	State grain reserve
+904157e558	Far, takes a whole day. The biggest granary in the city; everyone wants it
+7d8b26711c	Subway tunnels
+065e79df65	Pitch black. Lots of people hide in there, and lots of stuff
+55a0a86576	Stadium ruins
+020b5ed761	Far, takes a whole day. Where the first evacuation fell; military supplies everywhere
+22648405d5	Northern barracks
+532ca5c01b	Far, takes a whole day. An armory, and the densest hordes around
+20ce3c0755	International airport
+d989f8150e	Far, takes a whole day. Where the last evacuation leaves from; the runway is covered in bodies
+bcd33e25ef	Zombie Nest
+f26f640780	Far, takes a whole day. The Zombie King's lair. Cores everywhere, and corpses everywhere
+408afbeb26	Unfinished construction site
+79b6fe2c1b	Old Ma shows the way: rebar, boards, barbed wire
+1e8fabd782	Fire brigade
+ed8c00e4b9	A-Feng's old station: extinguishers, fire axes, protective suits
+9a3846b9c1	Agricultural institute seed bank
+8394457947	Far, takes a whole day. A-Qiang says it has the best seeds in the city
+036af97e43	Early in the morning, your phone pushes an unremarkable news item:
+0549776829	"Several rabies attacks reported in a southern city. Experts say there is no need to panic."
+7fa90d7888	Someone in the comments says the bitten people's "eyes were grey-white". The comment is deleted soon after.
+9f50f4e83e	You know it's not rabies.
+15f6734a89	Prices start creeping up. The rice at the supermarket downstairs jumped 20% overnight.
+6f186c6a73	Someone in your feed shares a "lockdown" rumor; it's officially denied soon after.
+666abda1b5	[System] Countdown: 72 hours. Host, please speed up your preparations.
+6675f2a03a	The fever clinic at the No. 2 City Hospital has a line around the block; several cities have closed their schools.

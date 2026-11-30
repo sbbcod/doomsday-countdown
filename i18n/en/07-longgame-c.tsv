@@ -1,0 +1,216 @@
+# longgame.js part 3
+2c756307df	It's patched, just not pretty.
+4bfb889876	Leave it
+e97b46599d	Wall damage
+07eb7b0611	The holes in the wall keep getting deeper.
+91fa532902	A traveler in the snow
+622cf428c6	Through the heavy snow, someone leaning on a branch drags themselves step by step to your door, eyebrows and beard caked with ice.
+9306aba6f5	Open the door
+4ac1ba5d09	Drop a sleeping bag from the window
+339e1eca7d	No sleeping bag
+918b674b43	He bows to the window, wraps himself in the sleeping bag and walks off into the blizzard.
+4a4ff49ff0	Don't open
+6082d93db9	The next morning, there's a human-shaped mound of snow outside the door.
+08d989f514	Ice fishing
+99177d93b9	The moat has frozen solid. Under the ice, you can see fish swimming slowly.
+bd777d272b	Cut a hole and fish
+5a9a7fa259	Uses 1 action point, food
+160056d935	A morning of fishing brings in
+550bf7fdf6	portions of fish. Your hands are numb with cold.
+545893ded9	Too cold, forget it
+4ce8539313	You crawl back under the covers.
+6fd4d0b7fc	Blood moon
+13076bbafe	The moon that rises at dusk is a dark red. Every zombie stops, heads raised, as if listening for something.
+7fe090dc4b	Then they start walking toward you.
+261ec689f5	Nail the doors and windows shut
+7b2c1c2052	Uses 2 board sets, defense tonight
+35a5a3c4e8	Get your core-digging knife ready
+f737ab154e	Tonight's horde +30%, with mutants
+7a7f9cb736	On a blood moon night, there will be big ones in the horde.
+af4b2fc479	The Zombie King's scout
+955031f6b9	The huge signal on the radar has moved a little closer. This morning you saw something crouched on the roof across the street — watching you.
+c60b4d76a9	Strike first and kill it
+50c6723844	Risky; succeed and you get 2 cores
+e12ee53b7c	From the scout's skull
+08e54831e3	Hunted the scout
+4d5c9ad9cd	It got away. Tonight it'll come back with friends.
+4f76063dba	Guard the house
+0f4635040b	There will be mutants tonight
+f6aacef82b	You clean your weapons again and again.
+c45de8aa8d	The Call of Evolution
+f33f57f553	At night you hear a voice — and not with your ears.
+61bbf7d006	"
+167abb7f91	. You have absorbed enough cores."
+843e9e90d5	Three Awakened stand on the roof across the street, eyes glowing faintly in the dark. "On day 100 we'll leave this city for where we belong. You can come with us."
+3c8b8d8497	"I'll think about it."
+1365c44eee	Unlocks the ending "The New Humans"
+7e60c661b9	They vanish. In your palm, a faint light is flickering.
+386cfe3952	"I'm human."
+847fda9e58	"...We'll be back."
+0361769cc6	A chance at a vaccine
+b5a0f7b0ab	the institute
+65e70b1c83	Lin Xiao's notes
+4025129619	looks at it for a long time, then looks up: "This... might actually be doable."
+71b540d856	If only someone on the team knew medicine.
+35b811e52f	You spread the material you brought back from
+b983ff920a	across the whole table.
+b0c7c4d66e	"Observation sample", "antibodies", "Original Strain"... you don't understand much of it, but one page has a curve: the concentration of some antibody peaks on the third day after infection.
+7e85a8b442	Start research
+41954659be	Unlocks "Research a vaccine" (Base)
+dd6304fccd	New action: 🧪 Research a vaccine. Reach 100% to achieve the ending "Dawn of Humanity".
+fe23eb229a	Winter solstice
+6591b2414e	Someone counts on their fingers: today is the winter solstice. Back home, that means dumplings.
+0aa739dc95	Make dumplings
+441f8a43ac	Uses 4 food, morale
+335a734946	The dough is gummy and the filling is canned meat. Everyone says they're the best dumplings they've ever eaten.
+dd81de7c5a	Never mind, let's save it
+f4fbb7085c	You boil a pot of clear soup and pretend it's dumpling broth.
+07f40369f8	A straggling soldier
+c10844089d	A young soldier in a ragged training uniform knocks at your door. He survived the stadium evacuation point; there are three bullets left in his gun.
+475b18d2bc	Squad Leader Zhou
+9fc5b38eb1	A soldier who survived the stadium evacuation point
+881cfb7d31	Took someone in
+7561cd6810	Ask what happened at the stadium
+f6f5fa7f34	Unlocks the stadium ruins and the barracks
+99bca2aa3f	"It started inside. Someone with a wound got into the registration area..." He leaves after saying it. Unlocked: 🏟️ Stadium ruins, 🎖️ Northern barracks
+227474a9b8	Military airdrop
+a2a3bd3f5b	A transport plane passes low overhead; three parachutes drift off in different directions. The nearest one lands on a rooftop two streets away.
+9447eefe83	Get there first
+a1d7331930	Compressed biscuits, antibiotics and water!
+f36188cf24	Another group got there first. You take a few hits and come back empty-handed.
+2b2888af36	Don't go
+e3580435eb	Gunshots in the distance.
+08dc8d9ebc	Frozen water buckets
+967edfa407	In the morning, the water buckets by the window have all frozen and split; the ice has burst the plastic open.
+10ea97f7ab	Melt the ice with charcoal
+cb77b4e2c3	Uses 1 charcoal, no water lost
+e74e4d1a59	No charcoal
+c1da17973b	The ice melts back into water; not a drop wasted.
+8931c9a727	Save what you can
+ca02e04268	Water
+c48e76c36a	A sheet of ice covers the floor.
+26c42d5d6c	Coal yard
+1be706272d	Someone says the coal yard by the railway on the edge of town still has hills of coal briquettes — but you have to cross a field of frozen corpses to get there.
+932590292d	Go haul it (uses 1 action point)
+d1a6d9d890	Risky; charcoal
+75552c25bb	Brought back
+f22cce9045	boxes of charcoal. This winter is covered.
+ea8378a445	A frozen corpse lies motionless in the snow; when you step on it, its eyes snap open.
+2961bcb906	Don't go
+0981ffe161	You count up the old furniture you could burn, again.
+ec66ceecb0	A fever that won't break
+ef664c355f	has a fever of forty degrees, shivering under three blankets, calling out family members' names in delirium.
+7768cf2630	Use antibiotics
+07b2d0625f	By the next morning, the fever breaks.
+838880b3d8	Use 2 boxes of common medicine
+f82177aae0	Not enough common medicine
+19983df671	The fever lasts two days, then finally breaks.
+41c720392f	Cool them down and tough it out
+d5b3820225	Their health
+385b19df3e	You spend all night wiping them down with snowmelt.
+9ec61e1054	Snow on the roof
+b101803396	It's snowed for three days and nights; the roof creaks under the weight and a crack has opened in the corner.
+1b10313842	Climb up and clear the snow
+0f787a8bb6	A morning of shoveling; your hands are frozen red as carrots.
+40f70373d2	In the middle of the night, a chunk of plaster comes down.
+95f0a12b0f	New Year's Eve
+29a8acc951	Someone has drawn a red circle on the calendar: today is Lunar New Year's Eve.
+3f1b2fb22b	No gala on TV, no fireworks, no New Year phone calls. But you still have to celebrate.
+a76e85b89b	Cook a New Year's Eve dinner
+79ef642629	Uses 2 food per person, morale +20, team loyalty
+532ccc2164	You stay up around the camping stove. At midnight, someone quietly says "Happy New Year", and then everyone does.
+4f079114d7	Set off firecrackers
+c92502771c	Morale +10; tonight's horde
+e1a936f139	The crackle carries a long way. The distant howling gets closer too.
+15f338128f	Spend it like any other day
+322544a87a	It's quiet outside.
+4c42aee955	The old man across the hall
+536944e62c	The old man who lived alone across the hall hasn't made a sound for days. You pry open his door: he's sitting in a rattan chair, frozen stiff.
+dd2a2723e8	The cabinets are crammed with rice, flour and pickled vegetables — everything he saved up over a lifetime.
+bf4b0cd9b7	Take it all
+4b5324d943	Food +12, charcoal +2; karma
+6de146fd6c	It takes three trips.
+c69cac1aa9	Bury him properly first
+920db364c7	Food +8, morale -2, karma
+76ddb9bb6e	The ground is frozen too hard; you lay him to rest under the snow in the yard and put up a wooden marker.
+b23aa3d2b7	Frostbite
+a3695bfdd2	There aren't enough sleeping bags; the people taking turns sleeping by the door have purple toes.
+17f0a0c95d	Burn charcoal for heat all day
+079d77bd9d	The room warms up and color comes back into everyone's faces.
+3b0c0a88fd	Huddle together to sleep
+8af287374e	Team health
+d97185c071	Nobody sleeps well.
+3bff2c4692	The starving
+e13ccdeb7b	A crowd wrapped in quilts blocks the entrance downstairs, eyes red: "Give us something to eat! Or we'll break the door down!"
+531412aeb4	They aren't bandits. A month ago they might have been your downstairs neighbors.
+bdd9e218e1	Share 8 food with them
+adc6c8f715	Karma
+288dd30695	They share it out; someone kneels and kowtows.
+61307e99ee	Let in two who can still work
+2d4fa67429	Two more people; the rest disperse
+4988dcbff7	Scare them off
+3d218ef2ba	Karma
+38d88aeb3a	They rushed in and grabbed
+4bfe311ab4	There are too many of them.
+901290bb48	You draw your blades. The crowd slowly breaks up, their curses echoing far across the snow.
+308a139339	Thaw
+458d0cf3fb	The snow melted overnight; water is pouring in through the gaps in the door and walls, and everything on the floor is soaking in mud.
+c23159585a	Move everything up high overnight
+c378a5642c	Stamina
+6612279e3a	By dawn everyone is exhausted, but the supplies are saved.
+2d3e31ef79	Sleep now, deal with it tomorrow
+4605daf5fe	Ruined by the water
+5fb07152ea	Spring planting
+6c21ff3611	The ground has thawed and the first weeds are poking up. Time to sow.
+7c881cc3c9	Turn the soil, raise seedlings
+dfc3795998	Seeds +2; vegetable plot +1 level (up to the cap)
+564e42a452	Plot level
+24547394f9	. What will this year's first harvest taste like?
+e09f49bfdc	Military counteroffensive
+2ec93c9511	A column of armored vehicles rolls in from the north, a loudspeaker on top shouting: "The military is clearing the area around the airport and needs someone who knows the terrain to guide us!"
+242c98c325	Guide them (uses 1 action point)
+197a033154	Risky; ammo and points, and the runway gets cleared too
+1ff6d3aec0	Helped the counteroffensive
+37e2c12657	You lead the armor around the blocks with the thickest hordes. The company commander hands you three boxes of ammo: "Day 100. See you at the airport."
+1e996314d4	The convoy gets stuck on the overpass by a horde; you jump out and run home.
+8bfae4e6b6	"We have to guard our home."
+d521d5ad72	The convoy drives away.
+de8840cee9	Bone-spike zombie
+23ba823773	A zombie covered in bone spikes rams through a sheet of iron in the outer wall; a spike stabs through the hole, a fist's length from your face.
+fa17f3903d	Stab it through the wall
+9263ae8dc8	From the back of the bone-spike zombie's skull
+5adb9aa185	Plug the hole with a steel plate
+4fde733cce	It slams against the wall all night but can't get in.
+a831829c7a	Stay well back
+697a8859e9	The Nest is hatching
+41c25b33fb	Low roars keep rolling out of the Zombie Nest, like something breaking out of a shell. On the radar, the dots in the west have grown thicker again.
+0e1ce7d037	Go burn the egg sacs (uses 1 action point)
+3209281445	Uses 2 barrels of diesel; risky
+fbc2e68099	Burned the egg sacs
+81b9e42423	From the charred egg sacs
+dcce090ebd	The fire caught, but it singed you too.
+3ffaba0d1a	Tonight's horde
+58829423ea	The Zombie King's whisper
+08dd7a1709	You dream of the Zombie King. It has no face, only a mass of light pulsing in the dark — exactly the color of the shard in your pocket.
+2b421f87f1	"...0427... you're a... sample too..."
+1dad086f96	Wake with a start
+f77b9e61d4	Morale -3; the System seems to be avoiding something
+bb315ab582	[System]: ...The Host had a nightmare. Rest is recommended.
+7f3780d575	The last broadcast
+9fdd050c6d	Registered bases, please light your smoke signals at your coordinates...
+0d4ca815aa	Everyone still alive, please head toward the airport...
+03a5b9afd7	On the radio, a tired woman's voice:
+c17453e2b1	"...Day 100, the international airport, the last evacuation. This is the last broadcast...
+d60a1450ae	Good luck to you all."
+ffdee1024a	Hold on a few more days
+a6560d3331	Registered base
+ef8e9a7e75	Market day
+cc0635d667	It's market day: people from all the nearby bases have come, and the platforms are packed. A passing truck gives you a lift.
+580789b2a6	Go to the market
+54db2c1df1	Costs no action points
+2e6150cd58	You can hear the market's bustle from far away.
+396eb7835a	A makeshift classroom
+42b7f0e0ce	The kids on the team haven't been to school in a long time. Someone found half a Chinese textbook in the ruins.
+660d8afef0	A lesson every afternoon
+684f5d6503	Morale +8, team loyalty
+97ee26e030	"Moonlight before my bed —" the children recite at the top of their voices.

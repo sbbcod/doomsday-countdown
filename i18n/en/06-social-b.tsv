@@ -1,0 +1,229 @@
+# social.js part 2
+e00edbe3c8	You find the cache the radar marked.
+44b61d853a	Compressed biscuits, first-aid kits, ammo, drinking water — a military-standard supply crate!
+8570d686f9	A forgotten basement, stacked with unopened boxes.
+3e29547df2	Radar treasure hunt
+0320537b6b	Someone got there first and drew a horde. You only grabbed a little.
+2d30dc0d8b	You slip into the old cold-storage plant in the south...
+92b803d6a3	The gang's stockpile
+b7e703a169	The Black Tiger Gang scatters. The cold storage is piled with everything they stole this month — and now it's yours.
+30930a8508	There are too many of them. You drag your wounded back home.
+00ee98395d	h · stamina
+2f120eab10	Lie down and rest
+1e18937d7f	action · stamina +45, health +8, morale
+870469fb0f	Go to night
+8327ed65b8	Look under the bed
+51c14860a0	Only once
+88e7fe3f17	An old red envelope under the bed
+7e3f3ed8c3	A squashed red envelope your aunt slipped you last New Year.
+97c4523fb5	Under the bed: two packs of expired instant noodles and a pack of biscuits. Expired? There's no such thing at the end of the world.
+935cdf5710	Cook yourself a meal
+197f2a5883	You make yourself a bowl of noodles with an egg. It might be the last freshly cooked bowl you ever have.
+ef8c908ae5	Fill every pot and pan with water
+5193cda0e0	h · +4 water
+edf958682d	Pots, basins, kettles, empty bottles... everything that holds water is full.
+ba3ce09390	No power and no camping stove
+c2f8b2dce0	Cook a hot meal
+bbe2af3c06	(with a cook, morale +4 more)
+f9ce4c750f	Uses 3 food: morale +6, team health +4, loyalty
+65cc1daec5	A steaming pot of stew. Everyone gathers around it; nobody talks, there's only the sound of slurping.
+431c1c1bc1	Fried rice with canned meat. The smell fills the whole flat.
+7ec988cfd0	You make a pot of spicy hotpot with the last of the seasoning. It's so hot everyone's eyes are streaming.
+edefd45373	Fill the bathtub
+27328e95be	h · +6 water (once only)
+0388752f66	Over the rush of water you remember what the novels say: the last tub of water before the taps run dry can save your life.
+5c76b27cac	Take a bath
+c8d230cc0e	Uses 2 water: morale +8, health +2 (once every three days)
+b3e4eeaed6	Water's too precious; wait a couple of days
+d09f6645c4	Two portions of water and a towel. There's no greater luxury at the end of the world.
+720d6eaf3e	Look in the mirror
+2012a5c8b2	The face in the mirror is sallow, eyes sunken.
+119095fdb0	Stubble everywhere, but your eyes are brighter than before.
+5e7c263952	The person in the mirror is still just an ordinary office worker. But only you know what the world will look like in five days.
+635cfeb678	Scroll your phone
+8af5ceb821	See what's going on in the world
+cc15a720c8	Sit down and talk
+091e721838	Team loyalty +3, morale +3, you might hear someone's story
+cfe2a33561	You're alone; who would you talk to?
+f442072a07	It's just you
+79ce25e667	Everyone sits around together.
+832a4684f1	tells their story:
+e4161e20a8	Make a hoarding list
+4928e348ba	See what's still missing
+dfb8f98c2e	Read "The Doomsday Survival Handbook"
+1839abd12f	h · up to two books
+2125f29f00	You've read all the books
+643761cb9a	You finish "Wilderness First Aid". First aid +1.
+9c29c395e7	You finish "Urban Survival and Combat" and spend the afternoon sparring with the air. Fighting +1.
+536e48cd91	Write in your diary
+8c01300d82	Look at the family photo
+432e67e746	Everyone in the family photo is right here with you. You wipe the frame and put it back on the desk.
+bdf87dc8dd	In the photo, Mom and Dad are smiling. You turn the frame face down.
+2ba1bedd76	Taken last Spring Festival. You promised them you'd be home for New Year this year.
+d53d5c4819	Normal
+27c6cc2a08	Half
+befacb1b41	Feast
+e6fd7decf6	Rationing (now:
+65ab668f02	)
+b533b4fead	Half saves 40% food but hurts morale; feast is the opposite
+efec30962b	Hold a family meeting
+71e510cbdb	Morale +2, team loyalty +1; if someone's hiding something, they might slip up
+c7f249225d	During the meeting,
+0a86fb7918	You assign watch shifts and count the supplies. Everyone feels a little steadier.
+26134176bc	Eat dinner alone
+8d072e497a	One person, one set of bowls. In a few days this table will be full — hopefully.
+65afa6a0ac	Water the plant
+cb192e39ac	The leaves have curled up. You pour your washing water into the pot.
+523e212f29	The pothos is somehow still alive. That's nice.
+ec8ddf80db	You water the pothos. It has no idea what's coming in five days.
+4a6844b70d	Search the cabinet
+f5591b5d1a	At the very back of the drawer: a car battery and a box of cold medicine.
+0e5b76c200	Watch the news
+438811f2d0	Smack the TV
+ad609e4789	The tech whiz fiddles with it for ages, and suddenly a line appears on the static: "Emergency broadcast · First rescue arrives on day 30".
+90d129456d	Static, hissing.
+3cecafa6a9	Look out the window
+af496e8198	Watch with binoculars
+a3e485cec9	Estimate tonight's horde; you might spot something
+5a598c0f7f	You count the zombies in the street. Tonight's horde is about
+fe37213e5e	).
+5ed871fccb	On a distant
+c21dbfa341	rooftop, someone is waving clothes! (A life signal will show on the radar)
+c87ed63640	action
+12109b7a82	action · defense tonight
+2ba29cf4bd	Look through the peephole
+369d1e22a9	Someone is lurking in the stairwell, peering this way; when the peephole goes dark, they turn and run.
+a58a90cc58	The stairwell is empty except for a fly.
+b761a9843b	A zombie is turning in circles at the end of the stairwell.
+d78708f831	The door across the hall is open a crack; it's pitch black inside.
+eb17ff13b7	A courier is stacking boxes in the stairwell.
+9477c8086a	Uncle Zhou across the hall is coming back with groceries.
+2559dd13b3	Auntie Wang downstairs is gossiping about you.
+342750e7b7	Take stock
+1a8a8bb4a2	See how many days each thing will last
+a89f0a0d8e	Organize the shelves
+d66d71fe0c	h
+6d98195aa6	· warehouse +2 slots (up to +10)
+c25f655003	It's as tidy as it can get
+6d8072b19a	You restack every box, big on the bottom, small on top. Warehouse +2 slots.
+24b0c8d13f	Check the generator
+ae6d362638	The solar panels give steady power every day.
+5b180cbe3b	Diesel
+d37d025adf	barrels; with the batteries, power lasts about
+753b0dddab	days.
+4ecbbbe92e	Scan the frequencies
+d84e8e02d3	Maintain weapons
+59a0d8a8ca	Stamina -10 · defense tonight
+3c1f835141	You sharpen every blade and oil the crossbow strings.
+071ac675fa	Check the gear
+9f72e04541	Weapons:
+57a2397afc	, bolts:
+2a812f146d	, ammo:
+1621e48422	.
+046e44ac4c	Water and fertilize
+ab4405f115	Uses 1 water: 2 more food if it's ripe, faster growth if not
+96b6bf48f6	No water
+965d19af47	The watered leaves look extra lively. 2 more portions harvested.
+77bdeaee4f	The seedlings drank their fill and seem a bit taller.
+aef5f6ea52	Look at the plot
+731accbabc	The plot is growing.
+ed4b2575dd	An empty patch. Dig it with seeds after the outbreak ("Dig a vegetable plot").
+6a635b3f9d	Feed the hens and collect eggs
+78596f0e7b	There's still a warm egg hidden in the nest.
+fca1ccc241	The hens cluck and circle your feet.
+fc5a881778	Pet the cat
+ae5d03fc2b	Pet the dog
+627f9b5c8d	Tuntun rolls over and purrs.
+8e5c553c11	Momo rests his head on your knee, tail thumping on the floor.
+b638fcb4eb	Check the schedule
+a126abe8bb	Hordes, disasters, rescue day
+729071a011	Check the time
+da99b79dde	The clock stopped at 8 a.m. on the morning of the end. You haven't fixed it.
+8a5d385f7d	. Doomsday in
+9f64baa5a4	hours.
+f6bd20a324	Draw a bucket from the well
+50eb742742	Stamina
+303f4702c1	The well's mouth is frozen; you hack at it for ages to get half a bucket.
+1da8609806	The well water is as cold as ever. +2 water.
+e92680bd13	Look at the well
+9e1164e922	The old well at the family house, dug in Grandpa's day. It has never run dry.
+a688a249aa	Haul in the net
+1cb9febadf	Two big carp in the net!
+da5758a866	Just weeds and a plastic bag in the net.
+6ab297ca98	Paint a giant
+c48ce69f49	action · rescuers will find you more easily
+6c48b49793	You paint a ten-meter SOS on the helipad.
+37d9b0cd3d	Rationing
+49699e9edb	Right now you eat
+bcd7d35de6	food a day. Food lasts
+3054eeffe7	days.
+c1f9600d47	One portion per person per day
+00ef582c5e	Saves 40% food; morale -4 and team loyalty -1 per day, but no one starves
+f6873bcb42	Eat 30% more; morale +3 a day, team loyalty
+9141cef1df	Rationing set to:
+d9a9b27052	.
+8fe4987ebb	Food:
+43c3834542	people need about
+afeef23ad5	portions to get through the first month; you have
+754d2f5adb	(after that: scavenging, farming, the market)
+202ff34b9b	Water: you have
+8c4e4f48c0	portions; a purifier or rain barrel would help
+a7ca97d4fc	Power: no generator or solar panel, nights will be pitch black
+679476c430	Weapons:
+47111f531b	people, only
+52b460bf86	weapons
+14beb6506b	Medicine: too few first-aid kits and antibiotics
+98fd3594d1	Heating: the novels always have a deep freeze; stock some charcoal and sleeping bags
+94fb8745cc	Raincoats: acid rain burns you if you go out
+fd941554b7	Hoarding list:
+8a93f4194d	Everything on the list is covered. The rest is up to luck.
+1564d66b62	Top trending: a superstar's divorce. Trending #47: rabies attacks in a southern city.
+832944f8ce	#SouthernRabies passes 100 million views, then gets deleted again. Someone in the comments says "their eyes were grey-white".
+f5bc23e4f1	Residents' group: "Rice went up at the supermarket downstairs!" "Stock up, I hear there'll be a lockdown." "Stop spreading rumors!"
+36c36ec7fb	Your feed is all panic-buying photos. Someone is showing off a car trunk full of bottled water.
+ad14ccd5a2	Every app is pushing the same rumor denial. The more they deny it, the less anyone believes them.
+ffbaa43d4f	The anchor smiles: "The so-called strange illness going around online is pure rumor. Please don't believe or spread rumors."
+59e0eb4c68	On the news, an expert says "the outbreak is preventable and controllable". In the hospital corridor behind him, someone is being rushed by on a stretcher.
+98cb60b525	A TV channel cuts in: "Residents should reduce outings and avoid non-essential gatherings." Then it goes back to the variety show.
+9d41e076e1	Local news: "Some supermarkets in our city have seen panic buying. Supplies are ample; please don't panic."
+bb07aa8088	Every channel is playing the same rumor-denial video. Halfway through, the signal cuts out for a few seconds.
+2609cb0832	A long line at the breakfast stall downstairs; e-bikes taking kids to school jammed in a row. Everything's the same as always.
+3bf4e148fb	There are a few more ambulance sirens than usual.
+d47f272b8a	Someone in the building across is carrying bottled water inside, case after case.
+5b37395fe6	Everyone in the street wears a mask and walks fast. There's a long line outside the supermarket.
+1855521cfc	The sky is a greyish yellow. Black smoke rises in the distance; nobody goes to put out the fire.
+55c5dad382	Traffic radio: "Morning rush, the East Third Ring Road is jammed..."
+004a9aad90	The music station plays a love song. An amateur station says: "The south is already locked down. Hasn't anyone told you?"
+bd2536d1cb	News radio: "Experts advise against eating meat of unknown origin for now."
+86ac635fb4	One channel is nothing but hurried Morse code.
+2848d6ff0f	Every station is looping the same notice: "Residents, please stay home. Do not go outside."
+caad0d64d3	The line broke last night.
+122e0ab38c	We held last night.
+288eb9f094	Everyone's about to break.
+bc8c0dc653	Everyone's still laughing and joking.
+0132431dfb	Outside it's
+562ca00571	.
+1d93c9e550	.
+6ee1b47a57	There are
+d7bcba6763	of us, and food and water for
+30830f5b3e	days.
+f5fd317841	Rescue in
+e52135c9e5	The last day. Supermarket limits, deliveries stopped.
+748d20a636	Prices start going up.
+ea6f815380	Possible blackouts. Online orders will be delayed.
+69faada9aa	Prep phase
+ece71e1cf2	Day 6
+b6a9df014c	The end begins.
+f7b1b1bd72	Horde night
+0a33d61be2	starts
+781cae6755	Quest deadline:
+5f2bae1cbe	The Awakened's protection ends
+691cc3d3c8	First evacuation (City East Stadium)
+ffe99ee0a9	1234
+35599fbbde	Act
+d5ee92c202	"
+c1a76e91c0	"
+4eb4a5a063	Last evacuation · 👑 Zombie King's assault
+c369acd5fb	(today)
+8c065d4474	∅
+617ea7aede	(The System Shop's "Disaster forecast" shows disaster dates in advance)

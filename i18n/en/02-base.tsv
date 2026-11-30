@@ -1,0 +1,281 @@
+# base.js
+bd0524e4d8	All
+f9944c6900	Defense
+944057361d	Production
+326024d660	Living
+bd7aeb6b2e	Medical
+2c6e322ea4	Rooftop
+d27a76a601	Unique
+bcb4527cd6	Isolation room
+d66e1ccb73	Bitten teammates go in here for observation: no infection damage, and a daily chance to recover. Infected people outside isolation may turn inside the house at night
+bb6a25d928	Hidden stash
+01a4c3826a	Hides 20 slots of supplies: thieves can't steal it, the Black Tiger Gang can't rob it, zombies can't wreck it
+5adf7d1ad8	Prison cell
+68bff62d15	Holds captured gang members, thieves and moles (up to 3): interrogate, ransom, win them over, release or execute
+cef723efb5	Bunk beds
+716cd617e5	Beds
+6ec69b60df	Yard tents
+74164bb931	Needs a yard
+cefe75fec0	Beds
+2b8d13cea3	Dormitory
+460792a23f	Beds
+57f814b0a7	Soundproof room
+760ff1cfb6	Shut the generator inside: noise
+9f5e39d004	Garbage pit
+ef73ce1ce3	Bury the trash: smell
+5e1b2ed40f	Shower
+2d71d0f060	Hygiene +6 per day (uses 1 water)
+735fadb200	Outhouse
+474197f251	Hygiene drops slower by
+160b8173ac	Smokehouse
+5c4d3c2496	Smoke fresh food into cured meat that never spoils (once a day, burns 1 charcoal or 1 board set); smell
+4169515e72	Pickling jars
+ea6ade02c7	Pickle fresh vegetables so they never spoil (once a day)
+8d4d81a44a	Ice cellar
+4e9ef5fef5	Stores ice in winter: fresh food keeps 3 days longer; in a heatwave the ice keeps you cool, so no extra water
+4010eadf79	Mushroom room
+09ddcc20d4	+2 fresh mushrooms per day, grows even in winter
+f902218f48	Rabbit hutch
+cfce6e184c	+1 rabbit meat per day; another
+74d829095d	Fish pond
+24c5fb7b44	Build a greenhouse first
+3c63d980da	Aquaponics with the greenhouse: +2 fish per day
+072ed57340	Beehive
+56a0eb78f3	Needs a yard or a greenhouse
+6d4a4f00fa	1 jar of honey every 5 days; morale
+4890da870b	Bike generator
+ef0b5dbae3	Pedal out 1 day of power per day (stamina -20). Wears out
+f6c35d333c	Wind turbine
+83cd695ba0	Makes 1 day of power on windy days (about half the time). Wears out
+6e4fca2858	Log traps
+22ac9b4a19	Night fights: drops logs when zombies pile up at the wall, twice a night
+e0e66b4942	Flame vent
+7cb1dc6e51	Night fights: keeps burning zombies at the wall; uses 1 barrel of diesel per night (does nothing without diesel)
+517c17bffc	Noise lure
+e6bcb6f91f	On nights with power, draws over a tenth of the horde to another street (night attacks -12%)
+4764ba615e	Camo netting
+a1750a6384	Night attacks -5%; noise -2; harder for the Black Tiger Gang to spot you
+90187d5721	Escape tunnel
+814a6b3630	A full day's work: when the line breaks, injuries and supply losses are halved
+a6111351d9	Rooftop sniper nest
+607c0f4d14	High ground: crossbow and gun damage in night fights
+1cd6024f1c	Helipad
+ca5a2001de	The evacuation helicopter can land right here: +60 points on a winning ending
+950df8742d	Signal light
+354a711a9a	Meet survivors more often (+8%) and make allies more easily; noise
+6caddbac61	Break into next door
+7919545450	Knock through to the empty flat next door: warehouse +30 slots, beds
+23aaff138e	Seal the stairwell
+0abf7f61d7	Turn the whole floor into a fortress: defense
+08087cb673	Pool reservoir
+a253234b9a	+3 water per day (except during acid rain)
+12c9bf0dfc	Garage war wagon
+b012e1fdbb	Weld the car into a war wagon: scavenging power
+b59846463e	Air filtration
+cea8de5005	Corpse fog no longer strengthens night attacks; hygiene drops slower by
+b86caf44b9	Nuclear battery
+e7226c7790	An old battery bank left in the civil-defense works: +2 days of power per day
+22945f356e	Biogas pit
+84e2fd73fc	+1 day of power per day; smell
+6b610485ae	Livestock shed
+12bd68e280	+2 fresh meat, eggs and milk per day
+347e2280a9	Production line
+b229d6a779	The workshop can make up to 6 things at once
+7de6ab819e	Forklift barricade
+64a8a6a448	Defense
+3ea4288b61	Better nets
+d962727dab	+3 fish per day
+a99c2a44f7	Cabin extension
+7fbdbc38cb	Beds +3, warehouse +20 slots
+052d5a0350	Elevator shaft trap
+d106e84602	Rooftop signal mast
+24abce9506	Radio progress +1; easier to reach other factions
+470787171c	Hideout
+ebea0b2552	Camp
+853131122f	Outpost
+9e8506cb31	Fortress
+f8f2b0b310	Citadel
+9f8d394ef9	Generator
+058cb96f72	Solar panel
+9905f56200	Water purifier
+f366794a8b	Rain barrel
+1b83fc6769	Radio
+1674b06f55	Drone
+98674c9775	Walkie-talkie
+97fd58908e	Flashlight
+192c769229	Built
+1d66bdbbb7	Can't build this at this base
+3c00797f36	Base must reach "
+ff45d78658	"
+1b71020bc4	Only after the outbreak
+24502c4c5e	Needs
+4dfe74570f	AP
+ef0642f478	Not enough stamina
+de81b0ccc5	Everything is built
+6764e3d8a1	is built!
+e2205e8022	Base building
+5154472b77	Base upgraded: "
+9eef4b3590	" (
+8d0fe5107a	facilities). New facilities unlocked.
+31c3681ef1	Base upgrade
+352f105d70	Your base has 3 facilities now. One step closer to the "Wasteland Lord" ending.
+e5f10ba6fb	(full day)
+55bdab317a	Never mind
+70fd090140	Costs no action
+522c64c278	Base:
+65dc53b75e	(
+cf03434e78	facilities)
+1aa100f328	No isolation room yet
+6a15eb2638	Isolation room is full
+7229e36467	moved into the isolation room. The door is bolted from outside.
+95d0eeeb62	The wound hasn't healed; everyone keeps their distance.
+75201e0fe6	came out of isolation.
+60e552b863	The stash is full
+36a29c3733	None left
+5e7d73e4d9	No room in the warehouse
+85ab353b6b	was locked in the cell.
+983e713ce4	Interrogate
+1c6c9f9545	Nothing more to get out of them
+13c7d31faf	Force out intel; karma
+255f2eba9a	Ransom
+650abd9579	The Black Tiger Gang will trade food and ammo for them
+3082b28d6d	Win over (
+40fc4b2ad9	)
+d3faa8edc0	Talk every day, give an extra bowl: at 100 they join you
+dfcdf360cd	Release
+d5690e1dcb	Karma
+1362c12e1d	Execute
+c316a40d08	Karma -8, morale
+701f71550c	breaks: "The old cold-storage plant in the south of the city... the boss is there." 🏴 Gang hideout marked.
+ba34da95d6	sneers: "That
+2f1ab5b827	in your house? Been one of ours all along."
+fc8084ac55	gives up the back gate of the northern barracks. New scavenge site: 🎖️ Northern Barracks
+269c4d0f6f	gives up a hiding spot. You dig up a box of parts and a few packs of food.
+1d9bf60c64	Ransom
+cfba74c0ae	The gang sends 10 portions of food and a box of ammo, and takes
+5a9d039884	back.
+3a91c944b3	Win over
+9b0d1fae33	Someone who walked out of your prison cell
+6b43bd990c	You gave
+4545b65b43	an extra bowl and talked for a long time. (
+a99abc874d	looks back once on the way out and says nothing.
+4767a27172	There's a new mound of earth in the yard. Nobody ate much that night.
+5131dd0b6c	Ice water from the ice cellar: no extra water needed in the heat.
+c05e2ea896	Already done today
+a67e81d4a4	Less than 5 fresh food
+7ab50a382d	Needs 1 charcoal or 1 board set
+e13ae80f1b	A whole day of smoke in the smokehouse:
+c18cea1eba	fresh food became
+2e4f9af43d	strings of cured meat.
+8e344d2d0a	Less than 4 fresh food
+8608ba64b1	portions of vegetables went into the jars, making
+d84b0b45d7	jars of pickles.
+73280fe5af	Already pedaled today
+0a74bbd198	The bike generator is broken, fix it first
+d35abef103	You pedal for an hour until your legs give out. 1 day of power stored.
+b9d383463b	is completely broken! (Repair it with parts in the warehouse, or strip it for parts)
+d392b4b80a	is broken and can't be used until repaired.
+d761735ad3	No parts
+b508860edf	Repaired
+5e07e85c4b	(
+ddd4256f6a	).
+bb4e05934a	Already at full durability
+3eb58c6fc5	Needs 2 boxes of parts
+f0b7245c0e	You fixed the broken
+32fb0d890c	(50%).
+5e91765170	Stripped the broken
+e7ed652a85	and got
+fe5ad476b9	boxes of parts.
+4486f5a9db	Check-in
+0733657ef4	Talked with
+5c89cc35a4	people
+ab99487a82	Chores
+b5cab4202c	done
+9626595341	portions of fresh food went bad. (A smokehouse, pickling jars or an ice cellar keep it)
+5eb7605264	The mushroom room, hutch, pond and the rest produced
+fe72b540c7	fresh food today.
+0be84d4cbf	Harvested a jar of honey from the hive.
+9a66fe2464	The wind picked up; the turbine spun all day.
+9632cb0568	The generator coughed a few times and died. Can't fix it today — durability is too low, get it some parts.
+2d34b02f49	,
+31fda6b9c0	About to break:
+3d99d02aee	. Repair with parts in the warehouse.
+a920fe6220	Not enough beds,
+1bb7bd1f72	people sleeping on the floor (morale
+300122c0f6	). Build bunk beds, tents or a dorm.
+07b11863d2	Too long without washing properly,
+ab807d6433	has diarrhea and a fever (health -8). Hygiene
+ce8fd85aff	.
+4fb65a73e7	Morale is down to
+7f585bd7ad	: if it hits 0 three nights in a row, the team falls apart. Fixes: cook a hot meal, hold a family meeting, take a bath, hand out chocolate or coffee, build a rec room, cut down on floor sleeping, don't let anyone starve.
+77db154872	The smell drew a nest of rats; they ate
+761db22363	portions of food. (A garbage pit lowers smell)
+e1919f33dc	's wound has healed; out of isolation.
+2b6988bb89	In the middle of the night, something is slamming against the isolation room door.
+e4f6313411	Through the little window in the door, you see
+5309ab5e80	's eyes have gone grey-white, and their nails have gouged long pale scratches into the door.
+e59fca012b	isn't them anymore.
+4f8d12aeed	End it yourself
+340e5d006b	Morale
+4ad4784f3f	Lock the door and wait for it to go quiet
+a75639e264	A gamble: maybe they can still be saved, maybe it breaks out
+174a37c640	On the third morning, the pounding stops.
+4b0df4bda7	knocks weakly: "...It's me." A miracle.
+d05c44ddf0	smashes the door open! It takes everything you have to drag it out...
+64e85f91b0	You laid
+6b2055c96b	to rest. Another wooden marker in the yard.
+6243eb07ca	The Black Tiger Gang will soon know where you are.
+3081c2c26e	picked the cell lock and escaped!
+2e2fcf365c	Heavy snow
+a774472a2e	Missing
+1283ba93af	(reserved/locked)
+0e70b39586	Antibiotics are reserved/locked, and you have no cores
+c05ae1db76	In the isolation room,
+20c96fbf6d	's fever broke; the wound isn't turning black anymore.
+bd04501d63	In the middle of the night,
+b4fd3cf7cb	suddenly sits up on the floor mat — eyes grey-white! Everyone grabs a weapon to hold it down. (Infected people belong in the isolation room)
+bc9c3e910a	The base is too loud (noise
+44289670f1	) and it drew the horde in.
+185f8218f1	The noise lure goes off two streets away; part of the horde turns aside.
+7a6ec2874d	Tonight's horde:
+a406cce33c	The flame vent burned 1 barrel of diesel.
+39410f26dc	This time you didn't throw
+73b764b6db	out — into the cell, for questioning.
+52968b823a	Gang thug
+5ac9566164	Human trafficker
+ffdc961f6f	Let out of isolation
+d381030130	Wound not healed
+25fb6663ed	Fine now
+cecf6966fc	Send to isolation
+f86923402e	Keeps the infected under watch so they can't turn inside the house
+f9f82dd9a1	Not infected, no need to isolate
+f57d662727	Not infected
+1242de69d5	Lock in the cell
+e14a44c9c4	Lock up thieves and moles to interrogate or win over
+0552bc9620	The cell is full
+94a0d2804d	Helicopter lands right here
+9e8ccf3d93	Night intruder
+9dac9a8a68	In the middle of the night a rustling wakes you. Your flashlight finds a man so thin he's barely recognizable, crouched in the storeroom, stuffing cans into his coat.
+7cbe5399a0	Interrogate, win over, or let go later
+7acb3a19c0	No prison cell
+89086332b3	Thief
+79e3d6b2bc	Beat him and throw him out
+e7ab80f497	Karma
+48a46aa5e4	He scrambles away, cans rolling across the floor.
+15757d8dd0	Let him take the cans
+70fa3d88db	Food -3, karma
+503c218392	He stares for a long time, then disappears into the dark holding the cans.
+0b41bf0ff7	The generator's roar
+ac6f3b0b55	The generator thudded all night. In the morning there's a ring of fresh footprints downstairs — zombies, and people.
+dc886b30aa	No generator tonight
+eec2bb256a	Only solar and batteries tonight; noise
+856da69928	You spend the night with the lights mostly off.
+ffbd26f082	Run it anyway
+24e2e5c074	Noise tonight
+73b958840c	Creaking
+8b97ba4387	A device
+a912d7390c	is starting to sound wrong.
+864f90f6a5	Devices and weapons wear out: below 50% durability they lose efficiency, below 20% they can break any time.
+c71ac59a99	Parts fix them — find them at the hardware store, gas station, docks and barracks, or strip broken things for parts.
+21551260b4	Got it
+37b3363f50	Tap an item in the warehouse to see its durability and repair it.

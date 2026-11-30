@@ -1,0 +1,241 @@
+# social.js part 1
+8a3eaa14c1	Strength
+2baa59f560	Your own combat
+3b14212511	Your own combat +16; charging out no longer hurts you
+f2935db768	Speed
+3c06294541	Scavenging power +12, scavenging danger
+869ad1005f	Scavenging power +20, 1 extra action point a day
+47e0655025	Healing
+3dd5542252	Whole team health per day
+5386e255b7	Whole team health +7 a day, cures 1 person's infection per day
+119c432963	Whole team health +10 a day, cures every infection
+0ded4cd927	Mind
+62bd283da2	Radar sees hordes (same as a level 2 radar)
+9d24ffc7d6	See through everyone's nature and loyalty
+d453afcc10	Psychic pressure: zombie strength every night
+04943d9498	Fire
+f8312bddd1	2 free fireballs per night fight, defense
+e7e7fc136e	3 free fireballs, defense
+421af3d99a	4 free fireballs, defense
+6acd943612	Space
+f288bf501a	Warehouse +20 slots
+a6efce0102	Warehouse +45 slots
+30770b1de5	Warehouse +80 slots
+914841d8c0	The rain that falls carries a sharp, sour smell and sizzles on the tin roofs. The plants all wither overnight.
+a3418bc1e2	No drinkable rainwater; rain barrels are useless
+cc1226fc19	Scavenging burns your skin (a raincoat protects you)
+3e2687fa04	Vegetable plot yields halved
+a5191964df	Zombies shelter in stairwells: night attack strength
+aee96ad0b3	The evening clouds have an eerie yellow-green tint. The air smells of rust.
+40b7836e25	Overnight the temperature drops to -20°C. Thick ice coats the windows and every pipe has burst.
+5eb654f1d3	You must heat every night: charcoal, 1 extra power, or a sleeping bag for everyone
+d62fd92c09	Purifiers, wells and rain barrels make half as much
+71f9277bad	The cold makes zombies sluggish: night attack strength
+06ea96e06b	The north wind blows all day; at dusk a few ice pellets fall.
+c303dd2a42	The temperature soars to 45°C. The asphalt is melting, and the stench of the dead makes your eyes water.
+9d2aede116	Everyone drinks half a portion more water a day
+43e2af6340	Opened food goes bad (time stasis keeps it fresh)
+f0a6ad0dab	Morale per day
+de8ccb2a75	Zombies get more agitated: night attack strength
+a67f21262e	It's 9 p.m. and still 38°C. The cicadas sound like they're screaming.
+5a9fa46dc2	You see clearly into
+66f13461ef	:
+ce97b6df46	—
+cede65c3f6	's wish came true (loyalty +20, last page of their profile unlocked)
+01f337416e	Teammate wish fulfilled
+8d2d7db0f7	Caught red-handed
+8f7dc20f81	keeps their head down and says nothing.
+8a91546231	What do you do?
+c5520ebe74	Throw them out
+0f317c8fa8	Get back what they stole
+20da6b9799	Give them another chance
+df693d922a	Their loyalty +15; keep a closer eye on them
+bb2b98798d	leaves with their little bag. You find plenty of food stashed in their bedding.
+1daf6913e6	cries and swears it'll never happen again.
+df145845a1	Taking stock, you find
+838da7c7b9	portions of food missing. Nobody admits to it.
+b576a8495f	The water in the storage buckets is down a good bit. Nobody admits to it.
+9243e023d1	Radar: at 3 a.m. last night, a signal was sent from inside the base.
+9e7a86208a	secretly gave
+d68f0d43f5	portions of food to a homeless person downstairs.
+a17ea7b282	made off in the night with
+491ec7adb0	ran away. Turns out they were a thief all along.
+8e6089d67f	The fire-awakened stretches: "Five days are up. See you around."
+914dc48818	You can't pay the rations; the Awakened one sets your door on fire and walks off.
+371cee998e	You played along.
+eaabb3bf64	Late at night,
+23c17bf9c9	lifted the bolt just as arranged —
+38cacc901d	and the Black Tiger Gang was met by the blades and crossbows you had waiting.
+0a631aac4a	Played them
+9ba6235480	The ambush worked! The gang lost half its men, and
+79f74c7be7	was tied up and thrown out the door.
+32ec4c14c6	ALARM
+91f468fbb8	Late at night, someone lifts the bolt on the front door from the inside.
+38a8ba5ef4	stands in the doorway, beckoning into the dark:
+ed9c067011	"Come on in, boys — the food's all in the storeroom!"
+0fe38f7e92	is a Black Tiger Gang mole! The front door was opened from inside; tonight your walls are only half as strong.
+484ff5c664	A survivor you met after the end
+5bacd906f3	. They rarely talk about the past.
+d11728af4e	Talk
+5c5b29d32a	Loyalty +4, maybe you'll hear their story
+26e1f9e665	Already talked today
+68e52b311b	Gift (
+bce42f3cad	)
+98d13f5153	Gift
+62ffd4c81b	Loyalty
+0409ba8278	Nothing to give
+b51eff7a4d	Already gave a gift today
+2bdcd76c52	Appraise (
+7459dee644	left)
+0b4ca858d4	Use a character appraisal card to see through them
+7d06ff197c	Get a "Character appraisal card" from the System Shop
+081df3a494	Ambush set
+739f52cb7c	Pretend you don't know and ambush the gang when they come
+6986d0cde6	Force them to reveal the gang's hideout, then throw them out
+2a6e41fa90	Ask them to leave
+1f81df25d0	Everyone will breathe a sigh of relief
+015bc8118a	The others will lose heart
+4ac79efec4	Nature: ??? (talk, observe, or use a character appraisal card)
+ae3a1ce8f8	The past feels like a past life.
+8407cf5d8e	Thank you for taking me in.
+a6e0760210	How many people do you think are still alive out there?
+a8597fce5f	I'll take the first half of the watch tonight.
+2fcb3cc3eb	I dreamed it rained, and the rain was sweet.
+d267503cbd	: "
+61221955e6	"
+9d514e983a	You understand
+1c3d11fdda	a little better (page two of their profile unlocked).
+75487eddf9	They take it like it's owed to them.
+91b1e9f955	They freeze for a moment, eyes going red.
+546da120d3	You gave a
+84a4dbfa31	to
+aa22219d78	.
+9dbb079cc4	Warning: this person is passing information to an outside gang.
+c306915e5d	[Character appraisal]
+d333ff7f1f	Nature:
+2d795af240	Loyalty:
+c3ec8d8059	You don't let on. The next time
+857fdf0fce	opens the door, you'll be waiting behind it.
+3fcf8ff489	Unmasked the mole
+2836779a7d	confessed everything: the gang's hideout is the old cold-storage plant in the south. You threw them out the door.
+231f6ff013	Really make
+8b0d968be6	leave? At the end of the world, that's almost a death sentence.
+fbfc445bec	Let them go
+93f2462880	packed up and left. Nobody asked them to stay.
+9ed6f7f705	didn't look back. The others look at you differently now.
+9c1b19011a	Disaster strikes:
+07fbecf777	(lasts
+4f6aa98ed0	days)
+03522bf0ad	[Disaster strikes ·
+a3e1cb0c8c	]
+a45f749156	Expected to last
+85f5645a97	days.
+1ab1794445	has finally passed.
+11c6b92c25	Disaster warning: starting tomorrow, "
+efc845e4d9	", lasting
+3189b08800	In the heat, opened food went bad:
+cef3c30086	portions.
+7a322c18bc	:
+5d3e895426	Cores
+f793eb60e0	(total
+ff30d5852f	)
+9a70d26746	The Host has obtained [cores].
+a842ff49b3	Cores are crystallized energy formed in zombie brains; brutes and mutants have the most.
+19926359bd	Absorb 3 to awaken an ability (System Shop → "Cores").
+99f26f4e8e	Cores you don't need can also be traded for points.
+7af9874fe5	A person can only awaken one ability
+3c2b95bb44	Needs
+f7ce2e65f7	Ability awakened
+21ca62c12b	Ability advanced
+3a36870bf4	:
+7f84f9a32a	—
+420f3af1fc	cores melt in your palm, and an icy energy floods your veins...
+a2dfd8dacb	[Ability awakened:
+9c71155e8d	]
+95dd7c1a3f	[Ability advanced:
+31a3a1c75e	]
+b312bd3d88	Cores traded
+395957409c	Check-in · streak day
+c8c1b545e8	7-day check-in
+7ba498da39	First-aid kit + antibiotics
+e922077e84	Ammo ×1 box
+df5e4c3aaf	Liquor & cigarettes
+8a22306946	Mystery box
+a0f0b8f467	Core
+bee57134da	Gold bar
+6788a2ffe7	Shotgun + ammo (jackpot!)
+4e885cca5b	[Mystery box]
+ecabedb370	Inside:
+32b7cdf2df	Not now
+aeef860e64	· stamina
+5ae7d870db	% price
+2f3b5d52a2	Takes
+c35abb4202	h
+56ae0c85b5	Go shopping
+d741488d4a	h
+095dc061f1	Go resign
+5e499a727d	Boss:
+fa888c20ad	No boss, you call the shots
+74b3b2df7b	Bank
+cd6c3bfc3a	Borrow as much as you can while your credit is still good.
+986a4a0a4b	Apply for a credit loan
+a7b6b47b24	already believes you
+1f46ae52e4	doesn't know about the end yet
+7e42072b7c	· defense
+5f893bfefe	slots
+c72ff1df55	Move there
+6cfe18058e	h
+f6cab089e0	Possibly infected
+d01a7ba864	The "rabies" from the south... is spreading this way.
+898c68d488	Prep · day
+528e3fa39c	· the infected zone is closing in from the south
+1edfdfbe74	) · your power
+099530b435	· scavenged
+4cd22f51f9	times
+8500f3bb30	Supplies
+a238e392ff	Go scavenge (
+3038d14578	AP)
+c555c4578d	A living heartbeat signal nearby.
+e8bb56aa21	Scavenge there and you're sure to meet a survivor (if the run goes well).
+131206fd90	Go rescue
+b977d5c8a5	Horde
+ba887d918d	Wandering horde
+33878f3aea	Unknown target
+613960ec56	Tonight's zombie strength is about
+d717018133	(your defense
+a6dffbce7e	)
+f9e74c01b8	A horde is surging this way!
+4251e4003c	After dark they gather wherever there's light and noise.
+63fe5d7c8d	Radar level too low to tell what it is.
+c2d6b6134b	(Get the "Doomsday Radar" in the System Shop to identify hordes)
+8d9ddff215	Airdrop
+78eb266c85	Hidden cache
+3082e14839	A parachute is snagged on a rooftop. Others have seen it too.
+372f3e9858	Good for two days
+79012d5599	The omniscient radar picked up a cache no one has found.
+14669d2e16	Go retrieve it (1 AP)
+f1c59006c3	Black Tiger Gang hideout
+4db76774b8	The old cold-storage plant in the south of the city. Everything they've stolen is piled up there.
+4e390acd1f	Their strength about
+9447435220	, yours
+09ddee3e94	Raid (2 AP)
+2966fdd915	A whole day, stamina -30; win and you take back a lot
+44626fb85a	City East Stadium: first evacuation.
+b67adaf2a0	(in
+88d75c6d3a	Last evacuation point
+623b458010	International airport: last evacuation.
+d633a5680a	(in
+db9b878f0a	At 3 a.m., someone sent a signal from inside the base.
+7b6035cc9d	Trace the signal
+49263a90f8	Free, once a day
+ccbd254255	Already traced today
+6d50a05577	front
+1d2f46042b	arrives in days, lasting
+e6ebc5c7c9	ongoing
+de059b0218	· ⚠ Horde night
+702bb4e62c	Day
+5f0c56e4d3	· Radar
+a6188933af	Signal source traced to...
+ff6e2aea27	's bunk.
+56ae4dd62a	The signal is too weak; all you know is it's inside the base.
+40adf74a03	You make your way to where the airdrop came down.

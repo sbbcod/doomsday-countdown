@@ -1,0 +1,129 @@
+# index.html / battle.js / radar.js / td.js
+404fc8ca91	Doomsday Countdown: System Awakening
+25cfced61b	GLOBAL STATE OF EMERGENCY
+bc759ceabc	Doomsday Countdown
+7dbab186b8	SYSTEM AWAKENING
+a30f6656b4	Only you know what the world will look like in five days.
+2efac8e9f3	Host name
+0f3f4d5b3c	Continue
+9a4bf34e39	New Game
+a5c9cd3b17	How to Play
+533a671545	Ending Gallery
+b268e3d603	[ Draw of Fate ]
+c52690a255	Before the System binds, the Host must draw the starting conditions of their life.
+631b73334e	DRAW
+567bd1528f	Accept fate and begin
+4d0afe729c	Odds: N 55% · R 28% · SR 13% ·
+1285742f87	Day 1
+ce0df982e3	Doomsday in: 5 d 0 h
+55afe620d3	System Shop
+0f32a13f59	Actions
+19fd863f9b	Story
+6fdd1f70e2	Base
+28422d414a	Radar
+2165afee7e	Tap the text to speed it up
+44ed5e359d	Warehouse
+b463424a9b	slots
+258819dfa5	Safehouse
+62db838bcb	Team
+3af9355105	Identity &amp; Abilities
+cf3f578b47	Actions
+12ced07e09	Storage
+6f34a7993e	[DING!]
+6892ab3226	OK
+21c1945fb5	Face the end of the world
+d8f7cff7c7	Chen Mo
+f06ec55806	Cash
+d47d12adca	System points
+7863d22c5f	Stamina
+dede5bbcd4	Health
+1c170ade77	Morale
+ef37aa2904	Cores
+3fc5d44c3c	Sound
+ba86b31b12	Menu
+4c43e625ac	Zombie
+967268d045	Runner
+aec622cd2c	Brute
+b4b2078b16	Mutant
+88f24e88eb	Zombie King
+4e3249ab5c	Repeating crossbow
+86c56780c5	Your base
+812ab7c4b3	Scavenge site
+c314505a52	Store
+cbf4202ea4	Location
+e813ea4cc9	Family & friends
+90d501c4cf	Base you can move to
+b4006ed0f7	Infected
+eb6e41c673	Horde
+2f2934091d	Static
+fe0d0b7964	Life signal
+266ebb1777	Hidden supplies
+bc5dd01c17	Black Tiger Gang
+0687bbbe98	Rescue point
+13fbebdee8	Suspicious signal
+535451d7cc	Disaster front
+07c6f167f9	Basic
+56bdcc66bf	Horde detection
+fc797a79f9	Omniscient
+a17bde117e	Prep phase: stores, family homes and bases you can move to are all here. Tap one to go.
+aebecf869b	Survival phase: scavenge sites, hordes, life signals, airdrops... tap one to go.
+71d9d39072	Tap a blip on the radar for details.
+c902e75a08	Radar level too low: distant hordes are just static.
+8d5a7d89ce	Upgrade it in System Shop → "Intel" → "Doomsday Radar".
+ea97ebf21c	At level 3 (Omniscient) it also picks up hidden caches, disaster fronts and suspicious signals inside your base.
+817d0d70a8	Night 1
+197207f702	Walls
+50991d6fb8	Skip
+407be90c36	Tap a zombie for a precise shot
+2df8402352	Final Night ·
+a3b699f3fc	Horde ·
+5e32a1569e	· Night
+2925fb659d	Radar: zombie strength about
+1114cc799f	Zombie strength: unknown (the Doomsday Radar can detect it)
+82b44b0f30	THE ZOMBIE KING IS COMING
+e53ac0cd11	HORDE INCOMING
+c13477a6eb	Night Attack
+a2bd177857	The Zombie King (420 HP) shows up mid-horde. Focus fire!
+8a5842b201	Allies sent help (defense
+201fc0ccd5	)
+480be44fee	· 🪵Log traps
+f060c67d02	· 🔥Flame vent
+3d94b757b7	No power: pitch dark, accuracy drops
+6568cad17a	Our defense
+4097b05762	(walls
+cd52d10d34	on watch · barbed wire
+8aa25555dc	)
+9989bfcc44	Command it myself
+f0c596126d	Auto-resolve
+7a13d82b4c	Always auto-resolve from now on (you can change this in the menu)
+8b89b6f4bf	F
+8847aaadd3	Fields outside the yard
+85ed2e987d	Surface exit
+e6ff370bcb	Suburban yard
+83175a5df9	Factory floor
+82e5625758	Boat deck
+b673e4308c	Penthouse hallway
+702fd61c57	Stairwell
+b45d48890a	Oil
+89014230bf	Out of bolts!
+0c1654c7b5	Out of ammo!
+9ce12d8528	THE LINE IS BROKEN!
+b5c2f9e802	· Kills
+c7af280d4b	Precise shot
+02c1892c03	Charge out
+2bf2373d38	Fireball/Molotov
+b13bd8c2b0	Molotov
+8cbfdc3f23	Emergency repair
+8c276ded43	Flashbang
+c5aff804a5	THE LINE HELD!
+4ddcac1aa9	Zombies got into the house...
+f313e64d1d	Molotovs used (liquor & cigarettes)
+e059ba98e4	Boards used
+2ee3ec3c07	Fallen brutes:
+69931a900d	, mutants:
+2534cbb5ae	— dig for cores at dawn
+770f47911e	Kills:
+17351c99a0	· walls left
+6e5d624b48	Dawn breaks
+6b15a1cb97	No zombies at the wall yet
+c281a10327	Tap the road to throw a Molotov (area damage)

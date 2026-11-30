@@ -1,0 +1,218 @@
+# 分工（work.js）、派人建、督工、弹窗 ✕
+8f6c216ccf	 (started)
+48bad3e47c	Materials paid, progress
+fe8965f781	— finish it yourself
+e0ca8ce81b	). Or tap "Assign" on the Base page to have teammates build it
+fd90997898	Supervise
+9eb300e249	Keep an eye on today's workers: work speed ×1.5, fatigue rises half as fast, foragers bring back one more thing
+3b498ae6c3	Already supervising today
+eae6f9e270	Needs someone who knows the trade
+b581300c69	nobody working, stalled
+e279f47a97	Under construction
+8cf5a899f4	worker-days ·
+a211ff69d0	Finish
+d5b03eba24	Add worker
+865d451adc	Assign
+d849de2d02	Build
+deba6f0b3e	Teammates' work is settled before nightfall and costs none of your action points. At fatigue 60 they slow down; at 90 they collapse for a day — rotate them. Some facilities need someone who knows the trade.
+ff3cea1ce2	No teammates yet. Once you rescue survivors or win over friends and family, you can put them to work.
+c689c74141	Give someone a job first
+a404d45ed1	: everyone works
+66ed82a184	Supervise
+8f50f8f581	Jobs
+f6bd2ab0eb	have a job
+9df82a6f7e	· 🚪in isolation
+46cab7a844	Combat
+38a5d1e1f7	· Health
+02bb2b636e	Fatigue
+79c2852e76	Tap "Assign" in "🏗️ Facilities" to start one
+c234fddd90	Construction
+dfa4cdb7a6	Stalled: nobody working
+1a7b7701cb	· ⚠ needs
+ea14ba2ab6	worker-days ·
+7fa23fa51a	Add workers
+11f249edaf	Stop & refund
+223dae52ae	Out on expeditions
+2c069433b9	· back on the morning of day
+3d9d77422e	∅
+ae84c9a334	Jobs
+a9e14bf1cd	The materials go back to the warehouse. The work done so far is wasted.
+83715cbdad	Stop work
+22abfec47f	· 😩fatigue
+64cbfd254e	Construction
+e53a641e4b	Tap "Assign" on a facility in the Base page to start: materials are paid up front, more hands build faster
+06c407c716	Farming
+36dd885f59	Seedlings ripen sooner; once ripe, each worker brings in 1 more vegetable a day (a Farmer 2). Up to 2 people per farm level
+70953746cd	Forage nearby
+182fa2b8f6	Search the surrounding streets: bring back a little food, water or building material. They may get hurt, and the more you search, the less is left nearby
+c047c11c2a	Expedition
+5047a32693	Spend two days at a faraway scavenge site: far more loot than your own trips, but they're not home to defend those two nights
+4875e0940d	Fortify
+318f74a135	Use 1 set of planks a day to fortify (repairs damage first); with no planks, patch things up by hand
+2cbccdf1d8	Repairs
+5838486fed	Use 1 box of parts a day to fix the most worn device
+c9fc5de946	Cleaning
+587a546a54	Hygiene +8 (+4 from the second person on)
+79f829aab7	Lookout
+9abc192720	Defense bonus tonight (the first 3 count fully, any more count half)
+da1007fd1b	Rest
+ac7fdb38d7	Health +4, fatigue
+1a2e1614e4	Cook
+41d721fa91	Handyman
+76b96e4685	Mechanic
+010b5a7525	Medic
+1b291f2225	Veteran
+1c6e56e9e2	Technician
+a85ee5b25a	Farmer
+c0f92c196e	Expedition
+ccdfc69695	 (back on day
+43edb7ae61	)
+4a22cec159	Build
+26e3e1e4b0	Expedition ·
+b49bd5d5ff	 (leaves tonight)
+e0b6a8117a	or
+2a150cd97f	Requires
+b136def034	Jobs start after doomsday
+62187ece00	Still away on an expedition
+3f1c86ce6b	In isolation
+098f5f55c0	Too badly hurt — can only rest
+3ba4bdd2e3	First tap "Assign" on a facility in the Base page
+e1598481a3	No farm yet (action "Clear a vegetable patch")
+6fed82f755	Infected wound — can't go out
+e293d6a347	Too weak — going out would be suicide
+eb8cd9650d	Not healed enough for a long trip
+c43e64d10f	Nothing needs fixing
+35d2e91878	. Chance it goes well: about
+52ed024877	· left nearby:
+7304733611	 (planks:
+8c36244455	)
+36f50d2b77	: the most worn right now is the
+e622c0b053	 (fatigue now
+73dcac13a4	)
+560e7bdd35	No teammate can work
+22f834a5f4	No teammates yet
+a552240787	work has started (about
+62d8d3beb8	worker-days). Materials used:
+6ec9e8770f	.
+5bf62dc0d5	 (Handyman, works fast)
+cc5691ae0a	Now:
+6fa325b1a0	· speed
+75ad9d22cc	· fatigue
+3b7af1f917	Already building it
+da43d2b571	 (you know the trade yourself, so you can advise in the evenings)
+f18a6832e4	A
+dd8c5ec685	has to be on site for any progress
+1d03e055cf	.
+cdb7989f65	Add workers ·
+4c9dee9657	Assign builders ·
+d6b5a6ca4d	Progress
+9488072d1a	worker-days. More hands go faster.
+7a666bc211	Materials are paid now:
+c6ac6a35c3	About
+6fc91411eb	worker-days: one person takes
+e8cb8fc14d	days, two people half that.
+0b2d1a269d	Workers' progress is settled before nightfall; you can also "Finish" it yourself any time (◆1).
+fedc9bd1a5	work stopped; the materials were taken down and put back in the warehouse.
+21c994e946	is away on an expedition, back on day
+d70995e30b	∅
+ebc419a566	Build
+f0b8d09e0c	 (
+565d4547d2	)
+8621ce330d	Working:
+dcf7111bce	Stalled, nobody on it yet
+e91054fcfb	· needs
+e2827cbfa1	Already doing this
+b8de2ea824	· Job
+b9ff3dc055	Now:
+529a848768	Health
+6e8ed28a7d	· Combat
+ca3ad5ad6b	· Fatigue
+8cd874d6f7	Teammates' work is settled before nightfall and costs none of your action points. At fatigue 60 they slow down; at 90 they collapse for a day.
+caf36a5285	 (with
+3da64f8c4f	)
+6dd7d832f5	Party strength
+703e61ee85	) · supplies
+0759a875d3	· Where to go
+48de170e3f	They leave tonight and come back the morning after next. They won't be home to defend for those two nights.
+aedcdb7008	People sent to the same place travel together: safer in numbers.
+50e662766f	worked extra hard today.
+f1fd1c4845	You spent the day walking the base with a notebook, lending a hand wherever things were slow.
+401d74227d	collapsed from exhaustion and stayed in bed all day. (Rotate people when fatigue gets high)
+5fe31822a1	stood around the
+e3f421a6e6	site waiting: with no
+33ddfa5ea6	, nobody knows how to go on.
+ebd61c7082	finished the
+90547d8e91	.
+19bb53c4b7	worked on the
+5f237c9c77	 (
+627c3fcffd	).
+929e518b44	watered and loosened the soil: the vegetables will ripen a day sooner.
+28ab6095de	 (the farm is too small;
+e61b9ade1f	had nothing to do)
+2f313f7a2a	tended the farm: fresh vegetables
+e553006cf8	.
+1e639159a1	was out all day and says they found nothing. Their backpack looks rather full.
+6876f71b28	the nearby streets are nearly picked clean; found nothing
+dbed8b7eaa	the warehouse is full, so they brought nothing back
+819795ce52	foraged nearby:
+bce4479c77	.
+fa2c2ea0bf	looked around outside and came back empty-handed.
+2a84fdef95	, and the wound turned black — infected!
+3f4210f9dc	was chased two blocks by zombies while foraging (health
+ba6de349aa	)
+fdc62321cf	used 1 set of planks:
+caf1c59987	defense
+3844781459	took apart some old furniture and patched
+4e64bedf1d	points of damage.
+7433b907bf	has no planks and nothing to repair.
+d04237efb0	checked everything; the devices are fine.
+c850c116d3	wanted to fix the
+0fb6d15070	, but there are no parts left.
+976fbf3a0f	used 1 box of parts to fix the
+db021be346	cleaned all day: hygiene
+c18ae53b9f	.
+e79385adfb	: on lookout tonight — defense
+fd8aa6b4b1	packed some food and set off for the
+04ccb1ebc5	, back on the morning of day
+f528d41417	. Tonight the house is
+331e1ae09c	defender(s) short.
+ac06f55da4	: too badly hurt to work today, resting.
+21e4366fc3	A day of hard work made everyone hungrier: they ate
+e2e82f262b	it went smoothly
+47fd4e1a73	they ran into a horde on the way and got hurt
+65dff564c4	they were surrounded and dropped most of their haul to escape
+7b7a72b129	Brought back
+ff3cec9c7b	.
+08a03884b3	They brought nothing back.
+62e2d2f383	came back from
+06a58fa8b5	:
+c666442ada	.
+a8277a2dfe	got bitten; the wound is turning black.
+4b5b0d4aea	is nearly picked clean; try somewhere else next time.
+fc191e5292	[Jobs]
+1f69f5b6be	Your teammates don't have to follow you around all day any more. Each person can take a job of their own:
+43eeb061f9	Construction　🌱 Farming　🎒 Forage nearby　🚶 Expedition
+6558b93f38	Fortify　🔧 Repairs　🧹 Cleaning　🔭 Lookout　🛏️ Rest
+1b9650a4f6	· Base page → "👷 Jobs" to give everyone a job; tapping a teammate works too
+4e3709834c	· Tap "Assign" on a facility: materials are paid up front, a few people build it together and it's done in a few days
+3cf0a2e36a	· Some facilities need someone who knows the trade: the infirmary needs a Medic, the workshop a Handyman or Mechanic…
+9aa8b4c6bf	· Work is tiring — rotate people when fatigue is high. Expedition members are away from home for two nights
+3bc46c7db5	· Action "Supervise": spend 1 of your action points to make everyone work faster today
+fb6370d262	Teammates' work is settled before nightfall and costs none of your action points.
+a94784bf29	Job:
+e95069686b	Fatigue
+8719626f0b	· send them to build, farm, forage, keep lookout…
+5c566b3d8d	Expedition:
+bbde3b2a7b	 (back on day
+e4b5baa2d1	Expedition:
+d4c0d465cf	The wound turned black — infected!
+6ecffb0704	[Jobs]
+674b98960c	· Base page "👷 Jobs": every teammate takes a job — construction, farming, foraging nearby, expeditions, fortifying, repairs, cleaning, lookout or rest
+40f2588f43	· Tap "Assign" on a facility: materials are paid up front and teammates finish it in a few days; you can also finish it yourself for ◆1
+2b67c2cbef	· Some facilities need someone who knows the trade: the infirmary needs a Medic, the workshop a Handyman or Mechanic, the sniper nest a Veteran... your own job counts too
+5ec436d1fc	· Work is tiring: at fatigue 60 people slow down, at 90 they collapse, so rotate them; workers also eat more
+74d7f8f4b6	· An expedition takes two days and brings back a lot, but the house is short of defenders for those two nights
+996d7ab49c	· Action "Supervise": spend 1 action point and everyone works ×1.5 today
+e4dce022b3	Spend two days at a faraway scavenge site, carrying 2 rations each: far more loot than your own trips, but they're not home to defend those two nights
+820bbea77a	packed
+017bc04f04	rations and set off for the

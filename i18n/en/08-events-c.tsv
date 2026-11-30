@@ -1,0 +1,211 @@
+# events.js part 3
+d3c904d57c	Go in and look
+37a616fa48	You find some food and water in the cabinets.
+a0811ac092	A child at the door
+2fbc68cefd	A very light knock at the door. It's a boy of seven or eight with a dirty face: "Mister, I'm hungry..."
+d0b06e144e	Take him in
+d66276461c	teammate (can't fight), morale
+b4b43d0894	Little Stone
+8c1a82f590	He finishes a bowl of noodles and falls asleep hugging your leg.
+660e4d98ae	Feed him and take him somewhere safe
+4e741d3596	Uses 2 food
+e2d4dc55e0	Kindness
+d98ffed8b1	You take him to a nearby survivor gathering point.
+d1fea24e22	A hidden wound
+99ecb8c55a	You notice
+315b2d6407	keeps their sleeve pulled low. You pull it up — there's a blackened scratch on their arm.
+84467833e9	They hang their head: "I was afraid you'd throw me out..."
+a958778f2c	Use antibiotics right away
+609c1c4152	No antibiotics
+843cd0fc07	The medicine came in time; the wound didn't get worse. They thank you in tears.
+a8cb943543	Keep them under watch
+24b51580b2	chance it gets worse
+c9c83b6e38	The wound got worse after all...
+b487dc43dd	Three days later, the wound scabs over. A false alarm.
+cf4a0a0144	An argument
+3c1905e8d2	Two teammates fight over a pack of biscuits and nearly come to blows. Everyone looks at you.
+25d43ecf89	Step in and mediate
+42a8502802	Uses 1 action, morale
+db0c8a40df	No action points left
+c471ca0638	You gather everyone together and talk for a long time. The mood finally eases.
+b618d47ccb	Stay out of it
+9927385df3	Morale -10, someone might leave
+15c2115406	The neighbors' squad
+992c7d6307	The survivors in the building across signal you with mirror flashes, agreeing to trade supplies and warn each other.
+578bae3b18	Form an alliance
+0a47916512	Permanent defense
+35f0f061f2	From now on, every night the building across signals you with a flashlight.
+dd5170214d	Trade 1 carton of cigarettes for 6 of their water
+402c6de556	No liquor & cigarettes
+c343127af9	Trade done.
+2bda613e48	Airdrop
+c9c20fa3df	A crate under a parachute lands in a parking lot two streets away. The zombies around are drawn to it too.
+550ec39cb4	Go grab the airdrop
+19bca5feac	Uses 1 action, risky
+15194f8018	No action points
+87aa92eed3	You grab the airdrop but get scratched.
+edc4d02139	Compressed biscuits and first-aid kits!
+4837f371e5	Too dangerous
+3a7113a209	You watch others rush in.
+882884639b	Auntie Wang
+47e148061b	You told me to stock up on rice and I didn't listen...
+4182a75d9b	Auntie Wang from downstairs hauls herself up to the 6th floor by the railing, clutching an empty bowl:
+7aac5f5e79	"Young man... I ran my mouth before...
+3c92299494	could you spare something to eat?"
+00538eb284	Give her 3 food
+f389f8d620	Repaying spite with kindness
+7d6ed2cb23	Auntie Wang leaves wiping her tears. The next day she brings you a jar of her own pickled vegetables.
+8d96b9e570	"Auntie, is hoarding a sickness?"
+1373f3001b	Payback · Auntie Wang
+681fd5d196	Auntie Wang's face turns red and she shuffles back downstairs.
+9b997ab7c9	Your former boss
+ad91ead18d	While scavenging, you run into your former
+3ad71889c8	. He's curled up in an abandoned Mercedes, his clothes filthy.
+a6aba68fb0	"Little... little
+50d0c7a734	? Save me! I'll give you a raise! Double! No, ten times!"
+95b6d2cc71	"Still want that attendance bonus?"
+9b95a19229	Turn and leave
+e1f982028b	Payback · the boss
+4a57cf52c4	You say it in exactly the tone he used to use, then stride off.
+42a2e16f61	Point him toward the rescue point
+6256185096	He thanks you over and over and leaves. Suddenly he doesn't seem so hateful.
+0a872aaf93	The System whispers
+6d9cbb4bb2	Late at night, you hear two voices talking in your head:
+cb1d00528b	"...Sample 0427's data is very interesting..."
+ca6014a4fd	"...keep observing... don't intervene..."
+c19db96967	Then silence. In your palm there's a faintly glowing shard.
+21bcb2b418	Clutch the shard
+35e9f1828a	Server logs
+d69872e39c	Debugging a production issue at work, you find a strange string of requests in the logs. The source IP says Antarctica, and the same string keeps appearing in the parameters:
+07888f5392	"OBS-0427"
+4bdb35850a	A chill runs down your spine — it's exactly the same number as the System in your head.
+74074b5565	Write a script to trace it
+808a51335a	Takes 2 hours, points
+2abb42821b	A techie's hunch
+f0b59c6409	The script runs for two hours and returns only one line: "The Observer is watching you."
+d0ca1d1738	Delete the logs and pretend you never saw them
+77d44705f8	You close the terminal. Some bugs shouldn't be fixed.
+58d097d273	The last order
+66377ce759	You take an order to an old building in an urban village. The man who opens the door is grey-faced, and the hand that takes the food is ice cold.
+5c6be94936	Suddenly he grabs your wrist and opens his mouth —
+2bf6f9e2a8	Kick him off and ride away
+754d9e07ee	Health -10, but you've seen what they are early
+5f9a1fe328	Narrow escape
+95ead19f4c	You don't dare look back until you're three streets away. The man is standing in the stairwell, motionless, "watching" you.
+2eb0261370	Smash the delivery box into him
+0862979c2a	Lose the delivery box, the platform fines you
+6b7551f984	Scalding spicy soup splashes across his face, and he doesn't even blink. You know he's not human anymore.
+7e9e5b1d27	Called in for overtime
+75ab1e660b	The head nurse calls: "The ER is short-handed, you have to come in today!"
+2d808ce04f	You know what kind of patients are in the ER now.
+3c89b0d219	Go in, and "borrow" some medicine
+d69a7e462a	Takes 4 hours, +¥800, first-aid kit ×2, antibiotics
+3059df5062	You pass Lin Xiao in the pharmacy. She looks at your backpack stuffed with medicine and says nothing.
+d1bd379e82	Call in sick
+11c594e329	"I've got a fever," you say. It's not entirely a lie — you've been feeling chilled for days.
+51de8729fd	The butler's suggestion
+425fff34a9	The old butler adjusts his gold-rimmed glasses: "Young master, your spending habits lately are... unusual. Shall I contact that Swiss company that builds private shelters?"
+ed58b8af69	"Steel plates, as many as possible, delivered today."
+5348cb3061	, steel plate ×4 delivered to your door
+1919f7a2ee	In the afternoon a truck pulls up downstairs, and four military-grade steel plates are hoisted into your home.
+037221b083	"Not yet, thank you, Uncle Fu."
+b178dac0b0	The butler bows slightly and withdraws. Suddenly you want to bring him along too.
+9692092e14	A fan's question
+0a56076f9d	On your livestream, a fan keeps spamming: "If there really was a zombie apocalypse, what should you do first?"
+7c54d6d066	Two million people are waiting for your answer.
+193e3e75dd	Do a serious episode: "The Doomsday Hoarding Guide"
+449373a476	Points +30; you might have saved a lot of people
+55afb984fc	Spreading the spark
+7383cfdd41	That video gets over ten million views. Half the comments say you're "trolling"; the other half are quietly placing orders.
+5ad8ad7a36	Livestream sales: outdoor gear special
+c3cc7c9095	Livestream sales commission
+d695ec979f	Sold out in three minutes. Looking at the order count, you have mixed feelings.
+04f7cfb599	An old comrade
+ae707b236c	Your old squad leader calls, voice low: "The southern units mustered last night. They say it's an exercise, but they were issued live ammo... be careful over there."
+2bef871465	Ask him to get you some "good stuff"
+c3feba6183	Compound crossbow ×1, fire axe
+d97d2f40e1	The next day, a package with no sender is left at your door.
+406dc47efd	"Take care of yourself too, sir."
+e5a78e5799	Points
+857f330aa0	Brothers in arms
+092a156b3b	A pause on the line: "Don't worry. We're soldiers."
+d28b4cecae	Your editor wants the manuscript
+4f89b41709	Editor: "Where's the outline for the new book? Doomsday stories are hot again, isn't that your specialty?"
+7f5f0f9671	You look out the window and laugh out loud.
+83b1e9083b	Write "Doomsday Countdown" overnight
+03fc5f191f	Takes 3 hours, +¥5,000 advance, points
+fa8fd366f2	Advance
+a977c1e1bf	Playing yourself
+e042037dd7	"The protagonist learns about the end of the world five days early..." Your editor says the opening is a cliché, but pays you anyway.
+0bd4b9f788	"I'm going to live this one myself."
+3d53de9e10	Your editor sends a string of question marks. You block her — wait, should you warn her to stock up?
+c93ab748a7	A cold storage clearout
+2dc1e6bfe6	The restaurant owner next door is going back to his hometown and wants to dump the cured meat in his freezer: "Brother, a thousand yuan and it's all yours!"
+6acbb3f0f1	Take it all
+200cc50b6c	, cured sausage
+6c59fb0cf7	Six big glossy strings of it.
+22c5c1c0c7	No thanks
+c1de660e04	You wave it off.
+42b27a28bb	The workers
+1b8940c3b0	A few workers who've been with you for years come by: "Boss, heard you're renovating? We've got nothing else to do."
+36bac32119	Ask them to help fortify
+f5c8a39d9b	, defense +12 (takes no time)
+508ab2b421	In one afternoon, every door and window is welded solid.
+c41f7d7038	Give them time off to be with their families
+b294241514	Points
+9641c80a36	Loyal and decent
+fb49f70de8	"Spend more time with your families lately," you say. They don't understand, but they all nod.
+1f068ef405	The workers' wages
+eb12459a27	Old Li and a few workers are standing downstairs, rubbing their hands:
+ce33390047	"Boss, this month's wages... the kids' school fees are due."
+f3a72a2212	¥12,000 in total. The client still hasn't paid, but you know that in five days this money won't mean a thing.
+5ae2ea4b72	Pay them in full
+43ff810216	; they'll remember after the end
+e686352659	Old Li tucks the money into his coat and bows to you: "Boss, if you ever need anything, just say the word."
+c2dc8c6d06	"Let's talk once the client pays"
+1e4b7701b9	The workers leave with their heads down. Old Li looks back at you once.
+a133a08f51	Expiring food
+c4b9db4f66	The store manager has you take inventory: "These noodles and cans are about to expire. Take them if you want; we have to write them off anyway."
+25229f6539	Take it all
+563eeb7017	Instant noodles ×3, canned meat
+3110a55766	"Expired?" you think. "There are no expiry dates at the end of the world."
+9321d278da	The circuit across the hall
+27dea67561	Uncle Zhou's breaker tripped; he knocks to ask if you can fix it.
+9f2c7882ce	Fix it while you're at it
+838c06966c	Takes 1 hour; Uncle Zhou's trust
+0f56718306	Uncle Zhou hands you a cigarette: "Good hands, young man. If you ever need anything, just say."
+35d51bc5b1	Scalper
+10971224df	Outside the pharmacy, a scalper in an army greatcoat opens his coat: "Purification tablets, last few boxes, five hundred a box. Want some?"
+04d1c5d786	Buy 3 boxes
+bb5903fdfc	, purification tablets
+dca318806c	The scalper counts money faster than any bank teller you've ever seen.
+045e5f4402	"Are you robbing me?"
+eeb176a82f	The scalper rolls his eyes: "In two days you'll be begging me and I won't sell."
+5091637432	Grain shop clearance
+1491fa9e53	The grain and oil shop at the end of the alley has a sign out: "Lease ending, clearance sale, rice ¥100 a bag."
+9bb64de6b8	Buy 4 bags
+d4469fbb41	, rice ×4 (8 slots)
+2e770f0477	The owner helps carry the rice to the car: "Big family, huh?"
+7b7ed2c2db	Don't buy
+3b2e9ab2b5	You walk past.
+ff21b59938	An influencer's hoarding livestream
+b77b12dd31	An influencer with a million followers is livestreaming a "doomsday hoarding challenge" at the supermarket, trailed by fans grabbing stock with their phones up.
+7ecefecd4f	You watch the shelves get stripped bare.
+e207fd12af	Supermarket prices up today
+9716232207	Everything at the supermarket got more expensive again today.
+91285650f3	Subway suspended
+9255dec2f7	"Due to equipment failure, all of Line 2 is suspended."
+9480329b05	The platform is packed. You'll have to walk.
+44c10a8684	Walk
+cf6319e699	Stamina
+a6efc92961	You walk for forty minutes. The ambulance sirens never stop the whole way.
+20892f7c70	A lost dog
+7e5b1d7022	There's a lost-dog notice at the estate gate, but the golden retriever is sitting right at your feet, and the number on its collar doesn't answer.
+50e94e2a0b	Take it home for now
+6bee3fa76d	It'll guard the house after the end (night defense +3)
+e3b7f03f72	You name it "Momo". It seems to know something; it's always staring out the window.
+fa323faf2e	Take it to a pet hospital
+411181b6b0	You leave it with the pet hospital.
+60a6db16e0	A call from your ex
+0d0ed7cb24	At 1 a.m., your ex calls, sounding drunk: "Are you... doing okay lately?"
+fc2d87b7e2	"Go stock up on food. Don't ask why."

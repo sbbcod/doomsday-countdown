@@ -1,0 +1,174 @@
+# room.js
+77b9470147	Bed
+a34c817617	Kitchen
+50db46249f	Bathroom
+e4b6fcbf38	Sofa
+c4dc0568b4	Desk
+e351a7376a	Dining table
+e68b85d07f	Plant
+21bf7e892c	Cabinet
+14ba6a7a61	TV
+702a03da96	Window
+fc41dbbf61	Front door
+e65a60e264	Storage
+0d8a4f0207	Weapon rack
+7a72a534fd	Vegetable plot
+5bb28c813f	Hen house
+6362c514cc	Pet
+19f9786743	Calendar
+7e7d71fca4	Wall clock
+89d50ca68b	Well
+e070e31865	Fishing net
+190cdb442c	Stairwell
+ff9eb10fe7	Master bedroom
+3cb8ef2ccc	Entryway
+776568c9ac	Spare room · storage
+b9b21ed37c	Living room
+78df9d4089	Study
+93ec72e91d	Balcony
+863ee08086	F · old two-bedroom flat
+6bea68305b	Yard
+610f12bfa0	Bedroom
+93abaa9057	Storeroom
+018b40b34e	Garage
+d12230ecd5	Driveway
+c81a376427	Path
+12638e8747	Surface
+6f8db7b45c	Entry tunnel
+8637eb0fe6	Dorm
+21a1d19865	Water tank room
+539838acd4	Generator room
+dd1dca3fec	Command room
+0bad2e4ffe	Storage hall
+a824433ff0	Toilet
+aafbb5f644	Armory
+a3f6923b85	Hills
+b002cabd22	West wing · stove room
+8c6f003c69	Main hall
+19f1d8cdb5	East wing · bedroom
+000c068f36	West wing · woodshed
+59c1fd305b	Granary
+17ed702cf8	Courtyard
+b6c07f18b9	Threshing floor
+a0c2194533	Well: +2 water per day
+37d384250f	Old village house · 80 km from the city
+6a4acaea2a	Factory grounds
+3c03be55a0	Workshop floor
+728fef4955	Office
+1de2477a85	Power room
+f57b5f49a3	Canteen
+a90d8be33c	Abandoned machine factory
+1b6e97bb92	River
+8e1d6320fb	Riverbank
+3f01032a82	Deck
+ecfe493765	Cabin · bunks
+f64dd32165	Wheelhouse
+0b911a1a6b	Cargo hold
+998df389ee	A little dinghy for going ashore
+8d1e4a71d1	Fishing net: +2 fish per day
+9f461b43f2	Stairwell
+f83f9e5ee5	Rooftop
+30c5af8027	Rooftop helipad: maybe one day a helicopter will land here
+8faa991244	Stairs down: everything below floor 30 is zombies
+8b654fda4e	F · penthouse duplex
+fcc7041a37	Only
+5c51ed5f36	days left...
+2ecb69e594	In five days, all this money is just paper.
+28a6b021f0	Running out of room...
+9bc06f96bc	Need to stock up a bit more.
+c47efceb07	Is it... really coming?
+bbdea765d8	I'm ready.
+427316944b	Food's almost gone...
+90ec3e5dc4	How many days can we last?
+a491e3fb70	Can't fall now.
+ef69822b0e	I want to go home...
+4fb2afa03c	The wound... it's burning...
+3504318c5f	I can still hold on.
+a3b69c4d2e	Day
+7aeffdc9ab	already.
+39aa1352b1	Still
+8302b390fd	days to go.
+728008ad52	We have to hold tonight.
+b0d3ef5141	Let's cook something good tonight.
+640929bcdf	Tell me if you're hurt.
+92f2df6298	I'll take first watch.
+03d5a671d1	Let me look at the generator again.
+e58f51b773	The radio seems to be picking something up...
+23ab5a0021	I'll nail two more boards over the window.
+881cddc423	The seedlings look good.
+4f126849f0	It's so quiet out there.
+32b99cf651	I dreamed I was squeezing onto the subway again.
+5aec9e253c	Thank you for taking us in.
+9cd00a2222	Is anyone still alive out there?
+f522716847	Elevator: hasn't moved since the end of the world
+3375ae930d	Lift
+09b4e5d4dc	Across the hall: Uncle Zhou's place
+dc5957be86	Ramp to the surface
+3cafc38385	A-Jie's pickup
+22c98a22e6	Your car
+9fe126a5e6	TV: no signal anymore
+11b7861264	TV: denying rumors every day
+3d0a63fb54	Air vent: the civil-defense bunker uses 1 extra power per day
+597106750b	Window: sealed with steel plates
+5428e6a14c	Window: boarded up
+080482f3c8	Window: iron bars welded on
+3287a4275a	Window: plain glass
+a41cea1ca4	Blast door
+e448d52bca	Grade-A security door
+7bd155e528	Plain wooden door
+d25013e8b2	: warehouse total
+23a417d8fa	slots
+edf69d295a	(
+2745c859cd	)
+5b4ef1eb77	Diesel generator · diesel
+bffa3976a1	barrels
+0a9e0fb308	Diesel
+fb3f34587f	Outdoor water purifier: +2 water per day
+37f5bc9e39	Water stored:
+67e98eb888	portions
+80cbaf95fc	· contact progress
+0d6d12035d	Camping stove
+4e68145421	Sleeping bag
+6bd066f948	Solar panel: steady power every day
+976bf34db6	Plot level
+25bc100d24	∅
+0243ff2059	Vegetable plot: not dug yet
+eb2227f742	· ready to harvest
+9c86f301bd	· seedlings growing
+7cf3474740	∅
+09eebd6705	(dig it with seeds after the outbreak)
+b20fa5014d	(no yard, no eggs)
+716d97ffee	: fenced all around
+b7bbd05cc1	Electric fence: power's out, it's dead
+4d09c31b7f	Electric fence: zombies at the wall get shocked
+29a3543196	Barricade
+88b199d6d4	Searchlight (needs power)
+2a809429c7	Homemade repeating crossbow · bolts
+d9452a2c42	∅
+e5fec47966	Firing slits: ranged damage
+4b436ef5c4	rounds
+1bb6c12656	: total
+071a1298d1	DOOMSDAY
+80176c18f3	COUNTDOWN
+9baa4b1fa9	The clock stopped
+3c4b47c77a	Stuff you just bought today
+22b669d2ff	No one has the heart to tidy up anymore
+ef0a7e6756	Crack in the wall (damage
+1128965f39	): fortify to patch it
+d2605435b7	I'll come over the night before the end.
+2575d393b5	· Health
+da18e53149	· coming the night before the end
+3fb87f8f7e	+
+81d65dba00	more
+fac828ec8c	Tuntun: an orange cat that catches rats
+9814b197bf	Momo: the golden retriever guarding the door
+86d737df51	In isolation:
+00e21d3cff	· Day
+27291113f8	∅
+c5d7f819ba	Zoom in
+9390915fe0	Defense
+9c700e2bf2	slots
+879d5d9ae6	portions
+3eda42ca11	Lasts
+3e8dfb6b26	days
+5f8d26d771	The bed, kitchen, sofa, desk, windows, door, storage, devices, people, cracks and facility signs can all be tapped · Art:

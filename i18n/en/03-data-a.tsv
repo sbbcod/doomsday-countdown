@@ -1,0 +1,200 @@
+# data.js part 1
+2bf9da7c56	Instant noodles
+673cc6c607	box
+51ae815950	One box feeds 3 people for a day. Cheap, but eat it long enough and you'll cry.
+0a10c122b5	Rice
+4233d8eb64	bag
+dc590927ef	jin bag (25 kg), 12 food portions. The cheapest food there is, but bulky.
+fc7b2f05f5	Canned luncheon meat
+e3bf45cacc	food portions, three-year shelf life, morale +1 when opened.
+fae8b67ef2	Compressed biscuits
+4042f5fa3b	Military grade: 8 food portions in 1 slot. The most space-efficient food.
+1e1dd0882f	Self-heating hotpot
+c2091fd274	A hot bite at the end of the world. 4 food portions, morale +3 when opened.
+dd24617b43	Cured sausage
+9d0bb7ebe7	string
+f453875983	food portions. Having meat to eat is reassuring: morale +2.
+6bfcddc603	Chocolate
+c5b29edd01	box
+dd617de53d	Eaten automatically when morale is low: morale +8.
+3e11a9d9cd	Bottled water
+8ffd2baf77	bottles, 2 water portions (1 portion = 1 person for 1 day).
+d5bd87b418	Water jug
+afefbbce9f	jug
+2796e87fa1	liter jug, 3 water portions.
+d0a849ea70	Purification tablets
+42a5b4316a	Use with rain or river water: 6 water portions per slot.
+ae6c8ceaa8	Outdoor water purifier
+aa386feea4	unit
+cfd35da735	Makes 2 water portions every day after the outbreak (up to 2 units count).
+c7337428c7	First-aid kit
+9e450e3a29	unit
+d7c116ee2c	Used when treating: restores 35 health.
+9fbac1fbca	Antibiotics
+10d159cf2f	Cures wound infections. Prescription only: pharmacies sell 2 boxes at a time.
+eecaf9db3d	Common medicine
+5c7b74e12f	Cold and fever pills: treat illness, restore 12 health.
+ab98b492c7	Baseball bat
+f15a1b718f	unit
+1b571ed14c	Melee, combat +3.
+0c105f65f8	Fire axe
+ca908609e6	unit
+488a8e17a1	Melee, combat +5.
+7ee56ee064	Compound crossbow
+2674d52da5	Ranged, combat +10, uses bolts (you recover half). Without bolts it's just a club.
+4a70da153b	unit
+7b10f0c4a1	Scavenging power +6.
+db4dfb0b98	Shortwave radio
+c5e2fa26a6	After the outbreak you can use "Radio contact" to listen for military broadcasts.
+b65f72d684	Boards & nails
+0a8c9566fa	set
+30fb0649c5	For reinforcing doors and windows: defense +6 per set.
+7dbea2d2db	Steel plate
+6404ffde40	sheet
+8c413ef54d	Heavy reinforcement: defense +10 per sheet.
+4a0869a701	Barbed wire
+74ca7a6f40	roll
+0fe3e16aa7	Laid around the perimeter: defense +4 per roll (up to 5 rolls count).
+c88333a0bf	Diesel generator
+369186c26b	You need it to turn diesel into power.
+d7ca8eda91	Diesel
+b69f1c59fe	Needs a generator; 1 barrel powers 4 days.
+87267bdac4	Steady power for 1 day, every day (up to 2 panels count). Set it and forget it.
+1b1a04fe8b	Car battery
+89328909b9	No generator needed; powers 1 day.
+98580cc94d	Vegetable seeds
+f9c7072ea2	pack
+7726cd1ed2	Needs a yard to plant. A must for building a base.
+0b3aa667bb	Toiletries
+eee5990c46	Tissues, toothpaste, pads... used automatically when morale is low: morale +6.
+afa3dd4a78	Liquor & cigarettes
+149f628375	carton
+3da7863eea	Hard currency after the end: tradable, and a morale boost of +10.
+c77b23db5e	Self-heating rice
+76815447da	food portions: hot rice without a fire.
+a939256f0d	Honey
+6462eba190	jar
+f3c357acaa	Never spoils. 4 food portions, morale +1 when opened.
+61d8e1f452	Instant coffee
+7cb582a6f4	Brewed automatically when morale is low: morale +5.
+6616a0571c	Multivitamins
+ab0625a577	bottle
+20f05ee504	While you have them, the whole team gains +2 health a day (one bottle lasts 6 days).
+a4d312df82	Painkillers
+b6df7c94b6	Used when treating: restores 20 health.
+1096dbace1	Gas mask
+853886eb93	Scavenging hospitals and labs is 20% less dangerous; halves the infection chance when hurt outside.
+9a9b18625c	Stab vest
+9bdc2bf18b	unit
+f7167d4498	Worn: damage you take -30%.
+3ada79291f	pair
+8b94e8ec81	Stay in touch with home while out: scavenging power +5, find survivors more easily.
+333d8e864c	Camera drone
+53b37bad8b	Scouts tonight's horde size every morning; scavenging danger -10%.
+e9f872ccaf	Steel-pipe spear
+b27ca00de6	Melee, combat +4. Long reach: can stab zombies outside the wall through the fence.
+3d4a78344c	Spike board
+3902f86d38	Laid on the road in night fights to cripple zombies: defense +3 each (up to 5 count).
+e808fd6808	Fire extinguisher
+58394d155c	Puts out fires; in night fights its white cloud briefly blinds zombies.
+238c695898	Sleeping bag
+269731badc	In a cold snap, each sleeping bag keeps 2 people from frostbite.
+0f2081b45c	Camping stove + gas
+4d041614c7	Hot meals: morale +2 a day (one set lasts 6 days).
+414fbd0649	Camping lantern
+270cd4e0cf	unit
+097571f764	Light even without power, so nights aren't pitch black (each lasts 5 days).
+0d4825f28e	Laying hen
+1945bed99e	unit
+596da89f17	Needs a yard: every 2 hens lay 1 portion of eggs a day (up to 6 hens count).
+5df587c779	Rain barrel
+7e30fa9bff	Collects 1 portion of rainwater a day (up to 2 count), 6 more when it rains.
+bca8a0d68d	Crossbow bolts
+42332aa5f8	bundle
+0af251069c	bolts per bundle. Used by crossbows and the repeating crossbow; you recover half after a fight.
+2519f5972f	Ammo
+de6bfb9827	rounds per box, for both pistols and shotguns. You can't buy it legally before the end.
+0130f90a51	Pistol
+1985c97828	Ranged, combat +12, uses ammo. Without ammo you can only pistol-whip.
+cfc081adff	Shotgun
+df778b4442	Ranged, combat +16, hits a whole cluster per shot, uses ammo.
+93414c548a	Machete
+7f443d070f	Melee, combat +6.
+e52f0e46cd	Barricade
+dbb0e39831	Blocks a lane in night fights; zombies have to hack through it first (up to 3; gone once destroyed).
+9daa5f3c8a	Fire trap
+633034112e	A fuel drum with a fuse: ignites as the horde passes (single use, up to 3 per night).
+cf87fbbe0a	Raincoat & boots
+0f18be8ddf	No acid burns when going out in acid rain; one set protects one person.
+a8156a9d2d	Charcoal
+35a1335ad5	Burn it for heat in deep cold: one box keeps the whole house warm for 2 nights, no power needed.
+66e768538f	Parts
+e2999e597a	Gears, bearings, wire, screws... everything you need to repair generators, solar panels and weapons.
+a57021a615	Pickles
+e749d537f9	jar
+3f49da7a53	From the pickling jars: 4 food portions, never spoils.
+e22d0eaeaf	Gold bar
+1b2a06b164	g per bar. You can't eat or drink it after the end, but caravans, the black market and core dealers all accept it.
+37fafe7e0e	Food
+3ae8523888	Water
+16b90d2d76	Medicine
+3612a6ec0c	Weapons
+e9e1b681aa	Tools
+77c8c8827d	Building
+298cdb6031	Energy
+1d90c18921	Misc
+bac822c2a0	Huimin Supermarket
+b807bad6f9	Food, water, toiletries
+198d3f04ef	Renxin Pharmacy
+5d1397cb00	Medicine, purification tablets
+7d56efbd6d	Xinda Hardware & Building Supplies
+e86cb4f8e2	Building materials, tools, weapons
+54c8849911	Wild Trail Outdoor Store
+8cd6e21116	Generators, purifiers, crossbows
+2dbaa4b938	Suburban Wholesale Market
+b03b1f950f	Veteran's Surplus
+75affc13ef	A shop with no sign upstairs: armor, walkie-talkies, blades
+bd83ad78cc	Suburban Farm Supply
+96e20de61e	Seeds, hens, rain barrels, grain
+f1071b53ba	Huaqiang Electronics Mall
+bc9775f7a9	Drones, walkie-talkies, radios, solar
+c895d1da7c	Lao Feng Xiang Jewelers
+e585cded71	Gold bars: the clerk looks at you like you're crazy
+581c31f389	Online shopping
+f48fbd4482	Delivered in two days; buy anything if you have the money and the room
+897412164a	Old two-bedroom flat
+e0c3341ba4	th floor, old rusty window bars.
+7b02de4561	Close to the shops, everything's convenient
+f2c8c921e3	Suburban house with a yard
+f8b72c6c4c	A yard and a wall, room for a vegetable plot. ¥60,000 a year to rent.
+6baa5c0548	Has a yard: grow vegetables, keep hens
+6408e1a9dc	Civil-defense bunker
+3852900a58	Rent a civil-defense shelter and have a crew renovate it overnight: ¥300,000 in all. The ventilation uses 1 extra power per day.
+cbbc3301e4	Best defense; uses 1 extra power per day
+9ba6c79e14	Old village house
+090071851a	The family home 80 km from the city, with a yard and a well. Repairs plus moving: ¥30,000.
+0e07c0f1ee	Remote: 20% fewer zombies; the well gives +2 water a day; but it's far from the city, so scavenging is riskier
+13a7bfcc9d	Abandoned factory
+d029d45610	A bankrupt machine factory on the edge of town: huge halls, high walls. ¥100,000 a year to rent.
+676ca66325	Biggest warehouse; fortifying in the workshop is +30% effective; lots of zombies in the industrial zone
+375e0b50b0	Fishing boat on the river
+e63a0e7f65	Buy a used steel fishing boat from a fisherman (¥280,000) and anchor it mid-river. Zombies can't swim.
+437db27cc0	30% fewer zombies, and they have to wade; fishing +2 food a day, river water +3 water; cramped cabin -1 morale a day, rowing ashore to scavenge costs more stamina
+84f8cb0e6b	High-rise penthouse
+4d84609576	th-floor penthouse duplex (worth ¥8 million); the owner is rushing abroad, ¥240,000 a year to rent.
+4da639b1e2	25% fewer zombies; a sunny rooftop: each solar panel makes 1 more power; rainwater +1; climbing the stairs to go out costs more stamina
+efa55937a3	Install a security door
+37fe9d33f3	Grade-A security door, defense
+bdbfe484a8	Add iron bars
+5d323b3f98	Weld steel bars over every window, defense
+09b08de6ac	Cameras + alarm
+a72eea4ed3	Defense +5, spot raiders before they arrive
+8ff6708d95	Storage shelving
+f9b1954d5b	Warehouse +15 slots
+5a0d8bf2ed	Fill a water tank
+24aa9bb7d2	Install a 1-ton tank and fill it: +24 water (takes no warehouse space)
+39605bf94d	Sandbag wall
+760c5e95e0	A ring of sandbags at the door: wall durability
+a56672bf08	Cut firing slits
+5f6427adf5	Ranged weapon (crossbow, gun) damage
+642c5359bc	Set up a searchlight

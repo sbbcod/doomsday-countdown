@@ -1,0 +1,231 @@
+# longgame.js part 1
+446171223a	Collapse
+5dc574615f	Order
+5a0c78a7b0	Winter
+4d88518634	Evolution
+6c50773b78	Corpse fog
+c79fd1329b	A grey-white fog settles over the city, sweet with the stench of rot. In the fog you can hear hundreds of feet dragging on the ground.
+fb2c0cb0e4	Scavenging danger
+a9a3c6e97e	Can't see in the fog: night attack strength
+f38887ffed	Radar signals are jammed
+d70d8b5026	At dusk, a low white fog drifts in off the river and doesn't lift.
+08fc40208b	Watchtower
+0ef0e9321f	Defense +12; scavenging danger -10%; reports the size of tonight's horde every morning
+826809df87	Greenhouse
+5b6a760cf1	+2 vegetables a day, even in acid rain or deep freeze; lets you farm on a rooftop, plot cap 4, no winter slowdown
+415332f647	Infirmary
+6808e6450d	Team health +4 every night; infections have a 25% chance to clear each night; faster vaccine research
+38ba0b1640	Workshop
+c81ad46cc8	Unlocks "Workshop crafting": bolts, barricades, spike boards, fire traps, charcoal, reloaded ammo
+9172378f01	Cistern
+b6897a090e	+2 water a day, +4 on rainy days (not in acid rain, halved in deep freeze)
+dd55de78f2	Rec room
+309c44c099	Morale +2 every night. Mahjong, cards and an old record player
+fcdcc2de02	Cellar
+4f3ebed1ca	Warehouse capacity
+04f7397bf4	Radio mast
+ef57928825	Needs a shortwave radio
+c1e4654a69	Radio contact progress doubled; easier to reach other survivor factions
+baa9801c42	Trap belt
+cacb025392	A strip of barbed wire and spike boards in front of the door: defense
+3255fc2b00	Reinforced concrete wall
+d4f63c0785	Only after day 15 (you need to know the area first)
+bc1d390bee	A full day's major project: defense +28, fortification cap
+43de7c0ab8	Whittle bolts
+6c2e7f149e	Nail a barricade
+dfd13046a2	Weld spike boards
+34315fca5e	Fill fire traps
+cfec4fa0ba	Make charcoal
+eef6cf1dc7	Grind a pipe spear
+ee5e01e5e2	Reload ammo
+65590d948c	Homemade first-aid kit
+6c0b2d0db8	Rig a rain barrel
+a2d527067c	The teachers at the Experimental Primary School
+20d57b2cdb	Old Qin's caravan
+6895c7ff2d	The dock fishermen
+de915c0eb7	The Zhao family farm
+327a097e15	Sacred Heart Church
+98209f8c12	The Awakened
+85b0065807	City East Safe Zone
+5b68812fd3	An old sea chart with an island marked on it
+7597fe9b81	On the chart, three hundred nautical miles east of the river mouth, there's a small island circled in red.
+6009b68d4a	The location and back gate of the northern barracks
+af79eb0f8b	New scavenge site: 🎖️ Northern barracks.
+a60fcbb7a2	Hire a retired bodyguard
+eb9f90ae88	Old Han
+27c5589652	A bodyguard hired at the market
+641fe2ec4c	The Zombie Nest's location
+00b8929dc7	New scavenge site: 🕸️ Zombie Nest.
+f5436e54b0	A vial of the "Original Strain" (smuggled out of the institute)
+63fcbc6233	You got the Original Strain. Vaccine research can continue.
+aab474bc4b	cores
+000e832201	Good
+470d5991c0	Evil
+5f5e4f68f2	· karma
+709eac7f59	Living saint
+e4514cb634	Good person
+a15a9a967b	Ordinary person
+7e828f41d2	Hard case
+c78acabc90	Bully
+c9322b056c	none
+0516a0f7a2	Built:
+cef7366933	Building materials mostly come from scavenging: the hardware store, the construction site, the furniture factory; you can also trade for them at the market.
+76001ac56e	Your base has 3 buildings now. One step closer to the "Wasteland Lord" ending.
+55d92d3b3f	Done
+30ecad41e9	Made
+c88b52799b	things today
+b6e67c2b9d	Make up to
+61eb100e1c	things per action (done
+d69879dc84	).
+1b7079d467	Warehouse space left:
+91ec33b478	slots.
+c2405398cf	A busy half-day of hammering in the workshop:
+919c87a6bd	On the way to the market, some drifters jumped you; you took a few hits (health
+451b232c48	) and lost
+95e717a06f	Trade
+347289f69a	for it
+9c7911ff22	Not enough
+f0fa558528	Head back
+1500a7a30b	Trades today:
+51d6394c85	∅
+509e73b5d0	The platforms of the old freight station are covered in stalls. Nobody takes money — here it's liquor and cigarettes, gold, ammo and cores.
+776593b9d5	You have:
+3a354cd1cb	Traded:
+f8d5bfc4ab	You wander the market and trade nothing.
+90f97ea51e	A stallholder lowers his voice: "I hear the back gate of the northern barracks isn't locked..."
+dc99eb4a7a	Someone says there's a fishing boat at the docks that could run again with some repairs.
+79373bc43e	"The Zombie King" — whenever people at the market say it, they glance around first.
+371af0d83b	An old woman is selling socks she knitted, says this winter will be especially cold.
+e91f3cfd5e	Some Black Tiger Gang men stroll through the market; nobody dares trade with them.
+a3eb9af442	Missing the "Original Strain": the Zombie Nest, deep in the research institute, or the market
+70a47e6720	Needs 1 box of antibiotics or 1 core
+c475d3c289	with you
+e06ef5cff9	a core
+75ea089c4c	a box of antibiotics
+c21db91aa1	used
+a82e12373b	for a full day of experiments. Vaccine progress
+5f0f400872	(
+e78ff7dcb0	)
+18af51b114	[Research progress]
+8727dca4d9	A prototype antibody is ready.
+7b7e1b4d16	From tonight on, it can hold back one person's infection each night.
+8b1aae63c1	[Research stalled]
+c0fa8932d2	For the antibody to really work, it needs a sample of the "Original Strain" as a control.
+5622503741	The Zombie Nest (appears in Act 4)
+9576d66988	Search the research institute's basement again
+86cd62479e	Sometimes someone sells it at the black market
+17510cdade	Developed a vaccine
+aaf0496546	[DING! Major breakthrough]
+43a447c2d2	Vaccine developed.
+124e036239	All infections on the team are cleared, and scratches won't get worse anymore
+6b5f9f7587	Unlocked ending "Dawn of Humanity": survive to day 100 and hand it to the military
+d92db552df	Formed an alliance with "
+e986913686	". (allies:
+8501e04837	)
+0a7af5f34c	Alliance
+69ef85e4a4	You have 3 allies now. Survive to day 100 to reach the "Sparks of Alliance" ending.
+40624d9fd1	cut off contact with you
+dd8211c292	"
+6aedd76fcf	"
+baa553533e	.
+491f6d49c9	Your allies have all helped recently (each once every 5 days)
+01665df49d	Ask
+9c563e4d8d	for supplies
+310b100eb8	Food +6, water +6, maybe something extra
+545980c81f	Ask
+774eecdb48	to send people to keep watch tonight
+d846228e7f	Someone's already coming tonight
+4e3930064f	The walkie-talkie crackles for a while, then someone answers.
+2c986e7629	, plus
+d074932f56	sent food and water
+92733c93e2	.
+512238b69e	Before dark,
+73c1d906c9	sends a few people with weapons. Defense tonight +18.
+b9ad4d8ee0	You hammer away at the docks all day. Boat repair progress
+dbdb003ba1	.
+78d8ddc07f	The fishing boat is fixed.
+0697d42037	The diesel engine catches on the third try and chugs to life.
+649cae9d1d	To set sail you need:
+0ef92507ef	A sea chart (docks, fishermen, market)
+67c6377ec2	barrels of diesel
+77a67cee69	After day 60 (waiting for the monsoon)
+d048941ce0	Unlocked ending "The Faraway Island".
+e4e8dbf8fe	Take
+b4d0bd358e	leave the city and head for the island on the chart.
+73abd71810	This goes straight to the ending.
+1ef8af3ee6	Set off
+ce726c08ee	Ending: The Faraway Island
+b1b4672773	Wait a bit longer
+e186631e21	At the farthest berth of the docks, you find a stranded fishing boat.
+2f5003f8d2	There's a hole in the hull and the engine is badly rusted, but the keel is sound.
+488961373a	New action: 🔧 Repair the fishing boat (Outside)
+01250d2c7b	Under the counter of a fishing tackle shop you find a rolled-up sea chart; east of the river mouth there's a small island circled in red.
+d9dcc63bcc	From the Nest's fleshy walls
+2e9f0a0196	From the heart of the Nest you cut out a piece of tissue that's still pulsing — the "Original Strain".
+be15a0855d	In a freezer four floors under the institute, one red-labeled vial is left — the "Original Strain".
+e08638d5aa	Cleared the runway
+038355f87d	You push the wreckage off the runway and leave your base's coordinates in the control tower.
+bc37cc566f	You have enough people to split up: +1 action point a day (4+ teammates).
+131c9afd13	It snowed all night. Tonight will be cold — charcoal, power or sleeping bags, you need at least one.
+ec9a9b0050	The ground has frozen. Outdoor plots will grow slowly all winter — greenhouses don't mind the cold.
+859b4d9a0c	After the horde passed, people and supplies from outside got swept into the city. Every scavenge site has restocked a little.
+9e59aa2f01	Picked
+db69cb5ae2	vegetables from the greenhouse.
+730f2e2036	The cistern collected
+f635ff043a	Watchtower: the distant horde is about
+c779981647	sent over
+406b372272	.
+506347b558	sent 4 food.
+2e9736eaaf	The final night. On the radar, that huge signal has stopped three streets away.
+d33a7afe90	spent the night in the infirmary; the black around the wound has faded.
+019fe7eabc	The prototype antibody held back
+1932dac40b	Drove away a companion
+e59f48055c	Took down the Black Tiger Gang
+c90c2e785a	Hold the three shards and go meet whoever is behind the System
+6d8a88859a	Hand the vaccine to the military
+1e722b5fe0	Stay and rebuild the city with your allies
+182bc82140	Stay and build a survivor base
+86d92013ec	Go with the Awakened
+e820d38dd1	This city is mine
+eaec1cd59f	Evacuate with the military
+9e8658bdb7	Board the helicopter alone
+5d222f0026	Day 100
+64253350c0	Dawn. The Zombie King lies dead beneath your walls.
+4ee751a072	The sound of rotor blades in the distance — the last evacuation is here.
+9a649a19a4	But you know there are other paths open to you.
+911a36de92	Ending:
+9be540c91f	Base buildings
+09b110c415	Allies
+53918b07d2	Act 2 · Order
+61568295b2	Day 26. The city has gone quiet — not because there are fewer zombies, but because the survivors have learned to hide.
+ec6114b4b1	New voices start appearing on the radio: someone has opened a market at the old freight station, someone is collecting "protection money" in the south, someone keeps calling about a "safe zone"...
+b3f4f91033	[System: main quest updated · Act 2 "Order"]
+61601821db	Unlocked "Black market" (Outside): barter trading
+4f13e5700b	+1 action point a day with 4+ teammates
+ee7339f90b	Every 7 days, scavenge sites restock a little
+0e7aaf8e5a	Day 30: the military's first evacuation (City East Stadium)
+88f4414f90	Four acts, 100 days in all. There's a long road ahead
+69e6dea6d4	Keep living
+77ecc11360	Act 2 "Order"
+1f0705cfcf	Unlocked: ⚖️ Black market
+ef3adca444	First evacuation
+684004706c	companions are all looking at you.
+902a020012	It's just you in the room.
+ee6612b326	Day 30. The radio plays the same notice over and over:
+bea1838309	"...The City East Stadium evacuation point is open today. Healthy people only. No weapons..."
+38dde06df2	Go, or stay?
+8c29fb9497	(Leaving goes straight to an ending; if you stay, you'll have to hold out for the last flight on day 100)
+2bcc57ed5d	Go to the stadium and leave the city
+a744ddcb6c	Ending: First Evacuation
+d84e74e1dd	Stay
+7dc0a6d979	Points +40, morale
+0e8bc30124	Holding out
+74a5ea8f12	You switch off the radio. "We're not going anywhere."
+4e4e6ebe57	The Stadium Falls
+4a0e30c745	In the middle of last night, a string of explosions came from the east; the sky glowed red all night.
+a7ad0e6da0	In the morning, the radio has nothing but a looping recording:
+76e8a0ee45	"...The stadium evacuation point has fallen... the last evacuation is moved to day 100, at the international airport... repeat..."
+915f0164cf	No one knows how many people got out on the first flight.
+a5e89abbea	Note it down
+fd9b4244d6	New scavenge site: Stadium ruins
+1d90c728ba	New scavenge site: 🏟️ Stadium ruins (military supplies)

@@ -1,0 +1,238 @@
+# ui.js part 2
+4e9a992d19	Uses
+3cc7a5af4c	Locked
+d63a47e486	Lock
+ba8edc9cea	Reserve and lock
+9744c3a20a	Keep
+58cc264c24	Anything below its reserve, or locked, won't be touched by building, the workshop or the market (meals and treatment still use it).
+7f460b580a	Stash (
+be3baa41ce	slots)
+dc3d1a40ce	Hide
+2d8dd3ba9d	Hide all of it
+10ec657657	· each
+c736b57c45	takes
+0589a59e4d	slots · total
+f8146ef371	slots
+04821f2c09	Lost:
+e7221208b0	The books don't balance: things went missing with no explanation. There may be a thief in the house.
+e219803e93	∅
+32fbed7ab5	No records yet.
+8a9e2bae41	Supply ledger
+d1ddb377fc	What came in, what got used and what was lost over the last few days.
+0c6bd6b385	Cheapest first
+410b583618	Tastiest first
+018f6d4578	Bulkiest first
+a6b14ea415	Fresh food first
+7820e9cb64	Stored food first
+4b52f74e7f	Off
+7653f17141	Morale
+1905904930	Consumption rules
+16722648c7	Eating order
+6eab042c86	"Bulkiest first" frees up warehouse space; "Tastiest first" keeps morale higher, but your cans and hotpots run out first.
+a86b2a8bdb	Fresh food
+7dc26a702d	Hand out treats automatically when morale is low (chocolate, coffee, liquor & cigarettes...)
+0f968a07f9	Rationing
+6207634015	Half rations save 40% food but cost 4 morale a day; feasting gives +3 morale a day.
+dee3b1bad6	Take
+52d3667af8	Take all
+b9c9e83c61	The stash is empty. Tap an item in the warehouse to hide it here.
+6d057fb740	Stash
+8d086a3bff	slots
+6ec7c8a869	Things hidden here can't be stolen, robbed or wrecked by zombies — but they also won't be eaten or used.
+84eb065965	Repair (parts ×2)
+2aa60357c7	Strip for parts
+01e02c922b	Nothing is broken.
+59e5bf53dc	Broken gear
+448e4023d3	Parts:
+c144f4e5b9	boxes. Repaired items come back at 50% durability.
+dbd22abbb0	Full day
+7566cbc1fb	Fix
+a414c1828c	Built
+116de46ddd	Build
+bd31bee0bd	After the end, you can build an isolation room, a stash, a greenhouse, a smokehouse, a wind turbine... over 40 kinds of facilities here.
+284a82f5f0	For now, stock up on building materials: boards, steel plates, parts (sold at the hardware store).
+7a92f3279e	· build
+7f4e2a3489	more to reach "
+8dba228b35	"
+5b1515ad4e	· already the highest level
+7fe682c1ae	Beds
+2615f58643	Hygiene
+0a3c513c70	Noise
+48cc9205fa	Smell
+bddd890444	facilities
+bc3912a8b3	Facilities
+87a997d942	Living conditions
+e371bd5f92	Isolation · Cells
+7f24cbcea6	Food · Power
+6038993f91	Only show buildable
+192d63fa8f	Nothing you can build right now. Scavenge for the missing materials, or trade for them at the market.
+33fe31dac1	Beds
+a7bbca45a3	people are sleeping on the floor: morale drops every day and hygiene falls faster.
+a4dc9c4fc0	Everyone has a place to sleep. Add beds when more people join.
+3a01ca4546	Hygiene
+2037efd902	Drops every day, faster with more people. Below 35, people get sick easily. Baths (bathroom), a shower and an outhouse keep it in check.
+db446dd063	Noise
+4ad81c74d0	· 👃 Smell
+ff6bf82632	At noise 3+, more zombies come at night (generators, crowds and signal lights are all loud). At smell 4+, rats come more easily (crowds, smoking meat and poor hygiene all stink).
+8d13114412	(not built)
+970cd2e450	still infected
+651aa8dce9	Isolation day
+cedf0579ee	·
+121824c980	Let out
+5a235b1256	Infected and not isolated: may turn at night
+69f5e87a40	Nobody is infected right now. Bitten teammates will show up here.
+d39435d081	Prison cell
+d8ad1f1c1a	Held for
+0f6e9387c1	days · eats 1 food a day
+1356fa0ac2	The cell is empty. People you beat when they come for protection money, and thieves or moles you catch (from a teammate's profile), can be locked up here.
+244985fe0b	The oldest batch must be eaten before day
+dc3c4f449c	∅
+76fa09a5bb	(ice:
+06926e1867	)
+475e2bf969	portions
+3c4347a3e0	Food from the vegetable plot, greenhouse, fish pond and livestock is fresh and spoils in a few days. Smoked into cured meat or pickled, it keeps; an ice cellar makes it last a few days longer
+e4f33677e4	.
+7b446e2b77	· done today
+14eb1268a0	Smoke cured meat (5 food → 1 string)
+0b3d44c297	Pickle vegetables (4 food → 1 jar)
+470f727c96	· pedal-stored:
+44e9058b71	days
+85733414df	Power
+e9867ca78c	Facilities made
+0e17bc29b1	days of power today
+7208dbce9f	. Generator durability
+aae37e92a8	, solar panels
+5591a3e931	.
+480a777788	· pedaled today
+b9a53f3711	Pedal for power (stamina -20)
+3cbf6fc68a	To the workshop (◆1)
+6709957f9c	is built
+6174854dc2	Are you sure about this?
+4d69b51f20	Do it
+63d3fb0ee6	Fortified
+e08f848403	Plot level
+84c3a62ddf	∅
+bbf98483bb	(damage
+18e974aa7e	)
+c6a57a8335	Not upgraded
+57833f8398	Defense
+617f7ae974	· warehouse
+019cea6dbd	slots
+c193e001ea	Fitness
+b4f4356c8b	First aid
+7e0995a5c8	Fighting
+9615c332ef	Driving
+1cbfbcdfb1	Infected
+7432588961	Ordinary office worker
+29b6a6d951	(you)
+564c193530	· power
+2e78dc4c51	Nature unknown
+5a92bc415b	?
+63b3d6f5cb	Combat
+ca795cc550	Loyalty
+fb79639aa7	Believes you · coming to meet you the night before the end
+d103ee0130	people
+8ac92c5c50	Cores
+ea424f3755	Buildings
+167470cdf1	Allies
+0c13e84a6a	Vaccine
+b60bb0cab2	ready to sail
+71900ff11e	Boat
+4c34bf14c2	Karma affects your ending
+56e69926fe	Appraisal cards
+49f05617d3	Fire-awakened bodyguard
+77954d89cb	Truck
+3b834b5325	Pickup
+343974de0d	Renting
+e00e0dc06f	Ancestral home
+51fa9fa93b	Mortgaged
+c8b78069f5	Owns home
+4c18420a79	(sold)
+dab460cc94	(mortgaged)
+0618becc5c	Tuntun
+011e12abe9	Momo
+1f2bb6247a	None yet (check the System Shop)
+cb94f953ab	Close
+49cad1cf4f	Win
+c4f739bbaf	Death
+c3c6e7a7b6	???
+4e289fb6db	· achieved
+248c25eb26	times
+89590beed8	Back
+b435d340fa	Close
+8c33b5993c	Every ending you reach is recorded here (only in this device's browser).
+3c06236ddc	[Start]
+df75e57f27	A new game begins with the "Draw of Fate": one card each for job, background and talent, in four rarities (N/R/SR/SSR), with 3 rerolls.
+c2977a3399	[Goal]
+92831e511c	Zombies break out in five days. In the prep phase, use what only you know to raise money, hoard supplies, upgrade your safehouse and win over friends and family; in the survival phase, survive 100 days.
+dae451ad07	[Prep phase]
+be798c911a	· Each day has 12 hours, 08:00–20:00; every action takes time
+e0af0533b7	· Warehouse space, carrying capacity and money are all limited, and prices climb as the end gets closer
+ef68c7971b	· Daily System quests earn points; trade them for abilities in the "System Shop"
+2509c4cdc5	· Tell friends and family the truth: if they believe you they join your team, if not they think you're crazy
+7a0a2b37b4	[Survival phase]
+360bd700f2	· Every night, each person uses food and water, and the base uses power
+9f304f148f	· 2 action points a day: scavenge, fortify, heal, rest...
+217fc6f9c0	· Night attacks: you hold if defense ≥ zombie strength; a horde every 7 days
+a3a452170d	· Defense = base + fortifications + barbed wire + people and weapons + lighting
+e24b5b2207	· Night attacks are tower defense: zombies pour in from the street and your team fires automatically; you can tap zombies for precise shots, throw Molotovs (uses liquor & cigarettes), make emergency repairs (uses boards) or use a flashbang (flashlight). Or auto-resolve
+c52a2b18f8	· The base tab shows your safehouse: shelves fill up slot by slot, and upgrades, devices and teammates all appear in the rooms
+6039945698	[Where the money comes from]
+63fb92c9bd	Your job decides your savings, credit limit, how much the bank will lend and what you drive; your background decides whether you rent, carry a mortgage, or own property you can sell or mortgage. Office workers have a boss and can quit; contractors, riders, web novelists and rich kids each make money their own way.
+9cff39dc63	[People]
+8fcfd29642	Teammates have their own profiles, wishes and loyalty. Their nature is hidden by default — they might be reliable, or a thief, a coward, a saint, even a Black Tiger Gang mole. Talking, watching, family meetings and the System's appraisal cards help you see through them.
+eb42d22fb1	[Radar & room]
+599ca830d8	"Radar" tab: tap a blip to head to a store, scavenge site, rescue or airdrop.
+01139d97c7	The room: the bed, kitchen, bathtub, sofa, desk, windows, door, storage, devices and people can all be tapped.
+b673e55788	[Disasters & abilities]
+b2a1cf5ea6	The apocalypse brings acid rain, deep freezes and heatwaves. Kill brutes and mutants to dig out cores, then absorb them in the System Shop to awaken abilities.
+da0d0285e3	[Four acts · 100 days]
+9626b1425d	Act 1 "Collapse", days 1–25: the power goes, the water stops, the first horde.
+9c1e44cafe	Act 2 "Order", days 26–50: the black market opens, the Black Tiger Gang collects protection money, the first evacuation is on day 30 (you can choose to leave early). +1 action point a day with 4+ teammates.
+c62a208a72	Act 3 "Winter", days 51–75: heavy snow and deep freezes; charcoal and sleeping bags are life.
+829a8e7baa	Act 4 "Evolution", days 76–100: zombies evolve, the Zombie King appears, the last evacuation is on day 100, and the Zombie King attacks in force on the final night.
+a18db5a826	[Base · the long game]
+3605674f61	· Base building: watchtower, greenhouse, infirmary, workshop, cistern, rec room, cellar, radio mast, trap belt, concrete wall
+16e4eed592	· Workshop crafting: turn boards, steel and diesel into bolts, barricades, traps, charcoal and ammo
+00e257a838	· Black market: barter, with rare finds like a sea chart, the barracks' location or the Original Strain
+ccbe4da3bb	· Allies: the neighbors' squad, a caravan, fishermen, a farm, a church, the safe zone... ask them for supplies or people to keep watch
+8e62c86cf0	· Vaccine: research it after visiting the bio research institute; needs the "Original Strain"
+9c45dcf083	· Boat: there's a boat at the riverside docks; repair it, get a sea chart and diesel, and you can set sail
+9150e8590f	· Karma: your choices are remembered
+83119b281d	[Base page (the "🏰 Base" tab in the middle, also at the bottom on phones)]
+db745e035b	· 40+ facilities across defense, production, living, medical, rooftop and unique upgrades for each base; the more you build, the more your base grows from "Hideout" to "Citadel", unlocking better facilities
+61c430ab8e	· Beds: more people than beds means sleeping on the floor and losing morale
+7e7078fa8c	· Hygiene, noise, smell: too dirty and people get sick, too loud and hordes come, too smelly and rats come
+02be0118b7	· Isolation room: bitten people go in for observation; otherwise they may turn at night
+acc30e7876	· Prison cell: hold thieves, moles and gang members; interrogate, ransom, win them over or execute them
+63f61cef93	· Food processing: fresh vegetables and meat spoil in days; smoke or pickle them to keep them
+5163d4808d	[Warehouse management]
+7788edf22f	· The top shows how many days each supply will last and how much comes in and goes out each day
+5283b45c36	· Tap any item: see durability, repair, set a reserve, lock it, hide it in the stash
+3b42ca38b3	· Generators, solar panels, purifiers and weapons wear out; repair them with "parts"; broken ones can be fixed or stripped for parts
+760436af31	· The ledger records each day's ins and outs; if the books don't balance, someone's stealing
+b8b3aa2533	· Rules let you set the eating order, automatic treats and rationing
+d9fd8eb530	[Daily Routine]
+0ec3579e0c	At the top of the actions panel: check in, talk with everyone, do the room chores and work on prisoners, all in one tap, with no action points spent.
+9f49e7d1c7	[Endings]
+3be6c5ee13	There are 17 endings; the "Ending Gallery" on the title screen shows which you've unlocked, with hints. If you meet several conditions on day 100, you choose your ending. Each ending gets an S–D grade based on how you did.
+8b407ea57e	Prep day
+ab977b8c6d	Save:
+bb25842c0c	Start a new game?
+41322ec2b5	Your current save will be overwritten.
+06f09c64d5	Start a new game
+de7176daac	Cancel
+47d72fc125	Reroll (
+0d4b14913d	)
+8bb63c7da4	Every card shapes your road through the apocalypse. You get 3 rerolls after drawing.
+6981699bcf	Reroll ·
+55f54ba523	left
+49050d36bc	System: ...the Host's luck is almost ridiculous.
+3d3b6d6a44	System: A decent start.
+39884982c4	System: An ordinary life can survive too.
+27b380a49f	—— Save loaded ——
+c2953204c0	The game saves automatically after every action.
+71c3be0b65	Night attacks:
+a29959b13c	tap to switch
+ae10f9271b	Back to title screen
+f4e7627ef2	Night attacks set to:

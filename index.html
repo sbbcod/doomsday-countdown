@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>末世倒计时：系统觉醒</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 字体异步加载：连不上 Google（比如国内）时不会白屏，直接用系统字体 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=ZCOOL+QingKe+HuangYou&family=Share+Tech+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=ZCOOL+QingKe+HuangYou&family=Share+Tech+Mono&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="style.css?v=35">
+</head>
+<body>
+
+<!-- 标题画面 -->
+<div id="title-screen" class="screen">
+  <div class="title-street" id="title-street"></div>
+  <div class="title-noise"></div>
+  <button id="btn-lang" class="lang-btn" type="button">🌐</button>
+  <div class="title-inner">
+    <div class="title-warning">⚠ 全球紧急状态预警 ⚠</div>
+    <h1 class="title-main">末世倒计时</h1>
+    <div class="title-sub">系 统 觉 醒</div>
+    <p class="title-tag">只有你知道，五天后世界会变成什么样。</p>
+    <div class="title-name">
+      <label for="player-name">宿主姓名</label>
+      <input id="player-name" maxlength="6" value="陈默" autocomplete="off">
+    </div>
+    <div class="title-buttons">
+      <button id="btn-continue" class="btn btn-primary" hidden>继续游戏</button>
+      <button id="btn-new" class="btn btn-danger">新游戏</button>
+      <button id="btn-help" class="btn">玩法说明</button>
+      <button id="btn-gallery" class="btn">结局图鉴</button>
+    </div>
+    <div id="continue-info" class="title-save-info"></div>
+  </div>
+</div>
+
+<!-- 命运抽签 -->
+<div id="gacha-screen" class="screen" hidden>
+  <div class="title-noise"></div>
+  <div class="gacha-inner">
+    <div class="gacha-title">【命运抽签】</div>
+    <div class="gacha-sub">系统绑定前，请宿主抽取人生的初始条件。</div>
+    <div class="gacha-cards" id="gacha-cards"></div>
+    <div class="gacha-info" id="gacha-info"></div>
+    <div class="gacha-btns">
+      <button id="gacha-draw" class="btn btn-sys">✦ 抽 签 ✦</button>
+      <button id="gacha-ok" class="btn btn-danger" hidden>接受命运，开始游戏</button>
+    </div>
+    <div class="gacha-rates">概率：N 55% · R 28% · SR 13% · SSR 4%</div>
+  </div>
+</div>
+
+<!-- 游戏主界面 -->
+<div id="game-screen" class="screen" hidden>
+  <header id="topbar">
+    <div class="tb-time"><span id="tb-day">第 1 天</span><span id="tb-clock">08:00</span></div>
+    <div class="tb-countdown" id="tb-countdown">距离末日：5 天 0 小时</div>
+    <div class="tb-stats">
+      <span class="stat" title="现金"><i data-gi="money-stack"></i><b id="st-money">¥0</b></span>
+      <span class="stat stat-sys" title="系统积分"><i data-gi="sparkles"></i><b id="st-points">0</b></span>
+      <span class="stat" title="体力"><i data-gi="lightning-arc"></i><b id="st-stamina">100</b></span>
+      <span class="stat" title="健康"><i data-gi="heart-plus"></i><b id="st-hp">100</b></span>
+      <span class="stat" id="st-morale-wrap" title="士气" hidden><i data-gi="campfire"></i><b id="st-morale">70</b></span>
+      <span class="stat stat-core" id="st-cores-wrap" title="晶核" hidden><i data-gi="crystal-growth"></i><b id="st-cores">0</b></span>
+    </div>
+    <div class="tb-buttons">
+      <button id="btn-shop" class="btn btn-sys btn-sm">✨ 系统商城</button>
+      <button id="btn-sound" class="btn btn-sm" title="音效">🔊</button>
+      <button id="btn-menu" class="btn btn-sm" title="菜单">☰</button>
+    </div>
+  </header>
+
+  <main id="layout">
+    <aside id="panel-left" class="panel">
+      <div class="panel-title">行动 <small id="action-hint"></small></div>
+      <div id="actions"></div>
+    </aside>
+
+    <section id="panel-center" class="panel">
+      <div class="center-tabs"><button data-ct="story" class="active">📖 剧情</button><button data-ct="room">🏰 据点</button><button data-ct="radar">📡 雷达</button></div>
+      <div id="tasks"></div>
+      <div id="room" hidden></div>
+      <div id="basehub" hidden></div>
+      <div id="radar" hidden></div>
+      <div id="story" aria-live="polite"></div>
+      <div id="story-skip">点击文字区域可加速</div>
+    </section>
+
+    <aside id="panel-right" class="panel">
+      <div class="panel-title">仓库 <small id="cap-text">0 / 40 格</small></div>
+      <div class="cap-bar"><div id="cap-fill"></div></div>
+      <div id="supply-summary"></div>
+      <div id="inv-tools"></div>
+      <div id="inventory"></div>
+      <div class="panel-title">安全屋</div>
+      <div id="shelter"></div>
+      <div class="panel-title">队伍 <small id="team-count"></small></div>
+      <div id="team"></div>
+      <div class="panel-title">身份 &amp; 能力</div>
+      <div id="perks"></div>
+    </aside>
+  </main>
+
+  <nav id="mobile-tabs">
+    <button data-tab="left">🧭 行动</button>
+    <button data-tab="story" class="active">📖 剧情</button>
+    <button data-tab="base">🏰 据点</button>
+    <button data-tab="right">📦 仓库</button>
+  </nav>
+</div>
+
+<!-- 弹窗层 -->
+<div id="modal" class="overlay" hidden><div class="modal-box" id="modal-box"></div></div>
+<div id="sysbox" class="overlay overlay-sys" hidden>
+  <div class="sys-panel">
+    <div class="sys-head">【叮！】</div>
+    <div class="sys-body" id="sys-body"></div>
+    <button class="btn btn-sys" id="sys-ok">确定</button>
+  </div>
+</div>
+<div id="cinematic" class="overlay overlay-cine" hidden><div id="cine-text"></div><button class="btn btn-danger" id="cine-ok" hidden>直面末日</button></div>
+<div id="toast"></div>
+
+<!-- 语言：网址 ?lang=en|zh > 上次在游戏里选的 > 已有存档就跟存档 > 浏览器语言。英文版读 js-en/（node tools/i18n.js build 生成） -->
+<script>
+(function () {
+  var V = '35', q = {}, ls = null;
+  try { ls = window.localStorage; } catch (e) { ls = null; }
+  try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) { q = {}; }
+  var get = function (k) { try { return ls ? ls.getItem(k) : null; } catch (e) { return null; } };
+  var key = 'doomsday_save_v1' + (q.slot ? '_' + q.slot.replace(/\W/g, '') : '');
+  var raw = get(key), saveLang = null;
+  if (raw) { try { saveLang = JSON.parse(raw).lang === 'en' ? 'en' : 'zh'; } catch (e) { saveLang = null; } }
+  var L = q.lang || get('doomsday_lang');
+  if (L !== 'en' && L !== 'zh') L = saveLang || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en');
+  window.GAME_LANG = L;
+  document.documentElement.lang = L === 'en' ? 'en' : 'zh-CN';
+  var dir = L === 'en' ? 'js-en/' : 'js/', files = [];
+  if (L === 'en') files.push('js-en/i18n-html.js');
+  if (saveLang && saveLang !== L) files.push('js-en/i18n-dict.js');
+  ['data', 'origins', 'events', 'people', 'battle', 'engine', 'social', 'longgame', 'base', 'work', 'audio', 'icons', 'art', 'td', 'room', 'radar', 'lang', 'ui']
+    .forEach(function (f) { files.push(dir + f + '.js'); });
+  document.write(files.map(function (f) { return '<script src="' + f + '?v=' + V + '"><\/script>'; }).join(''));
+})();
+</script>
+</body>
+</html>
