@@ -1,5 +1,41 @@
 # 末世倒计时：系统觉醒
 
+**在线试玩 / Play online：** https://reliable-blancmange-94be65.netlify.app
+
+## 游戏简介
+
+你是一个普通的打工人。某天，脑海里突然响起一个「系统」的声音：**五天后，丧尸病毒将全面爆发。**
+
+只有你知道真相。你要利用这五天的信息差，想尽办法搞钱：辞职、借贷、卖房、抵押……然后疯狂囤货，改造安全屋，并说服家人和朋友相信你。末日降临后，你要带着队伍熬过 **100 天**：每天分配行动，外出搜刮，盖据点设施，给队员派活，管理粮食、饮水、电力和士气，夜里守住一波又一波尸潮。
+
+- 🎴 **命运抽签**：职业、家境、天赋三张卡，决定你开局的钱和路线
+- 🏠 **准备期 5 天**：搞钱、囤货、改造房子、拉拢亲友
+- 🧟 **生存期 100 天，分四幕**：断电停水、黑市与帮派、寒冬、丧尸进化与尸王
+- 🏗️ **据点经营**：40 多种设施，队员分工，盖房、种地、远征、放哨；有些设施要懂行的人才盖得了
+- 🛡️ **塔防夜战**：丧尸从街上涌来，你可以精准射击、扔燃烧瓶、紧急加固
+- 👥 **人心**：队员有各自的性格、忠诚和心愿，其中可能有小偷，也可能有内鬼
+- 🎭 **17 种结局**：撤离、建立基地、出海、研发疫苗、成为暴君……评级从 S 到 D
+
+一局大约一到两个小时。游戏会自动存档，支持手机，中英文可以随时切换。
+
+## About the game
+
+You're an ordinary office worker. One day a voice in your head, "the System", tells you something no one else knows: **in five days, a zombie outbreak will end the world.**
+
+Use those five days to raise money any way you can (quit your job, take out loans, sell or mortgage your home), hoard supplies, fortify your shelter, and convince your family and friends to believe you. Then survive **100 days** of the apocalypse: plan each day's actions, scavenge the ruined city, build up your base, give your teammates jobs, manage food, water, power and morale, and hold the line against the hordes every night.
+
+- 🎴 **Draw your fate**: a job, a family background and a talent card set your starting money and options
+- 🏠 **5-day prep phase**: make money, hoard, upgrade your home, win people over
+- 🧟 **100 survival days in four acts**: the blackout, the black market and gangs, the deep winter, evolving zombies and the Zombie King
+- 🏗️ **Base building**: 40+ facilities and teammate jobs (construction, farming, expeditions, lookout); some facilities need a skilled specialist
+- 🛡️ **Tower-defense night battles**: zombies pour in from the street; snipe them, throw Molotovs, reinforce the walls
+- 👥 **People**: every teammate has a personality, loyalty and a wish, and some might be thieves or spies
+- 🎭 **17 endings**: evacuate, found a settlement, sail away, cure the virus, become a tyrant… graded S to D
+
+A run takes about one to two hours. The game autosaves, works on phones, and can switch between Chinese and English at any time.
+
+## For developers
+
 A Chinese "末世囤货流" survival web game, playable in Chinese and English. Pure HTML + CSS + vanilla JS; the only build step is generating the English scripts (see **English version** below).
 
 ## How to play
