@@ -1210,3 +1210,10 @@ html[lang=en] .gcard-front .cat { letter-spacing: .5px; }
 .bond-ab.got { color: #ffc2dc; }
 .wk-tired.stress i { background: #6a4a8a; }
 .wk-tired.stress.warn i { background: #9a5a9a; } .wk-tired.stress.bad i { background: #c0407a; }
+
+/* v33：收集品 */
+.doc-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.doc { background: #1d1a15; border: 1px solid #5a4a2a; color: #f0d9a8; border-radius: 6px; padding: 5px 8px; font-size: 12.5px; cursor: pointer; }
+.doc:hover { border-color: var(--amber); }
+.doc.off { background: var(--panel2); border: 1px dashed #333; color: #555; cursor: default; padding: 5px 8px; border-radius: 6px; font-size: 12.5px; }
+.pf-sec small { font-weight: 400; color: var(--dim); font-size: 12px; margin-left: 8px; }
