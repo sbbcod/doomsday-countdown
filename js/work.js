@@ -18,6 +18,7 @@
   // ======================= 数据 =======================
   D.JOBS = {
     build:  { name: '盖房子', icon: '🏗️', tired: 20, desc: '在据点页的设施上点「派人建」开工：材料先付，几个人一起盖更快' },
+    shup:   { name: '协助扩建', icon: '🏰', tired: 22, desc: '帮系统扩建避难所：每人每天让工期快半天' },
     farm:   { name: '种地', icon: '🌱', tired: 12, desc: '菜苗提前长成；长成以后每人每天多收 1 份菜（农夫 2 份）。菜地每级最多 2 个人' },
     forage: { name: '附近拾荒', icon: '🎒', tired: 25, desc: '在周围几条街翻找：带回一点食物、水或建材。可能受伤；翻得越多，附近剩的越少' },
     trip:   { name: '远征', icon: '🚶', tired: 30, desc: '去远处的搜刮点待两天，每人带 2 份干粮：收获比你自己去多得多，但这两晚 TA 不在家守夜' },
@@ -28,7 +29,7 @@
     guard:  { name: '放哨', icon: '🔭', tired: 18, desc: '今晚防御加成（前 3 个人全算，再多减半）' },
     rest:   { name: '休息', icon: '🛏️', tired: -30, desc: '健康 +4，疲劳 -30' },
   };
-  const ORDER = ['build', 'farm', 'forage', 'salvage', 'trip', 'fort', 'fix', 'clean', 'guard', 'rest'];
+  const ORDER = ['build', 'shup', 'farm', 'forage', 'salvage', 'trip', 'fort', 'fix', 'clean', 'guard', 'rest'];
   D.SKILL_NAMES = { cook: '厨师', handy: '工匠', mechanic: '机修工', medic: '医生', soldier: '老兵', tech: '技术员', farmer: '农夫' };
   D.SKILL_ICONS = { cook: '🍳', handy: '🔨', mechanic: '🔧', medic: '🩺', soldier: '🎖️', tech: '📡', farmer: '🌾' };
   // 你自己的职业也算懂行
@@ -87,6 +88,7 @@
       if (j === 'rest') return null;
       if (m.hp < m.hpMax * 0.25) return '伤太重，只能休息';
       if (j === 'build' && !Object.keys(s.projects || {}).length) return '先在据点页的设施上点「派人建」';
+      if (j === 'shup' && !s.shBuild) return '现在没有扩建工程（据点页「避难所」申请）';
       if (j === 'farm' && !s.farm) return '还没有菜地（行动「开垦菜地」）';
       if ((j === 'forage' || j === 'trip') && m.infected) return '伤口感染了，不能出门';
       if ((j === 'forage' || j === 'trip') && !(m.combat > 0)) return '太弱了，出去就是送死';
@@ -263,6 +265,8 @@
         if (p.done >= p.need) { this.log(`🏗️ ${names(L)}把${F.name}盖完了。`, 'good'); this.finishBuild(k); }
         else this.log(`🏗️ ${names(L)}在盖${F.name}（${p.done}/${p.need}）。`, 'dim');
       });
+      // 协助扩建（进度在早上结算）
+      W('shup').forEach(m => { if (!s.shBuild) { m.work = null; return; } ready(m); });
       // 种地
       const fm = W('farm');
       if (fm.length && !s.farm) fm.forEach(m => { m.work = null; });

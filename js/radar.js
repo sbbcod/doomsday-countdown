@@ -25,6 +25,7 @@
     spy:     { color: '#ff5ad1', name: '可疑信号' },
     front:   { color: '#ffb547', name: '天灾前锋' },
     threat:  { color: '#ff6a3d', name: '威胁（可清剿）' },
+    faction: { color: '#c9a6ff', name: '势力' },
   };
 
   const st = { root: null, engine: null, onAct: null, cv: null, ctx: null, raf: 0, data: null, sel: null, hover: null, theta: 0, last: 0, size: 0, drift: {}, pts: [] };
@@ -189,6 +190,8 @@
     else if (b.kind === 'gang') { c.beginPath(); c.moveTo(px, py - 6); c.lineTo(px + 6, py + 5); c.lineTo(px - 6, py + 5); c.closePath(); c.fill(); }
     else if (b.kind === 'rescue') { c.fillRect(px - 6, py - 1.8, 12, 3.6); c.fillRect(px - 1.8, py - 6, 3.6, 12); }
     else if (b.kind === 'shelter') { c.fillRect(px - 4, py - 4, 8, 8); }
+    else if (b.kind === 'threat') { const p = 1 + Math.sin(performance.now() / 260) * 0.25; c.beginPath(); c.moveTo(px, py - 8 * p); c.lineTo(px + 7 * p, py); c.lineTo(px, py + 8 * p); c.lineTo(px - 7 * p, py); c.closePath(); c.fill(); c.globalAlpha = 1; c.fillStyle = '#1a0800'; c.font = 'bold 9px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', px, py + 0.5); }
+    else if (b.kind === 'faction') { c.beginPath(); for (let i = 0; i < 6; i++) { const r = Math.PI / 3 * i; c[i ? 'lineTo' : 'moveTo'](px + Math.cos(r) * 6, py + Math.sin(r) * 6); } c.closePath(); c.fill(); }
     else { c.beginPath(); c.arc(px, py, size + (b.kind === 'life' || b.kind === 'spy' ? Math.sin(performance.now() / 200) * 1.2 + 1 : 0), 0, Math.PI * 2); c.fill(); }
     c.shadowBlur = 0;
     // 扫过时的波纹
@@ -197,10 +200,10 @@
     if (b.stock != null) { c.globalAlpha = 0.75; c.strokeStyle = b.stock > 0.45 ? '#bfffbf' : b.stock > 0.2 ? '#ffe27a' : '#ff8a6a'; c.lineWidth = 1.6; c.beginPath(); c.arc(px, py, 6.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.05, b.stock)); c.stroke(); }
     c.globalAlpha = 1;
     // 选中框 [ ]
-    if (sel || hov || b.kind === 'life' || b.kind === 'drop' || b.kind === 'cache' || b.kind === 'spy') bracket(c, px, py, sel ? 13 : 11, sel ? 'rgba(255,255,255,.95)' : 'rgba(230,255,230,.6)');
+    if (sel || hov || b.kind === 'life' || b.kind === 'drop' || b.kind === 'cache' || b.kind === 'spy' || b.kind === 'threat') bracket(c, px, py, sel ? 13 : 11, sel ? 'rgba(255,255,255,.95)' : 'rgba(230,255,230,.6)');
     // 标签
     // 标签：选中/悬停一直显示；重要目标常亮；其他的在扫描线扫过时闪一下再淡出
-    const important = ['gang', 'rescue', 'life', 'drop', 'cache', 'spy'].indexOf(b.kind) >= 0;
+    const important = ['gang', 'rescue', 'life', 'drop', 'cache', 'spy', 'threat', 'faction'].indexOf(b.kind) >= 0;
     const named = important || ['site', 'store', 'npc', 'shelter', 'poi'].indexOf(b.kind) >= 0;
     const la = sel || hov ? 1 : important ? 0.85 : named ? Math.max(0, 1 - ag / 110) : 0;
     if (la > 0.02) label(c, b.label, px, py + 12, K.color, la);

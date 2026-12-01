@@ -85,6 +85,7 @@
     firewood:  { gi: 'wood-pile', name: '木炭', unit: '箱', icon: '🪵', cat: 'energy', price: 160, space: 1, desc: '极寒天烧来取暖，一箱够全屋暖 2 夜，不用电。' },
     parts:    { gi: 'toolbox', name: '零件', unit: '盒', icon: '⚙️', cat: 'tool', price: 300, space: 1, desc: '齿轮、轴承、电线、螺丝……修理发电机、太阳能板和武器全靠它。' },
     scrap:    { gi: 'trash-can', name: '废料', unit: '堆', icon: '♻️', cat: 'build', price: 60, space: 1, desc: '废铁、碎木、电线头……攒多了能加工成木板、钢板、零件（点开它就能加工）。放在建材堆放区，不占仓库。' },
+    cement:   { gi: 'brick-wall', name: '水泥', unit: '袋', icon: '🪨', cat: 'build', price: 400, space: 2, desc: '高级建材：避难所升到 Level 4 以上要用。水泥窑能烧，方舟商会、安全区也换得到。' },
     pickle:   { gi: 'bowl-of-rice', name: '咸菜', unit: '坛', icon: '🥬', cat: 'food', price: 40, space: 1, food: 4, desc: '腌菜缸里出来的，4 份口粮，放多久都不坏。' },
     gold:      { gi: 'gold-bar', name: '金条', unit: '根', icon: '🪙', cat: 'misc', price: 30000, space: 1, desc: '50 克一根。末日后吃不了也喝不了，但商队、黑市和晶核贩子都认它。' },
   };
@@ -549,6 +550,8 @@
       desc: '调试短波电台，搜索外界信号', show: s => has(s, 'radio'), run: (s, G) => G.doRadio() },
     { id: 'drill', group: 'base', name: '训练队员', icon: '🥋', ap: 1, stamina: 20,
       desc: '一名队员战斗力 +1（上限 5）', req: s => (!s.team.some(m => m.combat < 5) ? '没有可训练的队员' : null), run: (s, G) => G.doDrill() },
+    { id: 'factions', group: 'outside', name: '势力往来', icon: '🤝', ap: 0, noEvent: true,
+      dyn: (s, G) => ({ desc: `城里的势力：委托、交易、送礼、进贡、袭击（已知 ${G.facKnown ? G.facKnown().length : 0} 股）` }), show: s => s.sDay >= 1, run: (s, G) => { G.io.factions && G.io.factions(); return false; } },
     { id: 'salvage', group: 'outside', name: '拆解废墟', icon: '🏚️', ap: 1, stamina: 20,
       dyn: (s, G) => ({ desc: `拆附近的空房子和废车：废料、木板，运气好有钢板和零件（附近还能拆 ${Math.round(G.ruins() * 100)}%）` }), run: (s, G) => G.doSalvage() },
     { id: 'market', group: 'outside', name: '黑市集市', icon: '⚖️', ap: 1, stamina: 15,

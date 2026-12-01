@@ -379,6 +379,7 @@
     update() { render(); },
     sfx(n) { A.play(n); },
     toast(t) { toast(t); },
+    factions() { openFactions(); },
     pop(id) { pendingPops[id] = true; },
     save(s) { Save.write(s); },
     fx(kind) {
@@ -663,6 +664,36 @@
     return `<div class="fac ${done ? 'built' : pj ? 'proj' : (why && aw) ? 'lock' : 'can'}" data-fk="${k}"><div class="fac-ic">${F.icon}</div><div class="fac-main"><div class="fac-nm">${esc(F.name)}<span class="fac-cat">${catName}</span>${(F.ap || 1) > 1 ? '<span class="fac-cat">一整天</span>' : ''}${F.lv ? `<span class="fac-cat">${D.BASE_LEVELS[F.lv - 1][1]}</span>` : ''}${sk}</div><div class="fac-ds">${esc(F.desc)}</div>${foot}</div>
       <div class="fac-act">${act}</div></div>`;
   }
+  // 势力列表
+  function openFactions() {
+    const s = engine.s; if (!s || s.phase !== 'survival') return;
+    const ids = engine.facKnown();
+    const rows = ids.map(id => { const F = D.FACTIONS[id], f = engine.fac(id); const RL = engine.repLabel(f.rep); const dead = f.dead;
+      return `<div class="fx-row ${dead ? 'dead' : ''}" data-fx="${id}"><div class="fx-ic">${F.icon}</div><div class="fx-main"><b>${esc(F.name)}</b>${dead ? '<span class="fac-cat">已覆灭</span>' : `<span class="fx-rep" style="color:${RL.color}">${esc(RL.name)} ${f.rep}</span>`}${f.q && !dead ? '<span class="fac-cat q">📜 委托</span>' : ''}<small>${esc(F.desc)}${F.leader ? ` · 首领 ${esc(F.leader)}` : ''}</small>${dead ? '' : `<div class="fx-bars"><span>关系</span><div class="fx-bar"><i style="left:50%;width:${Math.abs(f.rep) / 2}%;${f.rep < 0 ? `transform:translateX(-100%);` : ''}background:${RL.color}"></i></div><span>实力 ${Math.round(f.power)}</span></div>`}</div></div>`; }).join('') || '<div class="modal-text">还没有接触到任何势力。过几天，城里的人会慢慢冒出来。</div>';
+    const b = openModal(`<div class="modal-title">🤝 城里的势力</div><div class="modal-text">九股势力同时存在，互相争地盘。关系到「友好」可以接更好的委托，到「同盟」交易多给一半；太差了他们会半夜来偷。点一股势力和他们打交道。</div><div class="fx-list">${rows}</div><div class="shop-btns"><button class="btn" id="fx-close">关闭</button></div>`, 'wide');
+    b.querySelectorAll('[data-fx]').forEach(r => r.addEventListener('click', async () => { if (r.classList.contains('dead')) return; A.play('click'); closeModal(); await engine.factionMenu(r.dataset.fx); render(); openFactions(); }));
+    $('fx-close').onclick = closeModal;
+  }
+  // 避难所等级 & 系统空间
+  function shelterHub() {
+    const s = engine.s; const lv = engine.shLv(); const C = engine.shCaps(); const R = D.SH_ROUTES[s.shelter.id] || {}; const EN = D.EFF_NAMES;
+    const effT = e => Object.keys(e).map(k => `${EN[k]} +${e[k]}`).join('，');
+    let h = `<div class="hub-tip">系统可以帮你把避难所一级一级扩建上去。每一级提高设施位、防御上限、仓库、床位和建材堆放区，还多一个系统空间位。${esc(D.SHELTERS[s.shelter.id].name)}的方向：${esc(R.dir || '')}。</div>`;
+    h += `<div class="sh-lvs">${[1, 2, 3, 4, 5, 6].map(l => { const x = R[l]; const cur = l === lv; const done = l <= lv;
+      const nm = l === 1 ? '起点' : Array.isArray(x) ? (done && s.shPick ? x[s.shPick[l] || 0].name : x.map(o => o.name).join(' / ')) : x ? x.name : '';
+      const ef = l === 1 ? '' : Array.isArray(x) ? (done ? effT(x[(s.shPick && s.shPick[l]) || 0].eff) : '二选一') : x ? effT(x.eff) : '';
+      const cp = D.SH_CAPS[l];
+      return `<div class="sh-lv ${done ? 'done' : ''} ${cur ? 'cur' : ''}"><b>Level ${l}</b><span>${esc(nm)}</span><small>${esc(ef)}</small><small>设施位 ${cp.slots} · 防御上限 +${cp.fort} · 仓库 +${cp.cap} · 床位 +${cp.beds}</small></div>`; }).join('')}</div>`;
+    if (s.shBuild) h += `<div class="hub-sec">🏗️ 正在扩建 → Level ${s.shBuild.to}</div><div class="hub-bar"><i style="width:${Math.round(s.shBuild.done / s.shBuild.need * 100)}%"></i></div><div class="hub-tip">进度 ${Math.round(s.shBuild.done * 10) / 10}/${s.shBuild.need} 天。派队员「协助扩建」能更快。施工期间防御下降两成。</div>`;
+    else if (lv < 6) {
+      const N = D.SH_COST[lv + 1]; const why = engine.shUpWhy();
+      h += `<div class="hub-sec">⬆️ 扩建到 Level ${lv + 1}</div><div class="hub-tip">消耗：${costHTML(N.mat)} <span class="cc ${engine.coreCount(N.core[0]) >= N.core[1] ? '' : 'miss'}">${D.CORE_TIERS[N.core[0]].icon}${esc(D.CORE_TIERS[N.core[0]].name)}×${N.core[1]}</span> <span class="cc ${s.points >= N.pts ? '' : 'miss'}">✨积分×${N.pts}</span><br>施工 ${N.days} 天${N.pre ? ` · 条件：${esc(D.SH_PRE[N.pre])}` : ''}${lv >= 2 ? ` · 维护：每天 ${Math.floor(lv / 2)} 堆废料` : ''}</div>
+        <div class="hub-btns"><button class="btn btn-sys" data-shup="1" ${why ? 'disabled' : ''}>${why ? esc(why) : `🏗️ 申请扩建到 Level ${lv + 1}`}</button></div>`;
+    }
+    h += `<div class="hub-sec">✨ 系统空间<small>${engine.spaceUsed()}/${engine.spaceSlots()} 个空间位 · 只有你进得去</small></div><div class="sp-grid">${Object.keys(D.SPACES).map(k => { const X = D.SPACES[k]; const l = engine.spaceLv(k); const why = engine.spaceWhy(k); const N = D.SPACE_COST[l + 1];
+      return `<div class="sp ${l ? 'on' : ''}"><div class="sp-h">${X.icon} <b>${esc(X.name)}</b>${l ? `<span class="fac-cat">Lv${l}</span>` : ''}</div><div class="sp-d">${esc(X.desc[Math.max(0, l - 1)])}</div>${l < 3 ? `<button class="btn btn-sm ${why ? '' : 'btn-sys'}" data-space="${k}" ${why ? 'disabled' : ''}>${why ? esc(why) : `${l ? '升级' : '开辟'}：${N.pts} 积分 + ${N.core[1]}${D.CORE_TIERS[N.core[0]].icon}`}</button>` : '<span class="fac-ok">✓ 满级</span>'}</div>`; }).join('')}</div>`;
+    return h;
+  }
   // 分工页
   function workHub() {
     const s = engine.s; const team = s.team;
@@ -692,11 +723,11 @@
   function renderBaseHub() {
     const el = $('basehub'); const s = engine.s; if (!el || !s || centerTab !== 'room') return;
     if (s.phase !== 'survival' || !engine.baseLevel) { el.innerHTML = `<div class="hub-note">🏗️ 末日之后，这里能盖下面这些设施。<br>现在先把建材囤够：木板、钢板、零件（五金建材城有卖）。点红色的材料能看到去哪找。</div><div class="fac-list">${engine.facList ? engine.facList().map(facCard).join('') : ''}</div>`; return; }
-    const L = engine.baseLevel(); const pct = L.next != null ? Math.round((L.n - D.BASE_LEVELS[L.lv - 1][0]) / (L.next - D.BASE_LEVELS[L.lv - 1][0]) * 100) : 100;
+    const L = engine.baseLevel(); const slots = engine.facSlots ? engine.facSlots() : 99; const pct = Math.min(100, Math.round(L.n / slots * 100));
     const beds = engine.bedsTotal(), used = engine.bedsUsed(), hyg = Math.round(s.hyg == null ? 80 : s.hyg), nz = engine.noise(), sm = engine.smell();
-    let h = `<div class="hub-head"><div class="hub-lv"><b>🏰 ${esc(L.name)}</b><small>${L.n} 座设施${L.next != null ? ` · 再建 ${L.next - L.n} 座升级为「${L.nextName}」` : ' · 已经是最高级'}</small><div class="hub-bar"><i style="width:${pct}%"></i></div></div>
+    let h = `<div class="hub-head"><div class="hub-lv"><b>🏰 ${esc(L.name)}</b><small>设施 ${L.n}/${slots}${s.shBuild ? ` · 🏗️ 扩建中 → Level ${s.shBuild.to}` : L.lv < 6 ? ' · 「🏰 避难所」里申请扩建' : ' · 已经是最高级'}</small><div class="hub-bar"><i style="width:${pct}%"></i></div></div>
       <div class="hub-meters">${meter('🛏️ 床位', `${used}/${beds}`, used > beds ? 'bad' : '')}${meter('🧼 卫生', hyg, hyg < 35 ? 'bad' : hyg < 60 ? 'warn' : '')}${meter('🔊 噪音', nz, nz >= 5 ? 'bad' : nz >= 3 ? 'warn' : '')}${meter('👃 气味', sm, sm >= 5 ? 'bad' : sm >= 3 ? 'warn' : '')}</div></div>`;
-    const tabs = [['fac', '🏗️ 设施'], ['work', '👷 分工'], ['live', '🛏️ 住宿环境'], ['care', '🚪 隔离 · 囚室'], ['make', '🥓 加工 · 发电']];
+    const tabs = [['shel', '🏰 避难所'], ['fac', '🏗️ 设施'], ['work', '👷 分工'], ['live', '🛏️ 住宿环境'], ['care', '🚪 隔离 · 囚室'], ['make', '🥓 加工 · 发电']];
     h += `<div class="hub-tabs">${tabs.map(([k, n]) => `<button data-htab="${k}" class="${hubTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
     if (hubTab === 'fac') {
       h += `<div class="hub-filter">${D.FAC_CATS.map(([k, n]) => `<button data-fcat="${k}" class="${facCat === k ? 'on' : ''}">${n}</button>`).join('')}<label><input type="checkbox" id="fac-avail" ${facAvail ? 'checked' : ''}> 只看能建的</label></div>`;
@@ -707,6 +738,8 @@
       if (ups.length && (facCat === 'all' || facCat === 'def') && !facAvail) h += `<div class="hub-sec">🔨 房屋改造<small>拆掉能回收一点材料</small></div>` + ups.map(k => { const U = D.UPGRADES[k]; const w = engine.dismWhy(k, true); return `<div class="hub-row"><span>${U.icon} ${esc(U.name)}<small>${esc(U.desc)} · 拆了回收 ${esc(engine.goodsText(engine.upReturn(k)))}</small></span><button class="btn btn-sm" data-dismu="${k}" ${w ? 'disabled' : ''}>${w ? esc(w) : '🔨 拆'}</button></div>`; }).join('');
     } else if (hubTab === 'work') {
       h += workHub();
+    } else if (hubTab === 'shel') {
+      h += shelterHub();
     } else if (hubTab === 'live') {
       const tip = (t) => `<div class="hub-tip">${t}</div>`;
       h += `<div class="hub-sec">🛏️ 床位 ${used}/${beds}</div>` + tip(used > beds ? `${used - beds} 个人在打地铺：每天士气下降，卫生也降得更快。` : '大家都有地方睡。人多了记得加床。')
@@ -753,7 +786,9 @@
     if (d.htab) { hubTab = d.htab; renderBaseHub(); return; }
     if (d.fcat) { facCat = d.fcat; renderBaseHub(); return; }
     fast = false;
-    if (d.dism) await engine.dismantle(d.dism, false);
+    if (d.shup) await engine.shUpgrade();
+    else if (d.space) await engine.spaceUp(d.space);
+    else if (d.dism) await engine.dismantle(d.dism, false);
     else if (d.dismu) await engine.dismantle(d.dismu, true);
     else if (d.passign) await engine.assignBuild(d.passign);
     else if (d.pcancel) { const i = await showChoice({ title: '停工退料', icon: '🚧', text: '材料会退回仓库，已经干的活就白干了。', options: [{ label: '停工' }, { label: '算了' }] }); if (i === 0) engine.cancelProject(d.pcancel); }
@@ -889,7 +924,7 @@
   }
 
   // ---------------- 标题 / 菜单 ----------------
-  const HELP = `【开局】\n新游戏先「命运抽签」：职业、家境、天赋各一张卡，N/R/SR/SSR 四种稀有度，有 3 次重抽机会。\n\n【目标】\n五天后丧尸爆发。准备期利用信息差搞钱、囤货、改造安全屋、拉拢亲友；生存期要活过 100 天。\n\n【准备期】\n· 每天 08:00–20:00 共 12 小时，每个行动花费时间\n· 仓库容量、搬运量、金钱都有限，越接近末日物价越高\n· 每天有系统任务，完成得积分，去「系统商城」换能力\n· 告诉亲友真相：信了就是队友，不信就当你是神经病\n\n【生存期】\n· 每晚按人数消耗食物和饮水，并消耗电力\n· 每天 2 个行动点：搜刮、加固、治疗、休整……\n· 夜晚丧尸袭击：防御 ≥ 丧尸强度就能守住，每 7 天一次尸潮\n· 防御 = 据点 + 改造加固 + 铁丝网 + 人员与武器 + 照明\n· 夜袭是塔防战：丧尸从街上涌来，队友自动开火；你可以点丧尸精准射击、扔燃烧瓶（消耗烟酒）、紧急加固（消耗木板）、强光致盲（手电）。也可以选自动结算\n· 「我的房间」能看到你的安全屋：货架一格格填满，加固、设备、队友都会出现在房间里\n\n【钱从哪来】\n职业决定存款、信用卡额度、银行肯借多少、开什么车；家境决定你是租房、背着房贷，还是有房可卖可抵押。上班族有上司、能辞职；包工头、骑手、网文作者、富二代各有各的搞钱方式。\n\n【人心】\n队友有自己的档案、心愿和忠诚度。性格默认看不见——可能是可靠的人，也可能是小偷、胆小鬼、圣母，甚至黑虎帮的内鬼。谈心、观察、开会、系统的鉴定卡都能帮你看穿。\n\n【雷达 & 房间】\n「雷达」标签：点光点就能出发去商店、搜刮点、救人、抢空投。\n「我的房间」：床、厨房、浴缸、沙发、书桌、窗户、大门、储物区、设备和人都能点。\n\n【天灾 & 异能】\n末日里会有酸雨、极寒、酷暑。击杀巨尸、变异体能挖到晶核，在系统商城里吸收后觉醒异能。\n\n【四幕 · 100 天】\n第一幕「崩塌」1–25 天：断电、停水、第一波尸潮。\n第二幕「秩序」26–50 天：黑市集市开张，黑虎帮收保护费，第 30 天有第一批撤离（可以选择提前离开）。队员 ≥ 4 人每天多 1 个行动点。\n第三幕「寒冬」51–75 天：大雪、极寒，木炭和睡袋是命。\n第四幕「进化」76–100 天：丧尸进化，尸王现身，第 100 天最后一班撤离，尸王在最后一夜总攻。\n\n【据点 · 长线玩法】\n· 据点建设：瞭望塔、温室、医务室、工坊、蓄水池、活动室、地窖、广播塔、陷阱带、混凝土墙\n· 工坊制作：把木板、钢板、柴油做成弩箭、拒马、陷阱、木炭、子弹\n· 黑市集市：以物易物，偶尔有海图、军营位置、原始毒株这样的稀罕货\n· 盟友：邻楼小队、商队、渔民、农场、教堂、安全区……可以请他们送物资、派人守夜\n· 疫苗：去过生物研究所后可以研究，需要「原始毒株」\n· 渔船：江边码头能找到一条船，修好、备齐海图和柴油就能出海\n· 善恶值：你的选择会被记住\n\n【据点页（中间的「🏰 据点」标签，手机底部也有）】\n· 40 多种设施，分防御、生产、生活、医疗、屋顶和每种据点的专属改造；盖得越多，据点从「藏身处」升到「城寨」，解锁更高级的设施\n· 床位：人比床多就得打地铺，掉士气\n· 卫生、噪音、气味：太脏会生病，太吵会引来尸群，太臭会招老鼠\n· 隔离室：被咬的人关进去观察，不关的话夜里可能尸变\n· 囚室：关押小偷、内鬼、黑虎帮，审问、赎金、感化或者处决\n· 加工：新鲜的菜和肉几天就坏，熏成腊肉、腌成咸菜就能久放\n\n【仓库管理】\n· 顶上能看到每样物资还能撑几天、每天进多少出多少\n· 点任意物品：看耐久、修理、设保底、锁定、藏进密室\n· 发电机、太阳能板、净水器、武器都会磨损，用「零件」修；坏了能修好或拆成零件\n· 账本记着每天的出入库，账对不上说明有人偷东西\n· 规则里能设吃饭顺序、自动发零食、配给\n\n【分工】\n· 据点页「👷 分工」：每个队员领一份活——盖房子、种地、附近拾荒、远征、加固、维修、打扫、放哨、休息\n· 设施上点「派人建」：材料先付，队员几天后盖完；你也可以 ◆1 亲自完工\n· 有些设施要懂行的人：医务室要医生，工坊要工匠或机修工，狙击位要老兵……你自己的职业也算\n· 干活会累：疲劳 60 变慢、90 累垮，要轮休；干活的人饭量也大\n· 远征一去两天，收获多，但这两晚家里少人守夜\n· 行动「督工」：花 1 个行动点，今天所有人效率 ×1.5\n\n【威胁与清剿】\n· 不是每晚都有夜袭：平静夜、零星骚扰、夜袭、每 7 天一次尸潮。今晚是哪种，任务栏上能看到\n· 雷达上的威胁点（游荡尸群、尸窝、变异巢穴、尸王前哨）可以带小队「出击清剿」；不管它们，尸群会一路走到你家门口\n· 晶核分四阶，越强的敌人掉越高阶的；异能进阶要高阶晶核\n· 废料：搜刮、拆解废墟、清剿都能拿到，点开能加工成木板、钢板、零件\n· 设施、房屋改造、用不上的东西都能拆，返还一部分材料\n\n【一键日常】\n行动栏最上面：签到、和每个人谈心、房间里的日常小事、感化囚犯，一下全做完，不花行动点。\n\n【结局】\n一共 17 种结局，标题画面的「结局图鉴」能看到解锁情况和提示。第 100 天满足多个条件时，可以自己选结局。结局会根据表现给出 S–D 评级。`;
+  const HELP = `【开局】\n新游戏先「命运抽签」：职业、家境、天赋各一张卡，N/R/SR/SSR 四种稀有度，有 3 次重抽机会。\n\n【目标】\n五天后丧尸爆发。准备期利用信息差搞钱、囤货、改造安全屋、拉拢亲友；生存期要活过 100 天。\n\n【准备期】\n· 每天 08:00–20:00 共 12 小时，每个行动花费时间\n· 仓库容量、搬运量、金钱都有限，越接近末日物价越高\n· 每天有系统任务，完成得积分，去「系统商城」换能力\n· 告诉亲友真相：信了就是队友，不信就当你是神经病\n\n【生存期】\n· 每晚按人数消耗食物和饮水，并消耗电力\n· 每天 2 个行动点：搜刮、加固、治疗、休整……\n· 夜晚丧尸袭击：防御 ≥ 丧尸强度就能守住，每 7 天一次尸潮\n· 防御 = 据点 + 改造加固 + 铁丝网 + 人员与武器 + 照明\n· 夜袭是塔防战：丧尸从街上涌来，队友自动开火；你可以点丧尸精准射击、扔燃烧瓶（消耗烟酒）、紧急加固（消耗木板）、强光致盲（手电）。也可以选自动结算\n· 「我的房间」能看到你的安全屋：货架一格格填满，加固、设备、队友都会出现在房间里\n\n【钱从哪来】\n职业决定存款、信用卡额度、银行肯借多少、开什么车；家境决定你是租房、背着房贷，还是有房可卖可抵押。上班族有上司、能辞职；包工头、骑手、网文作者、富二代各有各的搞钱方式。\n\n【人心】\n队友有自己的档案、心愿和忠诚度。性格默认看不见——可能是可靠的人，也可能是小偷、胆小鬼、圣母，甚至黑虎帮的内鬼。谈心、观察、开会、系统的鉴定卡都能帮你看穿。\n\n【雷达 & 房间】\n「雷达」标签：点光点就能出发去商店、搜刮点、救人、抢空投。\n「我的房间」：床、厨房、浴缸、沙发、书桌、窗户、大门、储物区、设备和人都能点。\n\n【天灾 & 异能】\n末日里会有酸雨、极寒、酷暑。击杀巨尸、变异体能挖到晶核，在系统商城里吸收后觉醒异能。\n\n【四幕 · 100 天】\n第一幕「崩塌」1–25 天：断电、停水、第一波尸潮。\n第二幕「秩序」26–50 天：黑市集市开张，黑虎帮收保护费，第 30 天有第一批撤离（可以选择提前离开）。队员 ≥ 4 人每天多 1 个行动点。\n第三幕「寒冬」51–75 天：大雪、极寒，木炭和睡袋是命。\n第四幕「进化」76–100 天：丧尸进化，尸王现身，第 100 天最后一班撤离，尸王在最后一夜总攻。\n\n【据点 · 长线玩法】\n· 据点建设：瞭望塔、温室、医务室、工坊、蓄水池、活动室、地窖、广播塔、陷阱带、混凝土墙\n· 工坊制作：把木板、钢板、柴油做成弩箭、拒马、陷阱、木炭、子弹\n· 黑市集市：以物易物，偶尔有海图、军营位置、原始毒株这样的稀罕货\n· 盟友：邻楼小队、商队、渔民、农场、教堂、安全区……可以请他们送物资、派人守夜\n· 疫苗：去过生物研究所后可以研究，需要「原始毒株」\n· 渔船：江边码头能找到一条船，修好、备齐海图和柴油就能出海\n· 善恶值：你的选择会被记住\n\n【据点页（中间的「🏰 据点」标签，手机底部也有）】\n· 40 多种设施，分防御、生产、生活、医疗、屋顶和每种据点的专属改造；盖得越多，据点从「藏身处」升到「城寨」，解锁更高级的设施\n· 床位：人比床多就得打地铺，掉士气\n· 卫生、噪音、气味：太脏会生病，太吵会引来尸群，太臭会招老鼠\n· 隔离室：被咬的人关进去观察，不关的话夜里可能尸变\n· 囚室：关押小偷、内鬼、黑虎帮，审问、赎金、感化或者处决\n· 加工：新鲜的菜和肉几天就坏，熏成腊肉、腌成咸菜就能久放\n\n【仓库管理】\n· 顶上能看到每样物资还能撑几天、每天进多少出多少\n· 点任意物品：看耐久、修理、设保底、锁定、藏进密室\n· 发电机、太阳能板、净水器、武器都会磨损，用「零件」修；坏了能修好或拆成零件\n· 账本记着每天的出入库，账对不上说明有人偷东西\n· 规则里能设吃饭顺序、自动发零食、配给\n\n【分工】\n· 据点页「👷 分工」：每个队员领一份活——盖房子、种地、附近拾荒、远征、加固、维修、打扫、放哨、休息\n· 设施上点「派人建」：材料先付，队员几天后盖完；你也可以 ◆1 亲自完工\n· 有些设施要懂行的人：医务室要医生，工坊要工匠或机修工，狙击位要老兵……你自己的职业也算\n· 干活会累：疲劳 60 变慢、90 累垮，要轮休；干活的人饭量也大\n· 远征一去两天，收获多，但这两晚家里少人守夜\n· 行动「督工」：花 1 个行动点，今天所有人效率 ×1.5\n\n【威胁与清剿】\n· 不是每晚都有夜袭：平静夜、零星骚扰、夜袭、每 7 天一次尸潮。今晚是哪种，任务栏上能看到\n· 雷达上的威胁点（游荡尸群、尸窝、变异巢穴、尸王前哨）可以带小队「出击清剿」；不管它们，尸群会一路走到你家门口\n· 晶核分四阶，越强的敌人掉越高阶的；异能进阶要高阶晶核\n· 废料：搜刮、拆解废墟、清剿都能拿到，点开能加工成木板、钢板、零件\n· 设施、房屋改造、用不上的东西都能拆，返还一部分材料\n\n【避难所等级 · 系统空间】\n· 据点页「🏰 避难所」：花材料、晶核和积分，让系统把避难所从 Level 1 扩建到 Level 6\n· 每升一级：设施位、防御上限、仓库、床位、建材堆放区都提高；每种避难所的扩建方向不一样，Level 3 和 Level 5 二选一\n· 每级多一个系统空间位：次元仓库、灵泉、灵田、时间小屋、训练场、观测台、避难结界、系统工坊，只能挑几个开\n· 施工期间防御下降；越大越要维护（每天消耗废料）\n· 木工坊、熔炉、水泥窑能每天自动把废料变成木板、钢板、水泥\n\n【势力】\n· 行动「势力往来」或雷达上的势力标记：九股势力同时存在，互相争斗，有的会被打垮\n· 接委托、交易、送礼、进贡求和，或者袭击他们的据点；帮一方，它的对头就会记恨你\n· 关系太差的势力会半夜来偷东西；关系够好，他们的人会成为你的盟友\n\n【一键日常】\n行动栏最上面：签到、和每个人谈心、房间里的日常小事、感化囚犯，一下全做完，不花行动点。\n\n【结局】\n一共 17 种结局，标题画面的「结局图鉴」能看到解锁情况和提示。第 100 天满足多个条件时，可以自己选结局。结局会根据表现给出 S–D 评级。`;
 
   function showTitle() {
     closeModal();

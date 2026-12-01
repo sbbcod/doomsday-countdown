@@ -9,7 +9,7 @@ const ctx = { console, Math, JSON, Promise, setTimeout };
 ctx.globalThis = ctx;
 if (/en/.test(process.env.JSDIR || '')) ctx.GAME_LANG = 'en';
 vm.createContext(ctx);
-for (const f of ['data.js', 'origins.js', 'events.js', 'people.js', 'battle.js', 'engine.js', 'social.js', 'longgame.js', 'base.js', 'work.js', 'threat.js'].filter(f => !(process.env.NOBASE && (f === 'base.js' || f === 'work.js' || f === 'threat.js')))) {
+for (const f of ['data.js', 'origins.js', 'events.js', 'people.js', 'battle.js', 'engine.js', 'social.js', 'longgame.js', 'base.js', 'work.js', 'threat.js', 'shelter.js', 'faction.js'].filter(f => !(process.env.NOBASE && ['base.js', 'work.js', 'threat.js', 'shelter.js', 'faction.js'].indexOf(f) >= 0))) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', process.env.JSDIR || 'js', f), 'utf8'), ctx, { filename: f });
 }
 // 存档跨语言测试：SAVEAT=天数 SAVEOUT=文件 存下中途的存档；LOADFROM=文件 读档接着玩（会先按当前语言转换）
@@ -51,6 +51,8 @@ function makeIO(g) {
         if (best < 0) best = o.options.findIndex(x => /便利店/.test(x.label));
         return Promise.resolve(best);
       }
+      if (/ · 二选一$/.test(o.title) || /^申请扩建/.test(o.title)) return Promise.resolve(BOT === 'random' ? Math.floor(Math.random() * o.options.length) : 0);
+      if (/ · 交易$/.test(o.title)) { const ok = o.options.map((x, i) => (x.disabled || i === o.options.length - 1 ? -1 : i)).filter(i => i >= 0); return Promise.resolve(ok.length ? ok[Math.floor(Math.random() * ok.length)] : o.options.length - 1); }
       if (/^清剿 · /.test(o.title)) { const i = o.options.findIndex(x => /（(稳赢|有把握)）/.test(x.desc || '')); return Promise.resolve(i >= 0 ? i : o.options.length - 1); }
       if (/^拆除 · /.test(o.title)) return Promise.resolve(BOT === 'random' ? Math.floor(Math.random() * 2) : 1);
       if (o.title === '加固防御') return Promise.resolve(!o.options[0].disabled ? 0 : !o.options[1].disabled ? 1 : 2);
@@ -159,6 +161,7 @@ function survPick(g) {
   const ppl = g.people();
   if (ppl.some(p => p.infected || p.hp < p.hpMax * 0.5) && canDo(g, 'heal') && (g.count('firstaid') + g.count('coldmed') + g.count('antibiotic'))) return 'heal';
   if (canDo(g, 'farm')) return 'farm';
+  if (g._wantMat && canDo(g, 'salvage') && Math.random() < 0.45) return 'salvage';
   if (canDo(g, 'oversee') && s.team.filter(m => m.work && m.work !== 'trip' && !m.away).length >= 3 && s.ap >= 2 && Math.random() < 0.3) return 'oversee';
   if (canDo(g, 'build') && Math.random() < 0.5 && g.s.sDay > 5) { const B = D.BUILDS; if (Object.keys(B).some(k => !g.s.builds[k] && !g.payWhy(B[k].cost) && (!B[k].need || !B[k].need(g.s)) && (B[k].ap || 1) <= g.s.ap)) return 'build'; }
   if (canDo(g, 'research') && Math.random() < 0.5) return 'research';
@@ -213,6 +216,29 @@ async function randomJobs(g) {
   if (Math.random() < 0.05) { const k = Object.keys(s.projects || {})[0]; if (k) g.cancelProject(k); }
 }
 
+// 避难所、系统空间、势力（plan 按规则用，random 随便点）
+async function planShelter(g) {
+  const s = g.s; if (!g.shUpgrade) return;
+  if (!g.shUpWhy()) await g.shUpgrade();
+  const C = D.SH_COST[g.shLv() + 1];
+  if (C) for (const k of ['parts', 'board', 'steel']) { const need = (C.mat[k] || 0) - g.count(k); if (need > 0 && g.spare('scrap') >= g.scrapRate(k) + (C.mat.scrap || 0)) { g.processScrap(k, 1); break; } }
+  g._wantMat = /^缺 /.test(g.shUpWhy() || '');
+  for (const k of ['spring', 'training', 'field', 'barrier', 'observatory', 'timehut', 'forge', 'vault']) if (!g.spaceWhy(k)) { await g.spaceUp(k); break; }
+  if (s.shBuild) { const m = s.team.find(x => g.canWork(x) && !x.work); if (m) g.setJob(m, 'shup'); }
+  for (const id of g.facKnown()) {
+    if (!g.facAlive(id)) continue; const f = g.fac(id); const q = f.q;
+    if (q && (q.type === 'deliver' && g.mkCan(q.need) && g.foodTotal() > 30 || q.type === 'clear' && (s.stats.cleared || 0) > q.base)) await g.doQuest(id);
+    if (f.rep > -30 && f.gday !== s.sDay && g.foodTotal() > 60 && f.rep < 45 && Math.random() < 0.3) { g.useFood(5); f.gday = s.sDay; g.facRep(id, Math.min(5, 45 - f.rep)); }
+    if (f.tday !== s.sDay && f.rep > -30 && D.FACTIONS[id].trade.length && Math.random() < 0.15) await g.facTrade(id);
+  }
+}
+async function randomShelter(g) {
+  const s = g.s; if (!g.shUpgrade) return;
+  if (Math.random() < 0.3) await g.shUpgrade();
+  if (Math.random() < 0.3) await g.spaceUp(Object.keys(D.SPACES)[Math.floor(Math.random() * 8)]);
+  const L = g.facKnown(); if (L.length && Math.random() < 0.5) await g.factionMenu(L[Math.floor(Math.random() * L.length)]);
+}
+
 async function playOne() {
   const g = new ctx.GameEngine({});
   g.io = Object.assign(g.io, makeIO(g));
@@ -252,6 +278,7 @@ async function playOne() {
       }
     } else if (s.phase === 'survival') {
       if (process.env.SAVEAT && s.sDay >= +process.env.SAVEAT) { s.lang = ctx.GAME_LANG === 'en' ? 'en' : 'zh'; fs.writeFileSync(process.env.SAVEOUT, JSON.stringify(s)); console.log('存档已写出：第 ' + s.sDay + ' 天'); process.exit(0); }
+      if (g._shDay !== s.sDay && g.s.phase === 'survival') { g._shDay = s.sDay; if (BOT === 'plan' && !process.env.NOSHELTER) await planShelter(g); else if (BOT === 'random') await randomShelter(g); if (g.s.phase !== 'survival') continue; }
       if (!process.env.NOWORK && g.workDay && g._jobDay !== s.sDay) { g._jobDay = s.sDay; if (BOT === 'plan') planJobs(g); else if (BOT === 'random') await randomJobs(g); }
       if (BOT === 'plan' && g._dayDone !== s.sDay) {
         g._dayDone = s.sDay;

@@ -1,0 +1,356 @@
+# 第 2 批：避难所等级、系统空间、生产设施、势力
+4871840c1d	Cement
+f35f6b62d5	Advanced building material: needed to take the shelter to Level 4 and beyond. A cement kiln can make it; the Ark Traders and the safe zone trade it too.
+202e947676	Factions
+0e0f408b30	The factions in the city: quests, trading, gifts, tribute, raids (known:
+a52b71e6e7	)
+e7c166ce5f	Drifter raiders
+a67ddfd50a	Scar
+683976b8c0	A few desperadoes with knives who prey on anyone alone
+280b7344b7	Boss Tiger
+46135f0014	A gang holed up in the cold-storage warehouse in the south, living off protection money and stolen supplies
+5c66432411	Iron Guard
+047ee55148	Huo Tie
+7abf85162f	What's left of a broken military unit: disciplined, and in control of the fuel depot and the medicine warehouse
+6d40eb3173	New Era Cult
+3c6a1d55fd	"White Robe"
+3ed6006a27	Awakened who worship the Zombie King. They call zombies "the new humans" and plant their people inside other factions
+d01b24b723	Ark Traders
+223ef7236e	Sister Fang
+650d934f67	The merchants behind the black market. They trade with everyone and fear nothing more than war
+c57162b393	Sacred Heart Refuge
+6b8596c72a	Sister Qin
+53066251d8	A church that takes in refugees, forever being squeezed by the Black Tiger Gang
+2e3e0f545d	Outskirts Farm League
+7b774594d8	A few farm families on the outskirts who joined forces; the city's grain depends on them
+b59c3d796c	Dock fishermen
+3ce453f487	Old Yu
+87225b5227	The fishermen and boats by the river, always fighting the Black Tiger Gang for the docks
+c70cfa7618	Dr. Lin
+586c2408fe	The official safe zone: far away, with evacuation places and a vaccine program
+969ee12910	Hostile
+22265f7a5a	Cold
+8439321403	Neutral
+e4bee59e1e	Friendly
+05f693a032	Allied
+28cdbedd64	's attitude toward you:
+349e81412b	You heard about "
+5801ba6f03	" for the first time:
+28dc86ebd8	. (Action "Factions")
+c0fd8ffde9	's quest expired. They're a little disappointed.
+db76f231f3	 exchanged fire at the gas station
+f4b9ae9a27	 fought over a truckload of diesel
+18f1777dca	 brawled at the docks
+95ecf7fcab	 shot it out in the old mall
+52e6e3c574	and
+7583b11b9c	;
+cc9bd9e05f	came out on top.
+2bedb398f6	's people tried to sneak in at night, were spotted by the watch and ran off cursing.
+647db6d7b1	's people snuck in at night and stole
+9fe9f6bbb0	 was crushed by
+bcf96e376d	∅
+adac8e8a0c	 has fallen
+e9f635f07d	's whereabouts are unknown.
+ba27048c40	.
+c0ecc2ea46	The balance of power in the city has changed.
+052bbedb53	fell, and someone turned up at your door.
+092915aa7f	sent you a quest:
+a36677ca6e	Tier 2 core
+e3453c9f37	 (before day
+6534ecf5f0	· reward
+70a0f835bd	)
+c58af6f992	Deliver
+b9e5f0703a	Help clear a threat on the map
+64f39e69a6	Escort their people through the hordes (1 action point, danger
+e40791cd81	)
+68ee042bda	Raid the
+301e56729e	's supply line (2 action points)
+ade915e0c0	Food
+a9d04f6e7f	Water
+9f1cd0e49d	Cores
+d7a0ae871e	's thanks
+07014ab104	's quest is done:
+209855c433	.
+a7d13255c2	quest completed
+27aef46506	Faction quest completed
+e8ddaf0d92	Quest:
+b1e77974b2	Not enough
+02a38e5544	Not cleared yet (threats on the radar)
+88432d3a75	Hand over
+9ceedbcf55	Set out
+b41015b85e	They won't trade with you
+2a67d6b202	Already traded today
+bc1ba082e2	Trade
+25734d541a	Ally prices: half as much again
+57b11b47d8	Once a day
+44a92c9d96	Already gave a gift today
+ee625c2ed3	Gift
+0c2aad096b	portions of food: gifts only get you to "Friendly"; an alliance takes quests
+00a6a8eeea	portions of food: relations
+2201b3ed96	Pay tribute
+98f7d300da	portions of food: relations +15, and they leave you alone for 7 days
+835f41008a	Raid their base
+96c22bfaeb	· plenty to grab; relations drop sharply and their rivals will be pleased
+6a48e76198	Rivals:
+a04466f831	.
+96f3f6839f	Leader:
+cd11b3a143	· strength
+1fd5887440	· toward you:
+19deea4a42	 (
+cf07ec35d0	)
+6c66d39668	You sent
+e856ae9ee9	5 portions of food.
+1635cff8ef	tribute
+3b8d368ab6	You sent
+b701efa4be	10 portions of food for peace. They agreed to leave you alone for a while.
+77342b7640	· Trade
+cd156b0af0	Only one trade a day. At "Allied", you get half as much again.
+62e27db3bd	Traded with
+d45bdfcb55	for
+a205476baa	.
+c9abcebde3	You got
+2dc571ee7f	's people there safely.
+91ebcbf3d1	The horde broke up the escort (health
+93498aea5a	). The people made it, but a lot of goods were lost.
+0d8281c8a3	You intercepted a truckload of
+7f0339fee6	supplies.
+318a47121c	you attacked them
+6626d48ab0	They were ready for you; you took a hail of bullets before pulling back (health
+77917991c0	Raid
+1cdf06eb2e	just yourself
+a84f346415	Take
+0613a69321	 (squad strength
+e4049da64a	); their danger is
+ac95c3f031	.
+2aabfd6a20	There's plenty to grab, but
+d8e3a548fb	will hate you, and their rivals will warm to you.
+990d79aae8	Very risky
+661ed2f40d	You stormed
+d978a451ca	's base and carried off
+ede9a8e20e	.
+c71ed1421c	a core on the altar
+98305df824	you raided them
+c5c6bcd3f3	you hit their rival
+6c154dd26c	They had more people and more guns, and beat you back (your health
+854ce25d0c	Toward you:
+66206bdebc	 (
+9ab7e3d11c	) · strength
+dd451369f3	Quest:
+eba4312109	Deal with them
+a5492bda84	Quests, trade, gifts, raids
+d427a9cb12	Faction
+9ae05d3aaf	Cleared 2 threats on the map
+6ed5d292d8	"Friendly" with at least one faction
+66fb1bb96a	"Allied" with at least one faction
+68b12ef11c	Survive to day 70
+baafa219f1	Expand up and down; room for people
+d6387be718	Seal the stairwell
+cbffab9400	Open up to the residents
+78de528df1	Take the whole floor
+4439d453bc	Rooftop sniper post
+c92bd93562	Sky bridge
+6fbbf62628	Take the whole building
+c888b8c436	Expand outward; production and comfort
+fd7199ebe5	Raise the walls
+ece6802dfb	High walls and iron gates
+f9eeb38c3d	Open farmstead
+475e58444a	Greenhouse courtyard
+9a84055e69	Private power station
+7e3317780a	Guesthouse
+f523f9db6c	Manor
+1a7e7648f1	Dig down; defense and secrecy
+21dd1ee6b4	Dig a second level
+f3c3498180	Thicker concrete
+693edc9e95	Secret passage
+6f268aa1c9	Dig a third level
+2c543a9e1d	Underground armory
+3ab9742036	Underground farm
+2177a4a302	Underground city
+65825871ad	Food self-sufficiency
+0f47c5fbc1	More fields
+099b0c7e90	Fences and traps
+0428ff5d36	Polytunnels
+af938193fb	Brewery
+5870a7af97	Dam and waterwheel
+26f2b357a5	Village
+deb4999f00	Heavy industry; make your own materials
+ba16af50b7	Clear the workshops
+02713998b8	Steel-plate walls
+0a0255eeac	Production line
+fcaae1d6ba	Armor shop
+022cbcd5c9	Recycling plant
+292e2fdae0	Industrial fortress
+cedf950ad5	Mobility and escape
+0f809237b6	Fix the main engine
+9f4b67ab48	Armed boat
+5600bac0f7	Fishing boat
+bf7fe3b977	Extra cabins
+3f85f6a261	Ocean refit
+03cf54b0ce	Floating market
+54c3f788d8	Fleet
+66124f244c	Recon and long range
+8e3dc72819	Seal the elevators
+ba348ab70e	Sniper nest
+ff9f8181d6	Signal center
+bdefe6ba46	Take more floors
+18ef74dbe8	Sky lookout
+36964a4d09	High ground
+75df808598	Beds
+a0a2c80131	Food/day
+2031de514f	Water/day
+04795b286c	Power/day
+aea264f39e	Scrap/day
+56a18398cb	Morale/day
+a7dd56cafe	Dimensional vault
+e0575831da	Hidden stash +15 slots: nothing spoils, gets stolen or gets looted
+8b163332fd	Hidden stash +30 slots
+ccc1dc1d61	Hidden stash +45 slots
+aaa779a08a	Spirit spring
+9cbd450b51	Water +2 a day, whole team health
+bb5607fb9a	Water +4 a day, whole team health
+c216d2c552	Water +6 a day, whole team health
+4db234422c	Spirit field
+68e9c5810d	Fresh vegetables +2 a day, even in winter
+90dacc0b7a	Fresh vegetables a day
+5060d11ea6	Time hut
+7da754ade1	Stamina every morning
+134708a7c9	Plus: the team's fatigue a day
+c66a977e3a	Plus: 1 extra action point every other day
+9407104783	Training ground
+225ebf7bd7	Night battles +1 strength per person; squads
+d931006691	Night battles +2 per person; squads
+533e1b3ea4	Night battles +3 per person; squads
+c9f576a343	Observatory
+6f8477bd9e	Radar level
+91c86067aa	Radar +2; raids and horde tides weaker by
+b238bc8c66	Radar maxed; raids and horde tides weaker by
+47ae2c4433	Sanctuary barrier
+40fd6065a7	Opens by itself when your defense isn't enough: tonight's horde is weakened by 40% (12-day cooldown)
+a9c3444710	9-day cooldown
+73cfb18a9e	6-day cooldown
+5648c0d03c	System workshop
+f41142f3ff	Your own strength +2; repairs
+aa943ae20a	Strength +4; repairs
+70197b103a	Strength +6; repairs
+a9f2474a99	Sawmill
+409b2b2a1a	Turns 2 piles of scrap into 1 set of planks every day
+e1533323f8	Furnace
+fdae9a2356	Melts 3 piles of scrap into 1 steel plate every day (burns 1 charcoal or 1 pile of scrap)
+2387a67f41	Cement kiln
+1b1422ecf5	Makes 1 bag of cement every day from 2 piles of scrap and 2 portions of water (needed for Level 4 and up)
+e9e41be4a5	Already at the top level
+99cc24fad3	Can only expand after doomsday
+462d7f8c86	Under construction
+d3ea467872	Requires:
+b67dd9e396	Missing
+392403d9e1	∅
+631bf8f4a9	Not enough points (need
+7f57d84162	)
+5818434fa1	, 
+e6dcb289bb	· choose one
+e44aea9104	The System: "Which way do you want to expand at this level? You can't change it once chosen."
+4f066c2140	Expand to
+7324f00a39	Project:
+97d7c082c4	Cost:
+b8ddf99ac0	∅
+20774fa608	points
+ad0568d02e	Construction:
+8ce7a0a0a9	days (teammates on "Help expand" speed it up).
+479503b0ef	The walls are open during construction: defense -20%, noise +1.
+e132f6c444	Start
+bbf5877506	"
+33258d7ff4	"
+37da44313b	[System · Shelter expansion]
+2f69a0b097	Request accepted. Target:
+0240dec8b0	.
+88638add03	Expected to finish in
+9a136662df	days.
+bb3ed8a2bc	Watch your defenses while it's under construction.
+7f9d2fbde0	The System started expanding the shelter
+39e9aa294c	 (
+405cb3d6be	days).
+a2de11be3b	(The System's voice pauses: "...the host has now survived longer than the previous sample.")
+00abb6705c	("Sample #0427 record updated. Observation continues.")
+f2e4b4ebcd	("You ask why I help you? ...Because you haven't given up yet.")
+377da709d9	("The last level. There is nowhere safer than this in the whole city now.")
+ee64666e7c	The shelter is now
+652e2d2b0a	! Facility slots
+294f6f534b	; defense cap, storage and beds all went up, plus one more System space slot.
+17d911441e	Shelter upgraded
+2dec8e1e20	 (
+658ee1bc83	teammate(s) helping)
+dca03704f8	Expansion progress
+4549517c4c	days
+83d790a390	.
+41c4fb2ba5	Can only open spaces after doomsday
+1d1716845e	No free space slot (upgrade the shelter for another)
+27f3041517	[System space ·
+330ac80416	[System space opened:
+c905002416	]
+0218cab012	The air rippled like water, and a door only you can see appeared in the wall.
+bacbbaa376	reached
+154b7411e3	is open
+db592d6827	System space "
+e1c7fe8ff3	"
+a20265088f	:
+d8a6d12a40	Planks
+b2989716e2	Steel
+b67c382927	Cement
+251d198920	Production:
+b6371e45fb	.
+f2835314fe	The shelter is too big to maintain on this much scrap (needs
+5c177eee83	a day); the walls are slowly falling apart.
+b1722aa4ee	Facility slots full (
+52f464c215	)
+4445a5559a	The sanctuary barrier opened: an invisible membrane closed over the whole base, and the horde hit it like wading into mud. (Tonight's horde is 40% weaker)
+669c92d716	Destroyed
+09aa6eeb1f	Quest
+20fb5c5581	· leader
+9aa68f8d4b	Relations
+25679d413a	Strength
+1d78392e3d	You haven't met any factions yet. In a few days, people will start to surface around the city.
+a505de6ec7	Factions in the city
+3ba67026ef	Nine factions exist side by side and fight over territory. "Friendly" gets you better quests, "Allied" gets you half as much again in trades; get on their bad side and they'll steal from you at night. Tap a faction to deal with them.
+cbcfaa39ab	The System can expand your shelter level by level. Each level raises facility slots, the defense cap, storage, beds and the materials yard, and adds a System space slot.
+d65a801474	's direction:
+8e4226e6db	.
+75d0f82a76	Start
+5c54572809	Choose one
+6224a381c5	Slots
+044996679b	· defense cap
+7d35d9e829	· storage
+b394080c75	· beds
+7e9780a9a0	Expanding
+8ff7a05a75	Progress
+d3d10824d6	days. Teammates on "Help expand" speed it up. Defense is 20% lower during construction.
+6b8275b802	· requires:
+4069e09d6d	· upkeep:
+9ccf67acc2	Expand to
+7c32820b77	Cost:
+bc50b1c9c5	points
+a626d813f8	Construction:
+eefe83a855	days
+86b183bbb9	Upgrade
+1e4529ca23	Open
+138b615302	:
+266ad3c39f	points
+15493a1b72	Maxed
+7547375b83	System spaces
+d1ad19f518	space slots · only you can enter
+b6785df5fa	· 🏗️ expanding
+cf9ed22cc3	· apply to expand under "🏰 Shelter"
+8ce69fb6bf	Facilities
+f117d8bb47	Shelter
+3dea41d003	[Shelter levels · System spaces]
+ddd44633f5	· Base page "🏰 Shelter": spend materials, cores and points to have the System expand your shelter from Level 1 to
+7161a70f46	· Each level raises facility slots, the defense cap, storage, beds and the materials yard; each kind of shelter expands in its own direction, with a choice at Level 3 and Level 5
+ed87e5c46a	· Each level adds a System space slot: dimensional vault, spirit spring, spirit field, time hut, training ground, observatory, sanctuary barrier, system workshop — you can only open some of them
+5fa0ce0e90	· Defense drops during construction, and a bigger shelter needs upkeep (scrap every day)
+29ac1900e6	· The sawmill, furnace and cement kiln turn scrap into planks, steel and cement every day
+777259ea23	[Factions]
+a52681af68	· Action "Factions" or the faction markers on the radar: nine factions exist side by side, fight each other, and some get wiped out
+8e67e58adb	· Take quests, trade, give gifts, pay tribute, or raid their bases; help one side and its rivals will resent you
+d2c31d0056	· Factions on bad terms will steal from you at night; get close enough and their people become your allies
+f72fb08d4e	Help expand
+65c781bcf0	Help the System expand the shelter: each person shortens the job by half a day per day
+c2644cda43	No expansion under way (apply on the Base page under "Shelter")

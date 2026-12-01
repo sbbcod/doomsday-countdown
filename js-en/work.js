@@ -18,6 +18,7 @@
   // ======================= 数据 =======================
   D.JOBS = {
     build:  { name: 'Construction', icon: '🏗️', tired: 20, desc: 'Tap "Assign" on a facility in the Base page to start: materials are paid up front, more hands build faster' },
+    shup:   { name: 'Help expand', icon: '🏰', tired: 22, desc: 'Help the System expand the shelter: each person shortens the job by half a day per day' },
     farm:   { name: 'Farming', icon: '🌱', tired: 12, desc: 'Seedlings ripen sooner; once ripe, each worker brings in 1 more vegetable a day (a Farmer 2). Up to 2 people per farm level' },
     forage: { name: 'Forage nearby', icon: '🎒', tired: 25, desc: 'Search the surrounding streets: bring back a little food, water or building material. They may get hurt, and the more you search, the less is left nearby' },
     trip:   { name: 'Expedition', icon: '🚶', tired: 30, desc: 'Spend two days at a faraway scavenge site, carrying 2 rations each: far more loot than your own trips, but they\'re not home to defend those two nights' },
@@ -28,7 +29,7 @@
     guard:  { name: 'Lookout', icon: '🔭', tired: 18, desc: 'Defense bonus tonight (the first 3 count fully, any more count half)' },
     rest:   { name: 'Rest', icon: '🛏️', tired: -30, desc: 'Health +4, fatigue -30' },
   };
-  const ORDER = ['build', 'farm', 'forage', 'salvage', 'trip', 'fort', 'fix', 'clean', 'guard', 'rest'];
+  const ORDER = ['build', 'shup', 'farm', 'forage', 'salvage', 'trip', 'fort', 'fix', 'clean', 'guard', 'rest'];
   D.SKILL_NAMES = { cook: 'Cook', handy: 'Handyman', mechanic: 'Mechanic', medic: 'Medic', soldier: 'Veteran', tech: 'Technician', farmer: 'Farmer' };
   D.SKILL_ICONS = { cook: '🍳', handy: '🔨', mechanic: '🔧', medic: '🩺', soldier: '🎖️', tech: '📡', farmer: '🌾' };
   // 你自己的职业也算懂行
@@ -87,6 +88,7 @@
       if (j === 'rest') return null;
       if (m.hp < m.hpMax * 0.25) return 'Too badly hurt — can only rest';
       if (j === 'build' && !Object.keys(s.projects || {}).length) return 'First tap "Assign" on a facility in the Base page';
+      if (j === 'shup' && !s.shBuild) return 'No expansion under way (apply on the Base page under "Shelter")';
       if (j === 'farm' && !s.farm) return 'No farm yet (action "Clear a vegetable patch")';
       if ((j === 'forage' || j === 'trip') && m.infected) return 'Infected wound — can\'t go out';
       if ((j === 'forage' || j === 'trip') && !(m.combat > 0)) return 'Too weak — going out would be suicide';
@@ -263,6 +265,8 @@
         if (p.done >= p.need) { this.log(`🏗️ ${names(L)} finished the ${F.name}.`, 'good'); this.finishBuild(k); }
         else this.log(`🏗️ ${names(L)} worked on the ${F.name} (${p.done}/${p.need}).`, 'dim');
       });
+      // 协助扩建（进度在早上结算）
+      W('shup').forEach(m => { if (!s.shBuild) { m.work = null; return; } ready(m); });
       // 种地
       const fm = W('farm');
       if (fm.length && !s.farm) fm.forEach(m => { m.work = null; });

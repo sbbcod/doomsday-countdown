@@ -1097,7 +1097,7 @@
       hid.forEach(m => { this.log(`🐭 ${m.name} hid in the wardrobe and didn't come out all night.`, 'bad'); if (this.reveal) this.reveal(m); m.hide = 0; });
       // 晶核：巨尸、变异体的脑子里才有
       const kb = r.killsBy || {};
-      const cores = Math.round((kb.brute || 0) * 0.35 + (kb.mutant || 0) * 1 + (tide && r.win ? 1 : 0) - 0.2 + Math.random() * 0.4);
+      const cores = Math.round((kb.brute || 0) * 0.2 + (kb.mutant || 0) * 0.6 + (tide && r.win ? 1 : 0) - 0.2 + Math.random() * 0.4);
       if (cores > 0 && this.gainCores) this.gainCores(cores, 'Dug out of the pile of bodies at dawn');
       const c2 = Math.round((kb.mutant || 0) * 0.25 - 0.3 + Math.random() * 0.5);
       if (c2 > 0 && this.gainCores) this.gainCores(c2, 'from a mutant\'s brain', 2);
