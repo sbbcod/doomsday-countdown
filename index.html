@@ -9,7 +9,7 @@
 <!-- 字体异步加载：连不上 Google（比如国内）时不会白屏，直接用系统字体 -->
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=ZCOOL+QingKe+HuangYou&family=Share+Tech+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=ZCOOL+QingKe+HuangYou&family=Share+Tech+Mono&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="style.css?v=40">
 </head>
 <body>
 
@@ -27,6 +27,7 @@
       <label for="player-name">宿主姓名</label>
       <input id="player-name" maxlength="6" value="陈默" autocomplete="off">
       <select id="player-gender" aria-label="性别"><option value="m">男</option><option value="f">女</option><option value="x">不说</option></select>
+      <select id="player-diff" aria-label="难度"><option value="story">剧情</option><option value="normal" selected>普通</option><option value="hard">困难</option><option value="nightmare">噩梦</option></select>
     </div>
     <div class="title-buttons">
       <button id="btn-continue" class="btn btn-primary" hidden>继续游戏</button>
@@ -128,7 +129,7 @@
 <!-- 语言：网址 ?lang=en|zh > 上次在游戏里选的 > 已有存档就跟存档 > 浏览器语言。英文版读 js-en/（node tools/i18n.js build 生成） -->
 <script>
 (function () {
-  var V = '39', q = {}, ls = null;
+  var V = '40', q = {}, ls = null;
   try { ls = window.localStorage; } catch (e) { ls = null; }
   try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) { q = {}; }
   var get = function (k) { try { return ls ? ls.getItem(k) : null; } catch (e) { return null; } };
@@ -142,7 +143,7 @@
   var dir = L === 'en' ? 'js-en/' : 'js/', files = [];
   if (L === 'en') files.push('js-en/i18n-html.js');
   if (saveLang && saveLang !== L) files.push('js-en/i18n-dict.js');
-  ['data', 'origins', 'events', 'people', 'battle', 'engine', 'social', 'longgame', 'base', 'work', 'threat', 'shelter', 'faction', 'bond', 'story', 'bond2', 'audio', 'icons', 'art', 'td', 'room', 'radar', 'lang', 'ui']
+  ['data', 'origins', 'events', 'people', 'battle', 'engine', 'social', 'longgame', 'base', 'work', 'threat', 'shelter', 'faction', 'bond', 'story', 'bond2', 'final', 'audio', 'icons', 'art', 'td', 'room', 'radar', 'lang', 'ui']
     .forEach(function (f) { files.push(dir + f + '.js'); });
   document.write(files.map(function (f) { return '<script src="' + f + '?v=' + V + '"><\/script>'; }).join(''));
 })();

@@ -947,7 +947,7 @@
       if (this.coreTip) await this.coreTip();
       if (s.sDay === 15 && !s.flags.baseHint) {
         s.flags.baseHint = true;
-        await this.sys('隐藏任务已解锁：【建立幸存者基地】\n\n第 100 天时满足：\n◆ 队员 ≥ 6 人\n◆ 菜地 ≥ 2 级\n◆ 据点建筑 ≥ 3 座（「据点建设」）\n◆ 防御 ≥ 200\n\n即可选择留下，成为一方领袖。\n\n（这个末日有 17 种结局。标题画面的「结局图鉴」里能看到提示。）');
+        await this.sys('隐藏任务已解锁：【建立幸存者基地】\n\n第 100 天时满足：\n◆ 队员 ≥ 6 人\n◆ 菜地 ≥ 2 级\n◆ 据点建筑 ≥ 3 座（「据点建设」）\n◆ 防御 ≥ 200\n\n即可选择留下，成为一方领袖。\n\n（这个末日有 18 种结局。标题画面的「结局图鉴」里能看到提示。）');
       }
       // 剧情 / 随机事件
       const sc = EV.find(e => e.phase === 'survival' && e.at === s.sDay && !s.seen[e.id] && (!e.cond || e.cond(s, this)));

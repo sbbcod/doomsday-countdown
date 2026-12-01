@@ -1217,3 +1217,9 @@ html[lang=en] .gcard-front .cat { letter-spacing: .5px; }
 .doc:hover { border-color: var(--amber); }
 .doc.off { background: var(--panel2); border: 1px dashed #333; color: #555; cursor: default; padding: 5px 8px; border-radius: 6px; font-size: 12.5px; }
 .pf-sec small { font-weight: 400; color: var(--dim); font-size: 12px; margin-left: 8px; }
+
+/* v34：难度、尾声 */
+#player-diff { background: #111418; color: var(--text); border: 1px solid #3a414c; border-radius: 6px; padding: 6px 8px; font-size: 14px; }
+.e-epi { text-align: left; margin: 10px auto; max-width: 560px; background: #15181e; border: 1px solid #2a2f38; border-radius: 8px; padding: 10px 14px; font-size: 13.5px; line-height: 1.7; color: #d6d9de; }
+.e-epi b { display: block; color: var(--amber); margin-bottom: 4px; }
+@media (max-width: 860px) { .title-name { flex-wrap: wrap; } }

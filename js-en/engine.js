@@ -947,7 +947,7 @@
       if (this.coreTip) await this.coreTip();
       if (s.sDay === 15 && !s.flags.baseHint) {
         s.flags.baseHint = true;
-        await this.sys('Hidden quest unlocked: [Build a survivor base]\n\nOn day 100, if you have:\n◆ 6+ teammates\n◆ Vegetable plot level 2+\n◆ 3+ base buildings ("Base building")\n◆ Defense ≥ 200\n\nyou can choose to stay and become a leader.\n\n(This apocalypse has 17 endings. The "Ending Gallery" on the title screen has hints.)');
+        await this.sys('Hidden quest unlocked: [Build a survivor base]\n\nOn day 100, if you have:\n◆ 6+ teammates\n◆ Vegetable plot level 2+\n◆ 3+ base buildings ("Base building")\n◆ Defense ≥ 200\n\nyou can choose to stay and become a leader.\n\n(This apocalypse has 18 endings. Check the "Ending gallery" on the title screen for hints.)');
       }
       // 剧情 / 随机事件
       const sc = EV.find(e => e.phase === 'survival' && e.at === s.sDay && !s.seen[e.id] && (!e.cond || e.cond(s, this)));

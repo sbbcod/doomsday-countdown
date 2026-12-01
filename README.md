@@ -67,6 +67,7 @@ The game saves to `localStorage` after every action (title screen shows 继续�
 | `js/bond.js` | Bonds (Rank 1–10 with a scene and dialogue choices per rank, an ability every two ranks, romance at Rank 8 and love-triangle drama), five social stats that gate some ranks, quiet-night invitation notes, per-teammate stress and breakdowns, and the two new teammates Shen Ye and Tang Tang |
 | `js/story.js` | Storylines for the Black Tiger Gang, the Iron Guard, the New Era Cult and the safe zone; human raids (stances: hold, ambush, negotiate, hand over) with kidnappings and rescues; six new recruits plus A-Biao, Lily and Nightingale through the story; 20 collectible documents; playing both sides; a 10-person team cap |
 | `js/bond2.js` | Three more bonds: Bai Lu (vet, romance), Wen Lan (Iron Guard medic, romance, may defect at Rank 8) and A-Mu (deaf mechanic) |
+| `js/final.js` | Four difficulty levels, zombie evolution per act (climbers, spitters, screamers), illness and injuries, teammate fights, per-act chapter goals, the ending epilogue, and the new ending "The Rest of Our Lives" |
 | `js/lang.js` | Language switch (🌐 button on the title screen and in the menu), English page text, converting a save's names / weather / tasks when the language changes |
 | `js/ui.js` | Rendering, typewriter text, popups, shop / profile / stock / calendar dialogs, room menus, save/load |
 | `js/radar.js` | The green sweeping radar (canvas): sites, hordes, life signals, airdrops, gang base, disaster fronts — click a blip to go there |
@@ -91,7 +92,7 @@ node doomsday/tools/sim.js 150 random   # random actions in prep
 node doomsday/tools/sim.js 150 lazy     # only works and buys some food
 ```
 
-Current results (100 days): the planner bot (plays like a careful human: uses room actions, talks to teammates, gives teammates jobs, clears map threats it can safely beat, upgrades the shelter, opens System spaces and works with factions) reaches day 100 in about 90% of runs after the story update (a final difficulty pass is planned); with `NOSHELTER=1` (no shelter levels, spaces or factions) noticeably less. Random play rarely gets past day 25; lazy play dies in the first week.
+Current results (100 days): the planner bot (plays like a careful human: uses room actions, talks to teammates, gives teammates jobs, clears map threats it can safely beat, upgrades the shelter, opens System spaces and works with factions) reaches day 100 in about 60% of runs on Normal (Story about 98%, Hard about 38%, Nightmare about 19%; run with `DIFF=story|hard|nightmare`); with `NOSHELTER=1` (no shelter levels, spaces or factions) noticeably less. Random play rarely gets past day 25; lazy play dies in the first week.
 
 Extra switches: `NOWORK=1` turns off teammate jobs in the bots; `NOCLEAR=1` stops the bots clearing map threats; `NOSHELTER=1` stops the planner using shelter levels, spaces and factions; `TRACEB=all` prints every night battle; `NOJOB=forage,trip` stops the planner using particular jobs (to see what each one is worth); `JSDIR=js-en` runs the English build; `SAVEAT=40 SAVEOUT=save.json` writes a mid-game save and stops; `LOADFROM=save.json` continues from a save (converting it to the current language first); `DUMPSTR=1` lists save fields that still hold Chinese text (`DUMPSTR=en` for English).
 

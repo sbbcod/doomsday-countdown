@@ -9,7 +9,7 @@ const ctx = { console, Math, JSON, Promise, setTimeout };
 ctx.globalThis = ctx;
 if (/en/.test(process.env.JSDIR || '')) ctx.GAME_LANG = 'en';
 vm.createContext(ctx);
-for (const f of ['data.js', 'origins.js', 'events.js', 'people.js', 'battle.js', 'engine.js', 'social.js', 'longgame.js', 'base.js', 'work.js', 'threat.js', 'shelter.js', 'faction.js', 'bond.js', 'story.js', 'bond2.js'].filter(f => !(process.env.NOBASE && ['base.js', 'work.js', 'threat.js', 'shelter.js', 'faction.js', 'bond.js', 'story.js', 'bond2.js'].indexOf(f) >= 0))) {
+for (const f of ['data.js', 'origins.js', 'events.js', 'people.js', 'battle.js', 'engine.js', 'social.js', 'longgame.js', 'base.js', 'work.js', 'threat.js', 'shelter.js', 'faction.js', 'bond.js', 'story.js', 'bond2.js', 'final.js'].filter(f => !(process.env.NOBASE && ['base.js', 'work.js', 'threat.js', 'shelter.js', 'faction.js', 'bond.js', 'story.js', 'bond2.js', 'final.js'].indexOf(f) >= 0))) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', process.env.JSDIR || 'js', f), 'utf8'), ctx, { filename: f });
 }
 // 存档跨语言测试：SAVEAT=天数 SAVEOUT=文件 存下中途的存档；LOADFROM=文件 读档接着玩（会先按当前语言转换）
@@ -55,6 +55,7 @@ function makeIO(g) {
       if (/ · 交易$/.test(o.title)) { const ok = o.options.map((x, i) => (x.disabled || i === o.options.length - 1 ? -1 : i)).filter(i => i >= 0); return Promise.resolve(ok.length ? ok[Math.floor(Math.random() * ok.length)] : o.options.length - 1); }
       if (/^🔫 /.test(o.title)) { const ok = o.options.map((x, i) => (x.disabled ? -1 : i)).filter(i => i >= 0); return Promise.resolve(BOT === 'random' ? ok[Math.floor(Math.random() * ok.length)] : (ok.indexOf(1) >= 0 ? 1 : 0)); }
       if (/^营救/.test(o.title)) { const ok = o.options.map((x, i) => (x.disabled ? -1 : i)).filter(i => i >= 0); return Promise.resolve(BOT === 'random' ? ok[Math.floor(Math.random() * ok.length)] : (ok.indexOf(1) >= 0 ? 1 : ok[0])); }
+      if (o.title === '吵起来了') return Promise.resolve(BOT === 'random' ? Math.floor(Math.random() * 3) : 0);
       if (o.title === '共度时光') { const ok = o.options.map((x, i) => (x.disabled || i === o.options.length - 1 ? -1 : i)).filter(i => i >= 0); return Promise.resolve(ok.length ? (BOT === 'random' ? ok[Math.floor(Math.random() * ok.length)] : ok[0]) : o.options.length - 1); }
       if (/ · Rank \d+$/.test(o.title) || o.title === '今晚的约定' || o.title === '修罗场' || o.title === '崩溃') { const ok = o.options.map((x, i) => (x.disabled ? -1 : i)).filter(i => i >= 0); return Promise.resolve(BOT === 'random' ? ok[Math.floor(Math.random() * ok.length)] : ok[0]); }
       if (/^清剿 · /.test(o.title)) { const i = o.options.findIndex(x => /（(稳赢|有把握)）/.test(x.desc || '')); return Promise.resolve(i >= 0 ? i : o.options.length - 1); }
@@ -253,6 +254,7 @@ async function playOne() {
     ctx.GameLang.fixSave(st); g.load(st);
   } else {
     g.newGame('测试', process.env.NOORIGIN ? null : { job: O.draw('job'), bg: O.draw('bg'), trait: O.draw('trait') });
+    if (process.env.DIFF) g.s.diff = process.env.DIFF;
     await g.intro();
   }
   let guard = 0;
