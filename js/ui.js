@@ -493,9 +493,27 @@
       const p = engine.defenseParts();
       html += `<div class="task" style="color:#f1d6a8"><span>🛡️ 防御 ${engine.defense()}（建筑 ${p.base + p.build} · 铁丝网 ${p.wire} · 人员 ${p.people} · 照明 ${p.light}${p.extra ? ` · 其他 ${p.extra}` : ''}）</span><span class="rw">今晚 ${engine.nightLabel ? engine.nightLabel() : ''}${s.perks.radar ? ` 🧟${s.tonight}` : ''}</span></div>`;
     }
+    // 手机上折叠成一行摘要，点开看全部
+    if (html) {
+      const sum = [];
+      if (s.phase === 'prep' && s.tasks.length) sum.push(`任务 ${s.tasks.filter(x => x.done).length}/${s.tasks.length}`);
+      if (s.phase === 'survival' && s.sTask) sum.push('系统任务 1 项');
+      if (s.phase === 'survival' && engine.goalState) { const G = engine.goalState(); if (G.length) sum.push(`目标 ${G.filter(g => g.done).length}/${G.length}`); }
+      if (s.phase === 'survival') sum.push(`🛡️${engine.defense()}`, `今晚 ${engine.nightLabel ? engine.nightLabel() : ''}`);
+      html = `<button class="tasks-bar" type="button" data-tasks-toggle="1"><span>📋 ${esc(sum.join(' · '))}</span><b>${tasksOpen ? '收起 ▴' : '展开 ▾'}</b></button><div class="tasks-body">${html}</div>`;
+    }
     $('tasks').innerHTML = html;
+    $('tasks').classList.toggle('collapsed', !tasksOpen);
     $('tasks').hidden = !html || centerTab !== 'story';
   }
+  let tasksOpen = false;
+  try { tasksOpen = localStorage.getItem('doomsday_tasks_open') === '1'; } catch (e) { tasksOpen = false; }
+  $('tasks').addEventListener('click', e => {
+    if (!e.target.closest('[data-tasks-toggle]')) return;
+    tasksOpen = !tasksOpen; A.play('click');
+    try { localStorage.setItem('doomsday_tasks_open', tasksOpen ? '1' : '0'); } catch (e) { /* 存不了就算了 */ }
+    renderTasks();
+  });
 
   // ---------------- 仓库管理 ----------------
   let invCat = 'all', invSort = 'cat';

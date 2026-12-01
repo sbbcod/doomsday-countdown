@@ -1223,3 +1223,14 @@ html[lang=en] .gcard-front .cat { letter-spacing: .5px; }
 .e-epi { text-align: left; margin: 10px auto; max-width: 560px; background: #15181e; border: 1px solid #2a2f38; border-radius: 8px; padding: 10px 14px; font-size: 13.5px; line-height: 1.7; color: #d6d9de; }
 .e-epi b { display: block; color: var(--amber); margin-bottom: 4px; }
 @media (max-width: 860px) { .title-name { flex-wrap: wrap; } }
+
+/* v35：手机上任务栏折叠 */
+.tasks-bar { display: none; }
+@media (max-width: 860px) {
+  .tasks-bar { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; background: transparent; border: 0; color: #b9d8ef; font-size: 13px; padding: 2px 0; cursor: pointer; text-align: left; }
+  .tasks-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .tasks-bar b { color: var(--blue); font-weight: 400; font-size: 12px; white-space: nowrap; }
+  #tasks.collapsed .tasks-body { display: none; }
+  #tasks.collapsed { padding-bottom: 4px; margin-bottom: 6px; }
+  .tasks-body { margin-top: 4px; }
+}

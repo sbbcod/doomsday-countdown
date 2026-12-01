@@ -468,9 +468,27 @@
       const p = engine.defenseParts();
       html += `<div class="task" style="color:#f1d6a8"><span>🛡️ Defense ${engine.defense()} (structures ${p.base + p.build} · wire ${p.wire} · people ${p.people} · lighting ${p.light}${p.extra ? ` · other ${p.extra}` : ''})</span><span class="rw">Tonight ${engine.nightLabel ? engine.nightLabel() : ''}${s.perks.radar ? ` 🧟${s.tonight}` : ''}</span></div>`;
     }
+    // 手机上折叠成一行摘要，点开看全部
+    if (html) {
+      const sum = [];
+      if (s.phase === 'prep' && s.tasks.length) sum.push(`Tasks ${s.tasks.filter(x => x.done).length}/${s.tasks.length}`);
+      if (s.phase === 'survival' && s.sTask) sum.push('1 System quest');
+      if (s.phase === 'survival' && engine.goalState) { const G = engine.goalState(); if (G.length) sum.push(`Goals ${G.filter(g => g.done).length}/${G.length}`); }
+      if (s.phase === 'survival') sum.push(`🛡️${engine.defense()}`, `Tonight ${engine.nightLabel ? engine.nightLabel() : ''}`);
+      html = `<button class="tasks-bar" type="button" data-tasks-toggle="1"><span>📋 ${esc(sum.join(' · '))}</span><b>${tasksOpen ? 'Hide ▴' : 'Show ▾'}</b></button><div class="tasks-body">${html}</div>`;
+    }
     $('tasks').innerHTML = html;
+    $('tasks').classList.toggle('collapsed', !tasksOpen);
     $('tasks').hidden = !html || centerTab !== 'story';
   }
+  let tasksOpen = false;
+  try { tasksOpen = localStorage.getItem('doomsday_tasks_open') === '1'; } catch (e) { tasksOpen = false; }
+  $('tasks').addEventListener('click', e => {
+    if (!e.target.closest('[data-tasks-toggle]')) return;
+    tasksOpen = !tasksOpen; A.play('click');
+    try { localStorage.setItem('doomsday_tasks_open', tasksOpen ? '1' : '0'); } catch (e) { /* 存不了就算了 */ }
+    renderTasks();
+  });
 
   // ---------------- 仓库管理 ----------------
   let invCat = 'all', invSort = 'cat';
