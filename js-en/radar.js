@@ -24,6 +24,7 @@
     rescue:  { color: '#6fc0ff', name: 'Rescue point' },
     spy:     { color: '#ff5ad1', name: 'Suspicious signal' },
     front:   { color: '#ffb547', name: 'Disaster front' },
+    threat:  { color: '#ff6a3d', name: 'Threat (can be cleared)' },
   };
 
   const st = { root: null, engine: null, onAct: null, cv: null, ctx: null, raf: 0, data: null, sel: null, hover: null, theta: 0, last: 0, size: 0, drift: {}, pts: [] };

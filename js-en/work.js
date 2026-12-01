@@ -21,13 +21,14 @@
     farm:   { name: 'Farming', icon: '🌱', tired: 12, desc: 'Seedlings ripen sooner; once ripe, each worker brings in 1 more vegetable a day (a Farmer 2). Up to 2 people per farm level' },
     forage: { name: 'Forage nearby', icon: '🎒', tired: 25, desc: 'Search the surrounding streets: bring back a little food, water or building material. They may get hurt, and the more you search, the less is left nearby' },
     trip:   { name: 'Expedition', icon: '🚶', tired: 30, desc: 'Spend two days at a faraway scavenge site, carrying 2 rations each: far more loot than your own trips, but they\'re not home to defend those two nights' },
+    salvage: { name: 'Salvage', icon: '♻️', tired: 20, desc: 'Strip empty houses and wrecked cars nearby: brings back scrap every day (a Handyman gets more); there\'s less to salvage over time' },
     fort:   { name: 'Fortify', icon: '🔨', tired: 15, desc: 'Use 1 set of planks a day to fortify (repairs damage first); with no planks, patch things up by hand' },
     fix:    { name: 'Repairs', icon: '🔧', tired: 10, desc: 'Use 1 box of parts a day to fix the most worn device' },
     clean:  { name: 'Cleaning', icon: '🧹', tired: 10, desc: 'Hygiene +8 (+4 from the second person on)' },
     guard:  { name: 'Lookout', icon: '🔭', tired: 18, desc: 'Defense bonus tonight (the first 3 count fully, any more count half)' },
     rest:   { name: 'Rest', icon: '🛏️', tired: -30, desc: 'Health +4, fatigue -30' },
   };
-  const ORDER = ['build', 'farm', 'forage', 'trip', 'fort', 'fix', 'clean', 'guard', 'rest'];
+  const ORDER = ['build', 'farm', 'forage', 'salvage', 'trip', 'fort', 'fix', 'clean', 'guard', 'rest'];
   D.SKILL_NAMES = { cook: 'Cook', handy: 'Handyman', mechanic: 'Mechanic', medic: 'Medic', soldier: 'Veteran', tech: 'Technician', farmer: 'Farmer' };
   D.SKILL_ICONS = { cook: '🍳', handy: '🔨', mechanic: '🔧', medic: '🩺', soldier: '🎖️', tech: '📡', farmer: '🌾' };
   // 你自己的职业也算懂行
@@ -41,7 +42,7 @@
   };
   Object.keys(D.FAC_SKILL).forEach(k => { if (B[k]) B[k].skill = D.FAC_SKILL[k]; });
   // 拾荒能翻到的：[物品, 权重, 最少, 最多]
-  const FORAGE = [['food', 30, 1, 2], ['water', 22, 1, 2], ['board', 14, 1, 1], ['parts', 8, 1, 1], ['tissue', 6, 1, 1], ['battery', 5, 1, 1], ['wire', 5, 1, 1], ['firewood', 4, 1, 1], ['steel', 3, 1, 1], ['seeds', 3, 1, 1]]
+  const FORAGE = [['food', 30, 1, 2], ['water', 22, 1, 2], ['scrap', 16, 1, 2], ['board', 14, 1, 1], ['parts', 8, 1, 1], ['tissue', 6, 1, 1], ['battery', 5, 1, 1], ['wire', 5, 1, 1], ['firewood', 4, 1, 1], ['steel', 3, 1, 1], ['seeds', 3, 1, 1]]
     .filter(x => x[0] === 'food' || x[0] === 'water' || ITEMS[x[0]]);
   const pickW = L => { let t = L.reduce((a, x) => a + x[1], 0) * Math.random(); for (const x of L) { t -= x[1]; if (t <= 0) return x; } return L[0]; };
 
@@ -307,6 +308,14 @@
           if (inf) m.infected = Math.max(1, m.infected || 0);
           this.log(`🎒 ${m.name} was chased two blocks by zombies while foraging (health -${h}). ${inf ? 'The wound turned black — infected!' : ''}`, 'bad');
         }
+      });
+      // 拆解回收
+      W('salvage').forEach(m => {
+        if (!ready(m)) return;
+        const r = this.ruins ? this.ruins() : 1; const n = Math.max(1, Math.round((rint(1, 2) + (m.skill === 'handy' ? 1 : 0)) * (0.4 + r * 0.8) * (ov ? 1.5 : 1)));
+        const g = this.add('scrap', n); s.ruins = Math.max(0.1, r - 0.04);
+        const b = Math.random() < 0.2 * r ? this.add('board', 1) : 0;
+        this.log(`♻️ ${m.name} salvaged all day: scrap +${g}${b ? ', plus a set of planks' : ''}.`, 'dim');
       });
       // 加固
       W('fort').forEach(m => {

@@ -21,13 +21,14 @@
     farm:   { name: '种地', icon: '🌱', tired: 12, desc: '菜苗提前长成；长成以后每人每天多收 1 份菜（农夫 2 份）。菜地每级最多 2 个人' },
     forage: { name: '附近拾荒', icon: '🎒', tired: 25, desc: '在周围几条街翻找：带回一点食物、水或建材。可能受伤；翻得越多，附近剩的越少' },
     trip:   { name: '远征', icon: '🚶', tired: 30, desc: '去远处的搜刮点待两天，每人带 2 份干粮：收获比你自己去多得多，但这两晚 TA 不在家守夜' },
+    salvage: { name: '拆解回收', icon: '♻️', tired: 20, desc: '在附近拆空房子和废车：每天带回废料（工匠多拆一些），附近能拆的会越来越少' },
     fort:   { name: '加固', icon: '🔨', tired: 15, desc: '每天用 1 套木板加固（先修破损）；没有木板就徒手修补' },
     fix:    { name: '维修', icon: '🔧', tired: 10, desc: '每天用 1 盒零件，修好耐久最低的那件设备' },
     clean:  { name: '打扫', icon: '🧹', tired: 10, desc: '卫生 +8（第二个人起 +4）' },
     guard:  { name: '放哨', icon: '🔭', tired: 18, desc: '今晚防御加成（前 3 个人全算，再多减半）' },
     rest:   { name: '休息', icon: '🛏️', tired: -30, desc: '健康 +4，疲劳 -30' },
   };
-  const ORDER = ['build', 'farm', 'forage', 'trip', 'fort', 'fix', 'clean', 'guard', 'rest'];
+  const ORDER = ['build', 'farm', 'forage', 'salvage', 'trip', 'fort', 'fix', 'clean', 'guard', 'rest'];
   D.SKILL_NAMES = { cook: '厨师', handy: '工匠', mechanic: '机修工', medic: '医生', soldier: '老兵', tech: '技术员', farmer: '农夫' };
   D.SKILL_ICONS = { cook: '🍳', handy: '🔨', mechanic: '🔧', medic: '🩺', soldier: '🎖️', tech: '📡', farmer: '🌾' };
   // 你自己的职业也算懂行
@@ -41,7 +42,7 @@
   };
   Object.keys(D.FAC_SKILL).forEach(k => { if (B[k]) B[k].skill = D.FAC_SKILL[k]; });
   // 拾荒能翻到的：[物品, 权重, 最少, 最多]
-  const FORAGE = [['food', 30, 1, 2], ['water', 22, 1, 2], ['board', 14, 1, 1], ['parts', 8, 1, 1], ['tissue', 6, 1, 1], ['battery', 5, 1, 1], ['wire', 5, 1, 1], ['firewood', 4, 1, 1], ['steel', 3, 1, 1], ['seeds', 3, 1, 1]]
+  const FORAGE = [['food', 30, 1, 2], ['water', 22, 1, 2], ['scrap', 16, 1, 2], ['board', 14, 1, 1], ['parts', 8, 1, 1], ['tissue', 6, 1, 1], ['battery', 5, 1, 1], ['wire', 5, 1, 1], ['firewood', 4, 1, 1], ['steel', 3, 1, 1], ['seeds', 3, 1, 1]]
     .filter(x => x[0] === 'food' || x[0] === 'water' || ITEMS[x[0]]);
   const pickW = L => { let t = L.reduce((a, x) => a + x[1], 0) * Math.random(); for (const x of L) { t -= x[1]; if (t <= 0) return x; } return L[0]; };
 
@@ -307,6 +308,14 @@
           if (inf) m.infected = Math.max(1, m.infected || 0);
           this.log(`🎒 ${m.name}拾荒时被丧尸追了两条街（健康 -${h}）。${inf ? '伤口发黑了——感染了！' : ''}`, 'bad');
         }
+      });
+      // 拆解回收
+      W('salvage').forEach(m => {
+        if (!ready(m)) return;
+        const r = this.ruins ? this.ruins() : 1; const n = Math.max(1, Math.round((rint(1, 2) + (m.skill === 'handy' ? 1 : 0)) * (0.4 + r * 0.8) * (ov ? 1.5 : 1)));
+        const g = this.add('scrap', n); s.ruins = Math.max(0.1, r - 0.04);
+        const b = Math.random() < 0.2 * r ? this.add('board', 1) : 0;
+        this.log(`♻️ ${m.name}拆了一天：废料 +${g}${b ? '，还拆下一套木板' : ''}。`, 'dim');
       });
       // 加固
       W('fort').forEach(m => {

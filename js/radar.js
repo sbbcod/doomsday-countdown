@@ -24,6 +24,7 @@
     rescue:  { color: '#6fc0ff', name: '救援点' },
     spy:     { color: '#ff5ad1', name: '可疑信号' },
     front:   { color: '#ffb547', name: '天灾前锋' },
+    threat:  { color: '#ff6a3d', name: '威胁（可清剿）' },
   };
 
   const st = { root: null, engine: null, onAct: null, cv: null, ctx: null, raf: 0, data: null, sel: null, hover: null, theta: 0, last: 0, size: 0, drift: {}, pts: [] };

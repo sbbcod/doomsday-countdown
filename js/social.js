@@ -299,7 +299,7 @@
     },
     async coreTip() {
       const s = this.s; if (!s.flags.coreTip) return; s.flags.coreTip = false;
-      await this.sys('检测到宿主获得【晶核】。\n\n晶核是丧尸脑中凝结的能量结晶，巨尸和变异体体内最多。\n\n吸收 3 颗即可觉醒异能（系统商城 →「晶核」）。\n用不上的晶核，也可以兑换成积分。');
+      await this.sys('检测到宿主获得【晶核】。\n\n晶核是丧尸脑中凝结的能量结晶，分四阶：⚪一阶、🔵二阶、🟣三阶、🟡四阶。越强的丧尸，晶核阶数越高。\n\n吸收 3 颗一阶晶核即可觉醒异能（系统商城 →「晶核」）；进阶要更高阶的晶核——雷达上的威胁点可以主动出击清剿。\n用不上的晶核，也可以兑换成积分。');
     },
     abilityLv(id) { const a = this.s && this.s.ability; return a && a.id === id ? a.lv : 0; },
     async awaken(id) {

@@ -337,7 +337,7 @@
         } else if (!s.flags.chart && this.chance(0.4)) { s.flags.chart = true; this.log('🗺️ 你在一间渔具店的柜台下面翻出一卷海图，江口往东有一座用红笔圈起来的小岛。', 'good'); }
       }
       if (k === 'nest') {
-        this.gainCores(rint(3, 5), '尸巢的肉壁里');
+        this.gainCores(1, '尸巢的肉壁里', 3); this.gainCores(rint(1, 2), '尸巢的肉壁里', 2);
         if (ok && !s.flags.strain) { s.flags.strain = true; this.log('🧫 你们从尸巢中心割下了一块还在搏动的组织——「原始毒株」。', 'good'); }
       }
       if (k === 'lab' && s.flags.labDone && s.flags.cureLab && !s.flags.strain && (s.cure || 0) >= 40 && ok && this.chance(0.5)) {
@@ -694,7 +694,7 @@
   S('hound_pack', { days: [35, LAST], weight: 2, repeat: true, icon: '🐺', title: '变异犬群',
     text: '一群眼睛发红的变异犬在楼下转了一整夜，到早上还没走。它们比丧尸聪明——会绕到你们背后。',
     options: [
-      { label: '出去清理', desc: '有风险，可能有晶核', run: (s, G) => { if (G.trial(52 + s.sDay * 0.8)) { G.gainCores(1, '领头那只变异犬'); G.points(15, '清理犬群'); } else { G.hurt('player', rint(12, 20), 'zombie'); G.log('你被咬了一口，好在没咬穿防护。', 'bad'); } } },
+      { label: '出去清理', desc: '有风险，可能有晶核', run: (s, G) => { if (G.trial(52 + s.sDay * 0.8)) { G.gainCores(1, '领头那只变异犬', 2); G.points(15, '清理犬群'); } else { G.hurt('player', rint(12, 20), 'zombie'); G.log('你被咬了一口，好在没咬穿防护。', 'bad'); } } },
       { label: '等它们走', desc: '-1 行动点', run: (s, G) => { s.ap = Math.max(0, s.ap - 1); G.log('一上午都不敢开门。', 'dim'); } },
     ] });
   S('spitter', { days: [A4, LAST - 1], weight: 3, icon: '🤮', title: '喷吐者',
@@ -726,7 +726,7 @@
   S('king_scout', { days: [A4 + 2, LAST - 1], weight: 2, repeat: true, icon: '👁️', title: '尸王的斥候',
     text: '雷达上那个巨大的信号又近了一点。今天早上，你在对面楼顶看见了一只蹲着的东西——它在看你们。',
     options: [
-      { label: '主动出击，宰了它', desc: '有风险；成功能拿 2 颗晶核', run: (s, G) => { if (G.trial(70 + s.sDay)) { G.gainCores(2, '斥候的脑袋里'); G.points(30, '猎杀斥候'); } else { G.hurt('player', rint(15, 25), 'zombie'); s.flags.mutantTonight = true; G.log('它跑了。今晚，它会带着同伴回来。', 'bad'); } } },
+      { label: '主动出击，宰了它', desc: '有风险；成功能拿 2 颗晶核', run: (s, G) => { if (G.trial(70 + s.sDay)) { G.gainCores(1, '斥候的脑袋里', 2); G.points(30, '猎杀斥候'); } else { G.hurt('player', rint(15, 25), 'zombie'); s.flags.mutantTonight = true; G.log('它跑了。今晚，它会带着同伴回来。', 'bad'); } } },
       { label: '守好家', desc: '今晚会有变异体', run: (s, G) => { s.flags.mutantTonight = true; G.log('你们把武器擦了又擦。', 'dim'); } },
     ] });
   S('evolve_call', { days: [A4, LAST - 1], weight: 10, icon: '🧬', title: '进化的召唤', cond: s => !!(s.ability && s.ability.lv >= 3),

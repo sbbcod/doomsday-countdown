@@ -337,7 +337,7 @@
         } else if (!s.flags.chart && this.chance(0.4)) { s.flags.chart = true; this.log('🗺️ Under the counter of a fishing tackle shop you find a rolled-up sea chart; east of the river mouth there\'s a small island circled in red.', 'good'); }
       }
       if (k === 'nest') {
-        this.gainCores(rint(3, 5), 'From the Nest\'s fleshy walls');
+        this.gainCores(1, 'From the Nest\'s fleshy walls', 3); this.gainCores(rint(1, 2), 'From the Nest\'s fleshy walls', 2);
         if (ok && !s.flags.strain) { s.flags.strain = true; this.log('🧫 From the heart of the Nest you cut out a piece of tissue that\'s still pulsing — the "Original Strain".', 'good'); }
       }
       if (k === 'lab' && s.flags.labDone && s.flags.cureLab && !s.flags.strain && (s.cure || 0) >= 40 && ok && this.chance(0.5)) {
@@ -694,7 +694,7 @@
   S('hound_pack', { days: [35, LAST], weight: 2, repeat: true, icon: '🐺', title: 'A pack of mutant dogs',
     text: 'A pack of red-eyed mutant dogs circled downstairs all night and still hasn\'t left by morning. They\'re smarter than zombies — they\'ll flank you.',
     options: [
-      { label: 'Go out and clear them', desc: 'Risky, might drop cores', run: (s, G) => { if (G.trial(52 + s.sDay * 0.8)) { G.gainCores(1, 'The lead mutant dog'); G.points(15, 'Cleared the dog pack'); } else { G.hurt('player', rint(12, 20), 'zombie'); G.log('You got bitten, but luckily it didn\'t go through your gear.', 'bad'); } } },
+      { label: 'Go out and clear them', desc: 'Risky, might drop cores', run: (s, G) => { if (G.trial(52 + s.sDay * 0.8)) { G.gainCores(1, 'The lead mutant dog', 2); G.points(15, 'Cleared the dog pack'); } else { G.hurt('player', rint(12, 20), 'zombie'); G.log('You got bitten, but luckily it didn\'t go through your gear.', 'bad'); } } },
       { label: 'Wait for them to leave', desc: '-1 action point', run: (s, G) => { s.ap = Math.max(0, s.ap - 1); G.log('You don\'t dare open the door all morning.', 'dim'); } },
     ] });
   S('spitter', { days: [A4, LAST - 1], weight: 3, icon: '🤮', title: 'Spitter',
@@ -726,7 +726,7 @@
   S('king_scout', { days: [A4 + 2, LAST - 1], weight: 2, repeat: true, icon: '👁️', title: 'The Zombie King\'s scout',
     text: 'The huge signal on the radar has moved a little closer. This morning you saw something crouched on the roof across the street — watching you.',
     options: [
-      { label: 'Strike first and kill it', desc: 'Risky; succeed and you get 2 cores', run: (s, G) => { if (G.trial(70 + s.sDay)) { G.gainCores(2, 'From the scout\'s skull'); G.points(30, 'Hunted the scout'); } else { G.hurt('player', rint(15, 25), 'zombie'); s.flags.mutantTonight = true; G.log('It got away. Tonight it\'ll come back with friends.', 'bad'); } } },
+      { label: 'Strike first and kill it', desc: 'Risky; succeed and you get 2 cores', run: (s, G) => { if (G.trial(70 + s.sDay)) { G.gainCores(1, 'From the scout\'s skull', 2); G.points(30, 'Hunted the scout'); } else { G.hurt('player', rint(15, 25), 'zombie'); s.flags.mutantTonight = true; G.log('It got away. Tonight it\'ll come back with friends.', 'bad'); } } },
       { label: 'Guard the house', desc: 'There will be mutants tonight', run: (s, G) => { s.flags.mutantTonight = true; G.log('You clean your weapons again and again.', 'dim'); } },
     ] });
   S('evolve_call', { days: [A4, LAST - 1], weight: 10, icon: '🧬', title: 'The Call of Evolution', cond: s => !!(s.ability && s.ability.lv >= 3),

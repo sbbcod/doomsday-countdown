@@ -9,7 +9,7 @@
 <!-- 字体异步加载：连不上 Google（比如国内）时不会白屏，直接用系统字体 -->
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=ZCOOL+QingKe+HuangYou&family=Share+Tech+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=ZCOOL+QingKe+HuangYou&family=Share+Tech+Mono&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="style.css?v=36">
 </head>
 <body>
 
@@ -127,7 +127,7 @@
 <!-- 语言：网址 ?lang=en|zh > 上次在游戏里选的 > 已有存档就跟存档 > 浏览器语言。英文版读 js-en/（node tools/i18n.js build 生成） -->
 <script>
 (function () {
-  var V = '35', q = {}, ls = null;
+  var V = '36', q = {}, ls = null;
   try { ls = window.localStorage; } catch (e) { ls = null; }
   try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) { q = {}; }
   var get = function (k) { try { return ls ? ls.getItem(k) : null; } catch (e) { return null; } };
@@ -141,7 +141,7 @@
   var dir = L === 'en' ? 'js-en/' : 'js/', files = [];
   if (L === 'en') files.push('js-en/i18n-html.js');
   if (saveLang && saveLang !== L) files.push('js-en/i18n-dict.js');
-  ['data', 'origins', 'events', 'people', 'battle', 'engine', 'social', 'longgame', 'base', 'work', 'audio', 'icons', 'art', 'td', 'room', 'radar', 'lang', 'ui']
+  ['data', 'origins', 'events', 'people', 'battle', 'engine', 'social', 'longgame', 'base', 'work', 'threat', 'audio', 'icons', 'art', 'td', 'room', 'radar', 'lang', 'ui']
     .forEach(function (f) { files.push(dir + f + '.js'); });
   document.write(files.map(function (f) { return '<script src="' + f + '?v=' + V + '"><\/script>'; }).join(''));
 })();

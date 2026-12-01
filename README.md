@@ -61,6 +61,7 @@ The game saves to `localStorage` after every action (title screen shows 继续�
 | `js/longgame.js` | The 100-day, four-act structure (崩塌 / 秩序 / 寒冬 / 进化): base buildings, workshop crafting, the barter market, vaccine research, allies, karma, the boat, extra disasters, the Zombie King's final night, 17 endings with a cross-run ending gallery, and ~45 events for days 26–100 |
 | `js/base.js` | The shelter and supply layer: 40+ facilities (categories, base levels 藏身处→城寨, shelter-specific builds), beds, isolation room, secret stash, prison, noise / smell / hygiene, fresh food with spoilage plus smoking / pickling / ice cellar, equipment and weapon durability with spare parts and repairs, a supply ledger, reserve / lock rules, eating rules, and the one-tap daily routine |
 | `js/work.js` | Teammate jobs (分工): each teammate takes a daily job (construction, farming, foraging nearby, two-day expeditions, fortifying, repairs, cleaning, lookout, rest) settled before nightfall; fatigue and rotation; build projects that workers finish over several days; skill-locked facilities (medic, mechanic, technician…; the player's own job card counts); the 督工 (supervise) action |
+| `js/threat.js` | Threats and materials: four core tiers, the night rhythm (quiet nights / stragglers / raids / horde tides), map threats you can attack with a squad (wandering hordes, zombie dens, mutant lairs, the Zombie King's outpost), scrap and salvaging ruins, processing scrap into materials, recycling, dismantling facilities and home upgrades, the materials yard, and "where to find it" hints |
 | `js/lang.js` | Language switch (🌐 button on the title screen and in the menu), English page text, converting a save's names / weather / tasks when the language changes |
 | `js/ui.js` | Rendering, typewriter text, popups, shop / profile / stock / calendar dialogs, room menus, save/load |
 | `js/radar.js` | The green sweeping radar (canvas): sites, hordes, life signals, airdrops, gang base, disaster fronts — click a blip to go there |
@@ -85,9 +86,9 @@ node doomsday/tools/sim.js 150 random   # random actions in prep
 node doomsday/tools/sim.js 150 lazy     # only works and buys some food
 ```
 
-Current results (100 days): the planner bot (plays like a careful human: uses room actions, talks to teammates, gives teammates jobs and rotates them) reaches day 100 in about 88% of runs, mostly with S/A grades; with `NOWORK=1` (no teammate jobs) it is about 70%. Random play rarely gets past day 25; lazy play dies in the first week.
+Current results (100 days, after the threat update): the planner bot (plays like a careful human: uses room actions, talks to teammates, gives teammates jobs and rotates them) reaches day 100 in about 71% of runs (it also clears map threats it can safely beat). Random play rarely gets past day 25; lazy play dies in the first week.
 
-Extra switches: `NOWORK=1` turns off teammate jobs in the bots; `NOJOB=forage,trip` stops the planner using particular jobs (to see what each one is worth); `JSDIR=js-en` runs the English build; `SAVEAT=40 SAVEOUT=save.json` writes a mid-game save and stops; `LOADFROM=save.json` continues from a save (converting it to the current language first); `DUMPSTR=1` lists save fields that still hold Chinese text (`DUMPSTR=en` for English).
+Extra switches: `NOWORK=1` turns off teammate jobs in the bots; `NOCLEAR=1` stops the bots clearing map threats; `TRACEB=all` prints every night battle; `NOJOB=forage,trip` stops the planner using particular jobs (to see what each one is worth); `JSDIR=js-en` runs the English build; `SAVEAT=40 SAVEOUT=save.json` writes a mid-game save and stops; `LOADFROM=save.json` continues from a save (converting it to the current language first); `DUMPSTR=1` lists save fields that still hold Chinese text (`DUMPSTR=en` for English).
 
 ## English version
 

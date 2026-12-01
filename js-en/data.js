@@ -84,6 +84,7 @@
     raincoat:  { gi: 'umbrella', name: 'Raincoat & boots', unit: 'set', icon: '🧥', cat: 'tool', price: 90, space: 1, desc: 'No acid burns when going out in acid rain; one set protects one person.' },
     firewood:  { gi: 'wood-pile', name: 'Charcoal', unit: 'box', icon: '🪵', cat: 'energy', price: 160, space: 1, desc: 'Burn it for heat in deep cold: one box keeps the whole house warm for 2 nights, no power needed.' },
     parts:    { gi: 'toolbox', name: 'Parts', unit: 'box', icon: '⚙️', cat: 'tool', price: 300, space: 1, desc: 'Gears, bearings, wire, screws... everything you need to repair generators, solar panels and weapons.' },
+    scrap:    { gi: 'trash-can', name: 'Scrap', unit: 'pile', icon: '♻️', cat: 'build', price: 60, space: 1, desc: 'Scrap iron, broken wood, bits of wire... collect enough and turn it into planks, steel or parts (tap it to process). Kept in the materials yard, so it takes no warehouse space.' },
     pickle:   { gi: 'bowl-of-rice', name: 'Pickles', unit: 'jar', icon: '🥬', cat: 'food', price: 40, space: 1, food: 4, desc: 'From the pickling jars: 4 food portions, never spoils.' },
     gold:      { gi: 'gold-bar', name: 'Gold bar', unit: 'unit', icon: '🪙', cat: 'misc', price: 30000, space: 1, desc: '50 g per bar. You can\'t eat or drink it after the end, but caravans, the black market and core dealers all accept it.' },
   };
@@ -548,6 +549,8 @@
       desc: 'Tune the shortwave radio and search for outside signals', show: s => has(s, 'radio'), run: (s, G) => G.doRadio() },
     { id: 'drill', group: 'base', name: 'Train a teammate', icon: '🥋', ap: 1, stamina: 20,
       desc: 'One teammate\'s combat +1 (max 5)', req: s => (!s.team.some(m => m.combat < 5) ? 'No one left to train' : null), run: (s, G) => G.doDrill() },
+    { id: 'salvage', group: 'outside', name: 'Salvage ruins', icon: '🏚️', ap: 1, stamina: 20,
+      dyn: (s, G) => ({ desc: `Strip the empty houses and wrecked cars nearby: scrap and planks, with luck steel and parts (salvage left nearby: ${Math.round(G.ruins() * 100)}%)` }), run: (s, G) => G.doSalvage() },
     { id: 'market', group: 'outside', name: 'Black market', icon: '⚖️', ap: 1, stamina: 15,
       desc: 'A barter market in the old freight station: liquor and cigarettes, gold and cores are hard currency', show: s => !!s.flags.marketKnown, run: (s, G) => G.doMarket() },
     { id: 'repairboat', group: 'outside', name: 'Repair the fishing boat', icon: '🔧', ap: 1, stamina: 25,

@@ -217,15 +217,19 @@
     return `<div class="shop-row ${deal ? 'deal' : ''}"><div class="ic sysic">${ic(SHOP_GI[it.id] || 'sparkles')}</div><div class="info"><div class="nm">${esc(it.name)} <span class="pr">${pr} 积分</span>${deal ? ` <s class="ds">${it.price}</s> <span class="tag-deal">今日 7 折</span>` : ''}${cnt}</div><div class="ds">${esc(it.desc)}</div></div><button class="btn btn-sys btn-sm" data-id="${it.id}" ${why ? 'disabled' : ''}>${why ? esc(why) : '兑换'}</button></div>`;
   }
   function coreTab() {
-    const s = engine.s; const cur = s.ability; const AB = D.ABILITIES;
-    let h = `<div class="core-intro">${ic('crystal-growth')}<div>晶核是丧尸脑中凝结的能量结晶，<b>巨尸</b>和<b>变异体</b>体内才有；尸潮夜、危险的搜刮地点、冻僵的尸群里都能挖到。<br>吸收 ${D.ABILITY_COST.join(' / ')} 颗晶核可以觉醒 / 进阶异能。一个人只能觉醒一种。</div></div>`;
+    const s = engine.s; const cur = s.ability; const AB = D.ABILITIES; const CT = D.CORE_TIERS;
+    const need = lv => `${D.ABILITY_COST[lv]} 颗${CT[D.ABILITY_TIER[lv]].icon}${CT[D.ABILITY_TIER[lv]].name}`;
+    let h = `<div class="core-intro">${ic('crystal-growth')}<div>晶核分四阶：⚪一阶（巨尸、普通变异体）、🔵二阶（大尸群的首领、尸窝）、🟣三阶（变异巢穴）、🟡四阶（尸王）。<b>越高阶越要主动去猎杀</b>——雷达上的威胁点「出击清剿」就行。<br>觉醒要 ${need(0)}，进阶 Lv2 要 ${need(1)}，Lv3 要 ${need(2)}。一个人只能觉醒一种。</div></div>`;
+    h += `<div class="core-tiers">${[1, 2, 3, 4].map(k => `<span>${CT[k].icon}${esc(CT[k].name)} <b>${engine.coreCount(k)}</b></span>`).join('')}</div>`;
     h += Object.keys(AB).map(id => {
-      const X = AB[id]; const mine = cur && cur.id === id; const lv = mine ? cur.lv : 0; const cost = D.ABILITY_COST[lv];
-      const why = cur && !mine ? '已觉醒其他异能' : lv >= 3 ? '已满级' : (s.cores || 0) < cost ? `需要 ${cost} 颗晶核` : null;
-      return `<div class="ab-card ${mine ? 'mine' : ''}" style="--ac:${X.color}"><div class="ab-ic">${ic(X.gi)}</div><div class="ab-main"><div class="nm">${X.name}${mine ? ` <span class="lv">Lv${lv}</span>` : ''}</div>${X.desc.map((d, i) => `<div class="ab-lv ${i < lv ? 'got' : ''}">Lv${i + 1}：${esc(d)}</div>`).join('')}</div><button class="btn btn-sys btn-sm" data-awaken="${id}" ${why ? 'disabled' : ''}>${why ? esc(why) : lv ? `进阶（${cost} 颗）` : `觉醒（${cost} 颗）`}</button></div>`;
+      const X = AB[id]; const mine = cur && cur.id === id; const lv = mine ? cur.lv : 0;
+      const why = cur && !mine ? '已觉醒其他异能' : lv >= 3 ? '已满级' : engine.coreCount(D.ABILITY_TIER[lv]) < D.ABILITY_COST[lv] ? `需要 ${need(lv)}` : null;
+      return `<div class="ab-card ${mine ? 'mine' : ''}" style="--ac:${X.color}"><div class="ab-ic">${ic(X.gi)}</div><div class="ab-main"><div class="nm">${X.name}${mine ? ` <span class="lv">Lv${lv}</span>` : ''}</div>${X.desc.map((d, i) => `<div class="ab-lv ${i < lv ? 'got' : ''}">Lv${i + 1}：${esc(d)}</div>`).join('')}</div><button class="btn btn-sys btn-sm" data-awaken="${id}" ${why ? 'disabled' : ''}>${why ? esc(why) : lv ? `进阶（${need(lv)}）` : `觉醒（${need(0)}）`}</button></div>`;
     }).join('');
-    const cn = s.cores || 0;
-    h += `<div class="shop-row core2"><div class="ic sysic">${ic('crystal-shine')}</div><div class="info"><div class="nm">晶核兑换积分 <span class="pr">1 颗 → 8 积分</span></div><div class="ds">用不上的晶核，系统照单全收。现有 ${cn} 颗。</div></div><div class="c2-btns">${[1, 5].map(n => `<button class="btn btn-sys btn-sm" data-c2p="${n}" ${cn < n ? 'disabled' : ''}>×${n}</button>`).join('')}<button class="btn btn-sys btn-sm" data-c2p="${cn}" ${cn < 1 ? 'disabled' : ''}>全部${cn > 1 ? `（+${cn * 8}）` : ''}</button></div></div>`;
+    h += [1, 2, 3, 4].map(k => {
+      const cn = engine.coreCount(k); if (!cn && k > 1) return '';
+      return `<div class="shop-row core2"><div class="ic sysic">${ic('crystal-shine')}</div><div class="info"><div class="nm">${CT[k].icon}${esc(CT[k].name)}兑换积分 <span class="pr">1 颗 → ${CT[k].pts} 积分</span></div><div class="ds">现有 ${cn} 颗。${k > 1 ? `也可以敲碎成 3 颗${esc(CT[k - 1].name)}。` : '用不上的晶核，系统照单全收。'}</div></div><div class="c2-btns">${k > 1 ? `<button class="btn btn-sm" data-cbreak="${k}" ${cn < 1 ? 'disabled' : ''}>敲碎 ×1</button>` : ''}${[1, 5].map(n => `<button class="btn btn-sys btn-sm" data-c2p="${n}" data-tier="${k}" ${cn < n ? 'disabled' : ''}>×${n}</button>`).join('')}<button class="btn btn-sys btn-sm" data-c2p="${cn}" data-tier="${k}" ${cn < 1 ? 'disabled' : ''}>全部${cn > 1 ? `（+${cn * CT[k].pts}）` : ''}</button></div></div>`;
+    }).join('');
     return h;
   }
   // 兑换完重新渲染时保留滚动位置，不用每次都往下拉
@@ -252,7 +256,8 @@
     b.querySelectorAll('[data-tab]').forEach(t => t.addEventListener('click', () => { A.play('click'); openSysShop(t.dataset.tab); }));
     b.querySelectorAll('[data-id]').forEach(btn => btn.addEventListener('click', async () => { const y = shopY(); closeModal(); await engine.buyShop(btn.dataset.id); render(); openSysShop(null, y); }));
     b.querySelectorAll('[data-awaken]').forEach(btn => btn.addEventListener('click', async () => { const y = shopY(); closeModal(); await engine.awaken(btn.dataset.awaken); render(); openSysShop('core', y); }));
-    b.querySelectorAll('[data-c2p]').forEach(btn => btn.addEventListener('click', async () => { const y = shopY(); const n = +btn.dataset.c2p; await engine.coresToPoints(n); A.play('coin'); toast(`兑换 ${n} 颗晶核，积分 +${n * 8}`); render(); openSysShop('core', y); }));
+    b.querySelectorAll('[data-c2p]').forEach(btn => btn.addEventListener('click', async () => { const y = shopY(); const n = +btn.dataset.c2p, k = +btn.dataset.tier || 1; await engine.coresToPoints(n, k); A.play('coin'); toast(`兑换 ${n} 颗${D.CORE_TIERS[k].name}，积分 +${n * D.CORE_TIERS[k].pts}`); render(); openSysShop('core', y); }));
+    b.querySelectorAll('[data-cbreak]').forEach(btn => btn.addEventListener('click', () => { const y = shopY(); A.play('click'); engine.breakCore(+btn.dataset.cbreak); render(); openSysShop('core', y); }));
     const sg = b.querySelector('#sys-signin'); if (sg) sg.onclick = async () => { const y = shopY(); const rr = await engine.signIn(); if (rr) { A.play('coin'); toast('签到成功！'); } render(); openSysShop(null, y); };
     $('sys-close').onclick = closeModal;
   }
@@ -426,8 +431,8 @@
     setStat('st-hp', `${Math.max(0, s.hp)}/${s.hpMax}`, s.hp < s.hpMax * 0.35);
     $('st-morale-wrap').hidden = !surv;
     setStat('st-morale', s.morale, s.morale < 30);
-    $('st-cores-wrap').hidden = !(s.cores || s.ability);
-    setStat('st-cores', s.cores || 0);
+    $('st-cores-wrap').hidden = !((engine.coreAny ? engine.coreAny() : s.cores) || s.ability);
+    setStat('st-cores', engine.coreText ? engine.coreText() : s.cores || 0);
     $('btn-shop').classList.toggle('dot', (s.phase === 'prep' || s.phase === 'survival') && engine.signinState().can);
 
     renderActions(); renderTasks(); renderInventory(); renderShelter(); renderTeam(); renderPerks();
@@ -477,7 +482,7 @@
     }
     if (s.phase === 'survival') {
       const p = engine.defenseParts();
-      html += `<div class="task" style="color:#f1d6a8"><span>🛡️ 防御 ${engine.defense()}（建筑 ${p.base + p.build} · 铁丝网 ${p.wire} · 人员 ${p.people} · 照明 ${p.light}${p.extra ? ` · 其他 ${p.extra}` : ''}）</span><span class="rw">${s.perks.radar ? `今晚 🧟${s.tonight}` : ''}</span></div>`;
+      html += `<div class="task" style="color:#f1d6a8"><span>🛡️ 防御 ${engine.defense()}（建筑 ${p.base + p.build} · 铁丝网 ${p.wire} · 人员 ${p.people} · 照明 ${p.light}${p.extra ? ` · 其他 ${p.extra}` : ''}）</span><span class="rw">今晚 ${engine.nightLabel ? engine.nightLabel() : ''}${s.perks.radar ? ` 🧟${s.tonight}` : ''}</span></div>`;
     }
     $('tasks').innerHTML = html;
     $('tasks').hidden = !html || centerTab !== 'story';
@@ -491,7 +496,7 @@
   function durCls(d) { return d >= 50 ? 'ok' : d >= 20 ? 'mid' : 'low'; }
   function renderInventory() {
     const s = engine.s; const cap = engine.cap(); const used = engine.used();
-    $('cap-text').textContent = `${used} / ${cap} 格`;
+    $('cap-text').textContent = `${used} / ${cap} 格${engine.yardCap && engine.yardUsed() ? ` · 建材堆 ${engine.yardUsed()}/${engine.yardCap()}` : ''}`;
     const fill = $('cap-fill'); fill.style.width = Math.min(100, used / cap * 100) + '%'; fill.classList.toggle('full', used / cap > 0.9);
     const surv = s.phase === 'survival' && engine.supplyOverview;
     if (surv) {
@@ -540,23 +545,26 @@
     return out;
   }
   function openItem(id) {
-    const s = engine.s; const I = ITEMS[id]; if (!I || !s.inv[id]) { closeModal(); return; }
+    const s = engine.s; const I = ITEMS[id]; if (!I) { closeModal(); return; } const have = s.inv[id] || 0;
     const surv = s.phase === 'survival';
     const dur = D.DURABLE && D.DURABLE[id] ? engine.durArr(id) : null;
     const keep = (s.keep && s.keep[id]) || 0; const lock = !!(s.lock && s.lock[id]);
     const stashOn = engine.stashCap && engine.stashCap();
     const why = engine.repairWhy ? engine.repairWhy() : '';
     const uses = itemUses(id);
-    const html = `<div class="sheet-h"><span class="sh-ic" style="--cc:${CAT_COLOR[I.cat]}">${ic(I.gi)}</span><div><b>${esc(I.name)} ×${s.inv[id]}</b><small>${CAT_NAMES[I.cat]} · 每${I.unit}占 ${I.space} 格 · 共 ${s.inv[id] * I.space} 格</small></div></div>
+    const html = `<div class="sheet-h"><span class="sh-ic" style="--cc:${CAT_COLOR[I.cat]}">${ic(I.gi)}</span><div><b>${esc(I.name)} ×${have}</b><small>${CAT_NAMES[I.cat]} · 每${I.unit}占 ${I.space} 格${(D.MATERIALS || []).indexOf(id) >= 0 ? ' · 放建材堆放区' : ` · 共 ${have * I.space} 格`}</small></div></div>
       <div class="sheet-ds">${esc(I.desc)}</div>
       ${dur ? `<div class="sheet-sec">耐久</div><div class="dur-list">${dur.map((d, i) => `<div class="dur-row"><span>#${i + 1}</span><span class="dur big ${durCls(d)}"><i style="width:${Math.max(3, d)}%"></i></span><b>${Math.round(d)}%</b></div>`).join('')}</div>
         <div class="sheet-tip">低于 50% 效率下降，低于 20% 随时会坏，到 0 就彻底坏了。</div>
         ${surv ? (dur[dur.length - 1] >= 100 ? '<div class="sheet-tip">✅ 全都是满耐久。</div>' : `<button class="btn btn-sys sheet-btn" data-it="repair" ${why ? 'disabled' : ''}>🔧 修最破的那件（零件 -1，体力 -10，+${engine.repairAmt()}%）${why ? ` · ${why}` : ''}</button>`) : ''}` : ''}
+      ${engine.whereToGet ? (w => w.length ? `<div class="sheet-sec">去哪找</div><div class="sheet-uses">${w.map(u => `<div>${esc(u)}</div>`).join('')}</div>` : '')(engine.whereToGet(id)) : ''}
+      ${id === 'scrap' && have ? `<div class="sheet-sec">加工${s.builds && s.builds.workshop ? '（有工坊，更省）' : '（建了工坊会更省）'}</div><div class="keep-row">${Object.keys(D.SCRAP_RECIPES).map(k => `<button class="btn btn-sm btn-sys" data-it="mk:${k}" ${engine.spare('scrap') < engine.scrapRate(k) ? 'disabled' : ''}>${engine.scrapRate(k)} 堆 → ${ITEMS[k].icon}${esc(ITEMS[k].name)}</button>`).join('')}</div>` : ''}
+      ${surv && have && engine.canRecycle && engine.canRecycle(id) ? `<button class="btn sheet-btn" data-it="recycle">♻️ 拆掉 1 ${I.unit}：${esc(engine.goodsText(engine.recycleGet(id)))}</button>` : ''}
       ${uses.length ? `<div class="sheet-sec">用途</div><div class="sheet-uses">${uses.map(u => `<div>${esc(u)}</div>`).join('')}</div>` : ''}
-      ${surv ? `<div class="sheet-sec">保底和锁定</div>
+      ${surv && have ? `<div class="sheet-sec">保底和锁定</div>
       <div class="keep-row"><span>保底</span><button class="btn btn-sm" data-it="keep-" ${keep <= 0 ? 'disabled' : ''}>－</button><b>${keep}</b><button class="btn btn-sm" data-it="keep+">＋</button><button class="btn btn-sm ${lock ? 'btn-danger' : ''}" data-it="lock">${lock ? '🔒 已锁定' : '🔓 锁定'}</button></div>
       <div class="sheet-tip">低于保底、或者锁定的东西，建设、工坊、集市都不会动用（吃饭、治疗照常用）。</div>` : ''}
-      ${stashOn ? `<div class="sheet-sec">密室（${engine.stashUsed()}/${stashOn} 格）</div><div class="keep-row"><button class="btn btn-sm" data-it="st1">藏 1 ${I.unit}</button><button class="btn btn-sm" data-it="stall">全部藏起来</button></div>` : ''}
+      ${stashOn && have ? `<div class="sheet-sec">密室（${engine.stashUsed()}/${stashOn} 格）</div><div class="keep-row"><button class="btn btn-sm" data-it="st1">藏 1 ${I.unit}</button><button class="btn btn-sm" data-it="stall">全部藏起来</button></div>` : ''}
       <div class="shop-btns"><button class="btn" data-it="close">关闭</button></div>`;
     const b = openModal(html, 'sheet');
     b.onclick = e => {
@@ -564,6 +572,8 @@
       const k = t.dataset.it;
       if (k === 'close') return closeModal();
       if (k === 'repair') engine.repair(id);
+      if (k.indexOf('mk:') === 0) engine.processScrap(k.slice(3), 1);
+      if (k === 'recycle') engine.recycle(id);
       if (k === 'keep+') engine.setKeep(id, keep + 1);
       if (k === 'keep-') engine.setKeep(id, keep - 1);
       if (k === 'lock') engine.toggleLock(id);
@@ -632,7 +642,7 @@
   // ---------------- 据点页 ----------------
   let hubTab = 'fac', facCat = 'all', facAvail = false;
   function meter(label, val, cls) { return `<div class="hm ${cls || ''}"><small>${label}</small><b>${val}</b></div>`; }
-  function costHTML(cost) { return Object.keys(cost).map(k => `<span class="cc ${engine.count(k) >= cost[k] ? '' : 'miss'}">${ITEMS[k].icon}${esc(ITEMS[k].name)}×${cost[k]}</span>`).join(''); }
+  function costHTML(cost) { return Object.keys(cost).map(k => `<span class="cc ${engine.count(k) >= cost[k] ? '' : 'miss'}" data-ci="${k}" title="去哪找">${ITEMS[k].icon}${esc(ITEMS[k].name)}×${cost[k]}</span>`).join(''); }
   function facCard(k) {
     const s = engine.s; const F = D.BUILDS[k]; const done = !!(s.builds && s.builds[k]); const why = done ? null : engine.facWhy(k);
     const fd = D.FAC_DUR && D.FAC_DUR[k] && done ? Math.round((s.fdur && s.fdur[k] != null ? s.fdur[k] : 100)) : null;
@@ -644,7 +654,8 @@
     if (pj) { const ws = engine.projWorkers(k); foot = `<div class="fac-proj">🚧 施工中 ${pj.done}/${pj.need} 人·天 · ${ws.length ? '👷 ' + esc(ws.map(m => m.name).join('、')) : '没人干，停工中'}<div class="hub-bar"><i style="width:${Math.min(100, Math.round(pj.done / pj.need * 100))}%"></i></div></div>`; }
     else if (!done) foot = `<div class="fac-cost">${costHTML(F.cost)}</div>`;
     let act;
-    if (done) act = fd != null ? `<span class="dur big ${durCls(fd)}"><i style="width:${Math.max(3, fd)}%"></i></span><small>${fd}%</small>${fd < 100 ? `<button class="btn btn-sm" data-frepair="${k}" ${engine.repairWhy() ? 'disabled' : ''}>修</button>` : ''}` : '<span class="fac-ok">✓ 已建</span>';
+    const dw = done && engine.dismWhy && !F.only && engine.s.phase === 'survival' ? `<button class="btn btn-sm" data-dism="${k}" ${engine.dismWhy(k) ? 'disabled' : ''} title="拆掉，返还一部分材料">🔨 拆</button>` : '';
+    if (done) act = (fd != null ? `<span class="dur big ${durCls(fd)}"><i style="width:${Math.max(3, fd)}%"></i></span><small>${fd}%</small>${fd < 100 ? `<button class="btn btn-sm" data-frepair="${k}" ${engine.repairWhy() ? 'disabled' : ''}>修</button>` : ''}` : '<span class="fac-ok">✓ 已建</span>') + dw;
     else if (pj) act = `<button class="btn btn-sm btn-sys" data-passign="${k}" ${aw ? 'disabled' : ''}>👷 加人</button><button class="btn btn-sm" data-build="${k}" ${why ? 'disabled' : ''} title="${esc(why || '')}">${why ? esc(why) : `亲自完工 ◆${F.ap || 1}`}</button>`;
     else if (!why) act = `<button class="btn btn-sm btn-sys" data-build="${k}">建造 ◆${F.ap || 1}</button>${aw ? '' : `<button class="btn btn-sm" data-passign="${k}">👷 派人建</button>`}`;
     else if (!aw) act = `<button class="btn btn-sm btn-sys" data-passign="${k}">👷 派人建</button><small>${esc(why)}</small>`;
@@ -680,7 +691,7 @@
   }
   function renderBaseHub() {
     const el = $('basehub'); const s = engine.s; if (!el || !s || centerTab !== 'room') return;
-    if (s.phase !== 'survival' || !engine.baseLevel) { el.innerHTML = `<div class="hub-note">🏗️ 末日之后，这里能盖隔离室、密室、温室、熏肉房、风车……一共 40 多种设施。<br>现在先把建材囤够：木板、钢板、零件（五金建材城有卖）。</div>`; return; }
+    if (s.phase !== 'survival' || !engine.baseLevel) { el.innerHTML = `<div class="hub-note">🏗️ 末日之后，这里能盖下面这些设施。<br>现在先把建材囤够：木板、钢板、零件（五金建材城有卖）。点红色的材料能看到去哪找。</div><div class="fac-list">${engine.facList ? engine.facList().map(facCard).join('') : ''}</div>`; return; }
     const L = engine.baseLevel(); const pct = L.next != null ? Math.round((L.n - D.BASE_LEVELS[L.lv - 1][0]) / (L.next - D.BASE_LEVELS[L.lv - 1][0]) * 100) : 100;
     const beds = engine.bedsTotal(), used = engine.bedsUsed(), hyg = Math.round(s.hyg == null ? 80 : s.hyg), nz = engine.noise(), sm = engine.smell();
     let h = `<div class="hub-head"><div class="hub-lv"><b>🏰 ${esc(L.name)}</b><small>${L.n} 座设施${L.next != null ? ` · 再建 ${L.next - L.n} 座升级为「${L.nextName}」` : ' · 已经是最高级'}</small><div class="hub-bar"><i style="width:${pct}%"></i></div></div>
@@ -692,6 +703,8 @@
       const rank = k => (s.builds[k] ? 1 : engine.facWhy(k) ? 2 : 0);
       const ids = engine.facList(facCat).filter(k => !facAvail || !engine.facWhy(k)).sort((a, b) => rank(a) - rank(b));
       h += `<div class="fac-list">${ids.map(facCard).join('') || '<div class="hub-note">现在没有能建的。缺的建材去搜刮，或者在集市换。</div>'}</div>`;
+      const ups = Object.keys(s.shelter.upgrades || {});
+      if (ups.length && (facCat === 'all' || facCat === 'def') && !facAvail) h += `<div class="hub-sec">🔨 房屋改造<small>拆掉能回收一点材料</small></div>` + ups.map(k => { const U = D.UPGRADES[k]; const w = engine.dismWhy(k, true); return `<div class="hub-row"><span>${U.icon} ${esc(U.name)}<small>${esc(U.desc)} · 拆了回收 ${esc(engine.goodsText(engine.upReturn(k)))}</small></span><button class="btn btn-sm" data-dismu="${k}" ${w ? 'disabled' : ''}>${w ? esc(w) : '🔨 拆'}</button></div>`; }).join('');
     } else if (hubTab === 'work') {
       h += workHub();
     } else if (hubTab === 'live') {
@@ -732,6 +745,7 @@
     el.innerHTML = h;
   }
   $('basehub').addEventListener('click', async e => {
+    const ci = e.target.closest('[data-ci]'); if (ci) { A.play('click'); openItem(ci.dataset.ci); return; }
     const t = e.target.closest('button, input'); if (!t || t.disabled) return;
     const d = t.dataset; const s = engine.s;
     if (t.id === 'fac-avail') { facAvail = t.checked; renderBaseHub(); return; }
@@ -739,7 +753,9 @@
     if (d.htab) { hubTab = d.htab; renderBaseHub(); return; }
     if (d.fcat) { facCat = d.fcat; renderBaseHub(); return; }
     fast = false;
-    if (d.passign) await engine.assignBuild(d.passign);
+    if (d.dism) await engine.dismantle(d.dism, false);
+    else if (d.dismu) await engine.dismantle(d.dismu, true);
+    else if (d.passign) await engine.assignBuild(d.passign);
     else if (d.pcancel) { const i = await showChoice({ title: '停工退料', icon: '🚧', text: '材料会退回仓库，已经干的活就白干了。', options: [{ label: '停工' }, { label: '算了' }] }); if (i === 0) engine.cancelProject(d.pcancel); }
     else if (d.wjob) await engine.pickJob(+d.wjob);
     else if (d.build) { const F = D.BUILDS[d.build]; const n0 = engine.buildCount(); await engine.buildFac(d.build); if (engine.buildCount() > n0) toast(`${F.icon} ${F.name}建好了`); }
@@ -793,7 +809,7 @@
     SHOP.filter(i => s.perks[i.id] || (i.id === 'body' && s.shopBought.body)).forEach(i => chips.push(`<span class="chip sys">${i.icon}${i.name}</span>`));
     if (s.fragments) chips.push(`<span class="chip sys">🧩权限碎片 ${s.fragments}/3</span>`);
     if (s.ability) { const X = D.ABILITIES[s.ability.id]; chips.push(`<span class="chip sys" style="border-color:${X.color}">${X.icon}${X.name} Lv${s.ability.lv}</span>`); }
-    if (s.cores) chips.push(`<span class="chip sys">💎晶核 ${s.cores}</span>`);
+    if (engine.coreAny ? engine.coreAny() : s.cores) chips.push(`<span class="chip sys">💎晶核 ${engine.coreText ? engine.coreText() : s.cores}</span>`);
     if (s.phase === 'survival') {
       const nb = engine.buildCount ? engine.buildCount() : 0;
       if (nb) chips.push(`<span class="chip" title="${esc(Object.keys(s.builds).filter(k => s.builds[k]).map(k => D.BUILDS[k].name).join('、'))}">🏗️建筑 ${nb}</span>`);
@@ -873,7 +889,7 @@
   }
 
   // ---------------- 标题 / 菜单 ----------------
-  const HELP = `【开局】\n新游戏先「命运抽签」：职业、家境、天赋各一张卡，N/R/SR/SSR 四种稀有度，有 3 次重抽机会。\n\n【目标】\n五天后丧尸爆发。准备期利用信息差搞钱、囤货、改造安全屋、拉拢亲友；生存期要活过 100 天。\n\n【准备期】\n· 每天 08:00–20:00 共 12 小时，每个行动花费时间\n· 仓库容量、搬运量、金钱都有限，越接近末日物价越高\n· 每天有系统任务，完成得积分，去「系统商城」换能力\n· 告诉亲友真相：信了就是队友，不信就当你是神经病\n\n【生存期】\n· 每晚按人数消耗食物和饮水，并消耗电力\n· 每天 2 个行动点：搜刮、加固、治疗、休整……\n· 夜晚丧尸袭击：防御 ≥ 丧尸强度就能守住，每 7 天一次尸潮\n· 防御 = 据点 + 改造加固 + 铁丝网 + 人员与武器 + 照明\n· 夜袭是塔防战：丧尸从街上涌来，队友自动开火；你可以点丧尸精准射击、扔燃烧瓶（消耗烟酒）、紧急加固（消耗木板）、强光致盲（手电）。也可以选自动结算\n· 「我的房间」能看到你的安全屋：货架一格格填满，加固、设备、队友都会出现在房间里\n\n【钱从哪来】\n职业决定存款、信用卡额度、银行肯借多少、开什么车；家境决定你是租房、背着房贷，还是有房可卖可抵押。上班族有上司、能辞职；包工头、骑手、网文作者、富二代各有各的搞钱方式。\n\n【人心】\n队友有自己的档案、心愿和忠诚度。性格默认看不见——可能是可靠的人，也可能是小偷、胆小鬼、圣母，甚至黑虎帮的内鬼。谈心、观察、开会、系统的鉴定卡都能帮你看穿。\n\n【雷达 & 房间】\n「雷达」标签：点光点就能出发去商店、搜刮点、救人、抢空投。\n「我的房间」：床、厨房、浴缸、沙发、书桌、窗户、大门、储物区、设备和人都能点。\n\n【天灾 & 异能】\n末日里会有酸雨、极寒、酷暑。击杀巨尸、变异体能挖到晶核，在系统商城里吸收后觉醒异能。\n\n【四幕 · 100 天】\n第一幕「崩塌」1–25 天：断电、停水、第一波尸潮。\n第二幕「秩序」26–50 天：黑市集市开张，黑虎帮收保护费，第 30 天有第一批撤离（可以选择提前离开）。队员 ≥ 4 人每天多 1 个行动点。\n第三幕「寒冬」51–75 天：大雪、极寒，木炭和睡袋是命。\n第四幕「进化」76–100 天：丧尸进化，尸王现身，第 100 天最后一班撤离，尸王在最后一夜总攻。\n\n【据点 · 长线玩法】\n· 据点建设：瞭望塔、温室、医务室、工坊、蓄水池、活动室、地窖、广播塔、陷阱带、混凝土墙\n· 工坊制作：把木板、钢板、柴油做成弩箭、拒马、陷阱、木炭、子弹\n· 黑市集市：以物易物，偶尔有海图、军营位置、原始毒株这样的稀罕货\n· 盟友：邻楼小队、商队、渔民、农场、教堂、安全区……可以请他们送物资、派人守夜\n· 疫苗：去过生物研究所后可以研究，需要「原始毒株」\n· 渔船：江边码头能找到一条船，修好、备齐海图和柴油就能出海\n· 善恶值：你的选择会被记住\n\n【据点页（中间的「🏰 据点」标签，手机底部也有）】\n· 40 多种设施，分防御、生产、生活、医疗、屋顶和每种据点的专属改造；盖得越多，据点从「藏身处」升到「城寨」，解锁更高级的设施\n· 床位：人比床多就得打地铺，掉士气\n· 卫生、噪音、气味：太脏会生病，太吵会引来尸群，太臭会招老鼠\n· 隔离室：被咬的人关进去观察，不关的话夜里可能尸变\n· 囚室：关押小偷、内鬼、黑虎帮，审问、赎金、感化或者处决\n· 加工：新鲜的菜和肉几天就坏，熏成腊肉、腌成咸菜就能久放\n\n【仓库管理】\n· 顶上能看到每样物资还能撑几天、每天进多少出多少\n· 点任意物品：看耐久、修理、设保底、锁定、藏进密室\n· 发电机、太阳能板、净水器、武器都会磨损，用「零件」修；坏了能修好或拆成零件\n· 账本记着每天的出入库，账对不上说明有人偷东西\n· 规则里能设吃饭顺序、自动发零食、配给\n\n【分工】\n· 据点页「👷 分工」：每个队员领一份活——盖房子、种地、附近拾荒、远征、加固、维修、打扫、放哨、休息\n· 设施上点「派人建」：材料先付，队员几天后盖完；你也可以 ◆1 亲自完工\n· 有些设施要懂行的人：医务室要医生，工坊要工匠或机修工，狙击位要老兵……你自己的职业也算\n· 干活会累：疲劳 60 变慢、90 累垮，要轮休；干活的人饭量也大\n· 远征一去两天，收获多，但这两晚家里少人守夜\n· 行动「督工」：花 1 个行动点，今天所有人效率 ×1.5\n\n【一键日常】\n行动栏最上面：签到、和每个人谈心、房间里的日常小事、感化囚犯，一下全做完，不花行动点。\n\n【结局】\n一共 17 种结局，标题画面的「结局图鉴」能看到解锁情况和提示。第 100 天满足多个条件时，可以自己选结局。结局会根据表现给出 S–D 评级。`;
+  const HELP = `【开局】\n新游戏先「命运抽签」：职业、家境、天赋各一张卡，N/R/SR/SSR 四种稀有度，有 3 次重抽机会。\n\n【目标】\n五天后丧尸爆发。准备期利用信息差搞钱、囤货、改造安全屋、拉拢亲友；生存期要活过 100 天。\n\n【准备期】\n· 每天 08:00–20:00 共 12 小时，每个行动花费时间\n· 仓库容量、搬运量、金钱都有限，越接近末日物价越高\n· 每天有系统任务，完成得积分，去「系统商城」换能力\n· 告诉亲友真相：信了就是队友，不信就当你是神经病\n\n【生存期】\n· 每晚按人数消耗食物和饮水，并消耗电力\n· 每天 2 个行动点：搜刮、加固、治疗、休整……\n· 夜晚丧尸袭击：防御 ≥ 丧尸强度就能守住，每 7 天一次尸潮\n· 防御 = 据点 + 改造加固 + 铁丝网 + 人员与武器 + 照明\n· 夜袭是塔防战：丧尸从街上涌来，队友自动开火；你可以点丧尸精准射击、扔燃烧瓶（消耗烟酒）、紧急加固（消耗木板）、强光致盲（手电）。也可以选自动结算\n· 「我的房间」能看到你的安全屋：货架一格格填满，加固、设备、队友都会出现在房间里\n\n【钱从哪来】\n职业决定存款、信用卡额度、银行肯借多少、开什么车；家境决定你是租房、背着房贷，还是有房可卖可抵押。上班族有上司、能辞职；包工头、骑手、网文作者、富二代各有各的搞钱方式。\n\n【人心】\n队友有自己的档案、心愿和忠诚度。性格默认看不见——可能是可靠的人，也可能是小偷、胆小鬼、圣母，甚至黑虎帮的内鬼。谈心、观察、开会、系统的鉴定卡都能帮你看穿。\n\n【雷达 & 房间】\n「雷达」标签：点光点就能出发去商店、搜刮点、救人、抢空投。\n「我的房间」：床、厨房、浴缸、沙发、书桌、窗户、大门、储物区、设备和人都能点。\n\n【天灾 & 异能】\n末日里会有酸雨、极寒、酷暑。击杀巨尸、变异体能挖到晶核，在系统商城里吸收后觉醒异能。\n\n【四幕 · 100 天】\n第一幕「崩塌」1–25 天：断电、停水、第一波尸潮。\n第二幕「秩序」26–50 天：黑市集市开张，黑虎帮收保护费，第 30 天有第一批撤离（可以选择提前离开）。队员 ≥ 4 人每天多 1 个行动点。\n第三幕「寒冬」51–75 天：大雪、极寒，木炭和睡袋是命。\n第四幕「进化」76–100 天：丧尸进化，尸王现身，第 100 天最后一班撤离，尸王在最后一夜总攻。\n\n【据点 · 长线玩法】\n· 据点建设：瞭望塔、温室、医务室、工坊、蓄水池、活动室、地窖、广播塔、陷阱带、混凝土墙\n· 工坊制作：把木板、钢板、柴油做成弩箭、拒马、陷阱、木炭、子弹\n· 黑市集市：以物易物，偶尔有海图、军营位置、原始毒株这样的稀罕货\n· 盟友：邻楼小队、商队、渔民、农场、教堂、安全区……可以请他们送物资、派人守夜\n· 疫苗：去过生物研究所后可以研究，需要「原始毒株」\n· 渔船：江边码头能找到一条船，修好、备齐海图和柴油就能出海\n· 善恶值：你的选择会被记住\n\n【据点页（中间的「🏰 据点」标签，手机底部也有）】\n· 40 多种设施，分防御、生产、生活、医疗、屋顶和每种据点的专属改造；盖得越多，据点从「藏身处」升到「城寨」，解锁更高级的设施\n· 床位：人比床多就得打地铺，掉士气\n· 卫生、噪音、气味：太脏会生病，太吵会引来尸群，太臭会招老鼠\n· 隔离室：被咬的人关进去观察，不关的话夜里可能尸变\n· 囚室：关押小偷、内鬼、黑虎帮，审问、赎金、感化或者处决\n· 加工：新鲜的菜和肉几天就坏，熏成腊肉、腌成咸菜就能久放\n\n【仓库管理】\n· 顶上能看到每样物资还能撑几天、每天进多少出多少\n· 点任意物品：看耐久、修理、设保底、锁定、藏进密室\n· 发电机、太阳能板、净水器、武器都会磨损，用「零件」修；坏了能修好或拆成零件\n· 账本记着每天的出入库，账对不上说明有人偷东西\n· 规则里能设吃饭顺序、自动发零食、配给\n\n【分工】\n· 据点页「👷 分工」：每个队员领一份活——盖房子、种地、附近拾荒、远征、加固、维修、打扫、放哨、休息\n· 设施上点「派人建」：材料先付，队员几天后盖完；你也可以 ◆1 亲自完工\n· 有些设施要懂行的人：医务室要医生，工坊要工匠或机修工，狙击位要老兵……你自己的职业也算\n· 干活会累：疲劳 60 变慢、90 累垮，要轮休；干活的人饭量也大\n· 远征一去两天，收获多，但这两晚家里少人守夜\n· 行动「督工」：花 1 个行动点，今天所有人效率 ×1.5\n\n【威胁与清剿】\n· 不是每晚都有夜袭：平静夜、零星骚扰、夜袭、每 7 天一次尸潮。今晚是哪种，任务栏上能看到\n· 雷达上的威胁点（游荡尸群、尸窝、变异巢穴、尸王前哨）可以带小队「出击清剿」；不管它们，尸群会一路走到你家门口\n· 晶核分四阶，越强的敌人掉越高阶的；异能进阶要高阶晶核\n· 废料：搜刮、拆解废墟、清剿都能拿到，点开能加工成木板、钢板、零件\n· 设施、房屋改造、用不上的东西都能拆，返还一部分材料\n\n【一键日常】\n行动栏最上面：签到、和每个人谈心、房间里的日常小事、感化囚犯，一下全做完，不花行动点。\n\n【结局】\n一共 17 种结局，标题画面的「结局图鉴」能看到解锁情况和提示。第 100 天满足多个条件时，可以自己选结局。结局会根据表现给出 S–D 评级。`;
 
   function showTitle() {
     closeModal();

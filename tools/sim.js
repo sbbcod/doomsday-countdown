@@ -9,7 +9,7 @@ const ctx = { console, Math, JSON, Promise, setTimeout };
 ctx.globalThis = ctx;
 if (/en/.test(process.env.JSDIR || '')) ctx.GAME_LANG = 'en';
 vm.createContext(ctx);
-for (const f of ['data.js', 'origins.js', 'events.js', 'people.js', 'battle.js', 'engine.js', 'social.js', 'longgame.js', 'base.js', 'work.js'].filter(f => !(process.env.NOBASE && (f === 'base.js' || f === 'work.js')))) {
+for (const f of ['data.js', 'origins.js', 'events.js', 'people.js', 'battle.js', 'engine.js', 'social.js', 'longgame.js', 'base.js', 'work.js', 'threat.js'].filter(f => !(process.env.NOBASE && (f === 'base.js' || f === 'work.js' || f === 'threat.js')))) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', process.env.JSDIR || 'js', f), 'utf8'), ctx, { filename: f });
 }
 // 存档跨语言测试：SAVEAT=天数 SAVEOUT=文件 存下中途的存档；LOADFROM=文件 读档接着玩（会先按当前语言转换）
@@ -39,7 +39,7 @@ function makeIO(g) {
   return {
     battle(p) {
       const r = ctx.GameBattle.auto(p);
-      if (process.env.TRACEB && p.tide) console.log(`N${p.sDay} str ${p.str} def ${p.def} wall ${p.wall} people ${Math.round(p.defenders.reduce((a, d) => a + d.power, 0))} n=${p.defenders.length} -> ${r.win ? 'WIN' : 'LOSE'} wall ${r.wallFrac.toFixed(2)}`);
+      if (process.env.TRACEB && (p.tide || process.env.TRACEB === 'all')) console.log(`N${p.sDay} str ${p.str} def ${p.def} wall ${p.wall} people ${Math.round(p.defenders.reduce((a, d) => a + d.power, 0))} n=${p.defenders.length} -> ${r.win ? 'WIN' : 'LOSE'} wall ${r.wallFrac.toFixed(2)}`);
       return Promise.resolve(r);
     },
     choose(o) {
@@ -51,6 +51,8 @@ function makeIO(g) {
         if (best < 0) best = o.options.findIndex(x => /便利店/.test(x.label));
         return Promise.resolve(best);
       }
+      if (/^清剿 · /.test(o.title)) { const i = o.options.findIndex(x => /（(稳赢|有把握)）/.test(x.desc || '')); return Promise.resolve(i >= 0 ? i : o.options.length - 1); }
+      if (/^拆除 · /.test(o.title)) return Promise.resolve(BOT === 'random' ? Math.floor(Math.random() * 2) : 1);
       if (o.title === '加固防御') return Promise.resolve(!o.options[0].disabled ? 0 : !o.options[1].disabled ? 1 : 2);
       if (o.title === '据点建设' || o.title === '工坊制作' || o.title === '联络盟友') {
         if (o.title === '工坊制作' && /已做 [1-9]/.test(o.text) && Math.random() < 0.5) return Promise.resolve(o.options.length - 1);
@@ -279,7 +281,14 @@ async function playOne() {
       }
       if (g._curveDay !== s.sDay) { g._curveDay = s.sDay; const c = CURVE[s.sDay] = CURVE[s.sDay] || { n: 0, def: 0, str: 0, sup: 0, team: 0, mor: 0 }; c.n++; c.def += g.defense(); c.str += s.tonight; c.sup += Math.min(g.foodTotal(), g.waterTotal()) / (1 + s.team.length); c.team += s.team.length; c.mor += s.morale; }
       if (process.env.MTRACE && g._mt !== s.sDay) { g._mt = s.sDay; (g._mlog = g._mlog || []).push(`D${s.sDay} m${s.morale} f${g.foodTotal()} w${g.waterTotal()} t${s.team.length} hp${s.hp} dis${g.disaster() || ''}`); }
-      await g.act(survPick(g));
+      if (!process.env.NOCLEAR && g.doClear && s.ap >= 1 && s.stamina >= 25 && (BOT === 'plan' || (BOT === 'random' && Math.random() < 0.2))) {
+        const pw = g.squadPower(g.squadMembers().slice(0, 4));
+        const tgt = (s.threats || []).filter(t => D.THREATS[t.kind].ap <= s.ap && (BOT === 'random' || g.threatDanger(t) <= pw * 0.95)).sort((a, b) => (a.kind === 'horde' ? a.eta : 9) - (b.kind === 'horde' ? b.eta : 9))[0];
+        if (tgt && (BOT === 'random' || tgt.kind !== 'horde' || tgt.eta <= 2)) { await g.radarDo('clear:' + tgt.id); if (g.s.phase !== 'survival') continue; }
+      }
+      if (BOT === 'random' && Math.random() < 0.05 && g.s.phase === 'survival') { const b = Object.keys(g.s.builds || {}).filter(k => g.s.builds[k]); if (b.length) await g.dismantle(b[0], false); }
+      if (g.s.phase === 'survival' && g.s.ap > 0) await g.act(survPick(g));
+      else if (g.s.phase === 'survival') await g.act('send');
     } else break;
   }
   if (guard >= 3000) throw new Error('卡死：' + g.s.phase + ' day ' + g.s.day + ' sDay ' + g.s.sDay);

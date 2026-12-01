@@ -1,0 +1,217 @@
+# 第 1 批：晶核分阶、夜晚节奏、地图威胁、废料、拆除
+6834903a4d	Scrap
+c9c2c588d8	pile
+7f2fbe8652	Scrap iron, broken wood, bits of wire... collect enough and turn it into planks, steel or parts (tap it to process). Kept in the materials yard, so it takes no warehouse space.
+703a36d86c	Salvage ruins
+9638826b68	Strip the empty houses and wrecked cars nearby: scrap and planks, with luck steel and parts (salvage left nearby:
+d0cf0cffb9	)
+0a2ada389a	from a mutant's brain
+bae15e6856	from the Zombie King's skull
+7523e214da	Threat (can be cleared)
+acbd9c6bbe	Cores are crystallized energy formed in zombie brains, in four tiers: ⚪Tier 1, 🔵Tier 2, 🟣Tier 3, 🟡Tier 4. The stronger the zombie, the higher the tier.
+a49b66e0bf	Absorb 3 Tier 1 cores to awaken an ability (System Shop → "Cores"); advancing it needs higher-tier cores — go out and clear the threats on the radar.
+08bfa6b7a2	Tier 1 core
+2482933007	Tier 2 core
+3dc70cd43d	Tier 3 core
+034625d7a2	Tier 4 core
+46c7e87f77	Slowly heading for your base. Leave it alone and it arrives as a night raid
+c0edcf7bd9	Zombie den
+ad2cf450b5	A nest where zombies gather. It keeps growing and sends out a new horde every few days
+5b0c674001	Mutant lair
+3d2efc51e3	Mutants hatch here. As long as it stands, raids will include mutants
+00d884b7a2	Zombie King outpost
+b70e2380ca	The Zombie King's vanguard. Take it out and the King will be much weaker on the final night
+f5ff19d125	A
+78101905b8	shattered into 3
+e898906dd4	.
+f1527a7bbe	Quiet
+fb6af7c1a6	A few stragglers
+93a63e638f	Raid
+304c544bf6	Horde tide
+d971caf9d7	The horde on the radar (size
+08a151e9d1	) has reached the end of the street. Tonight will be a hard fight.
+f669a4feff	A rare quiet night. A few groans in the distance, but nothing comes close.
+52eec74d1f	The wind is strong tonight and scatters the zombies' noise. Everyone gets a full night's sleep.
+0369cc6b57	The moon is bright. The night watch says they didn't see so much as a rat all night.
+a9e96b78d5	The door has a few new claw marks (damage
+26cac2ec3f	).
+0153bd15b5	A few zombies wandered around outside and the night watch took care of them (killed
+080e21fb37	).
+75ffd0a60f	A small group of zombies broke a window;
+1a42b769a5	got hurt (health
+fbf18e589c	, damage
+d2b29a1cbd	). Killed
+ca0e891b89	.
+43be14239a	a brute at the door
+b936b6315f	Radar: another horde poured out of the
+8d6cb15e82	(size
+f0c00eaf57	) and is heading this way.
+689528d505	Radar: a wandering horde (size
+9810004d3f	) has appeared
+c9fb3ff395	days away.
+a3ad8536e5	A new zombie den showed up on the radar. Take it out early, or it will keep growing.
+0ee6274e94	A mutant lair has formed in the west of the city. From now on, raids will include mutants.
+6a13b9b41b	The Zombie King's outpost has appeared in the north. They are clearing the way for the final night.
+6830e796e9	easy win
+b6c5b03ce7	should win
+17aa8ca146	suicidal
+2ce6f93094	Bring
+a5460abcb0	Just you
+0d69cb6c81	Squad strength
+323f900c13	 (
+016df07b38	)
+e6e863cf11	Clear ·
+b22a491d5b	· about
+6b7a60c7eb	days from your door
+97a73b7c98	.
+e6a80490a2	Size
+d00bed431a	.
+c227bd60da	The more people you bring, the safer it is, but they'll get tired and may get hurt. A win gets you cores (stronger enemies drop higher tiers), scrap, and new ruins to salvage.
+9893697def	got bitten.
+c0b8b619ee	You got scratched and the wound is turning black...
+19ef0c5741	You and
+53a5b38c65	move in on the
+8696fb9398	 (danger
+dbd293cc1b	, squad strength
+1514d4748f	).
+74deb2aec9	 (your health
+99b8a3fba0	)
+8bace20fd2	Cleared the
+7cb5c4a221	cleanly.
+bf49a53f3c	A brutal fight (your health
+d8584d48ab	).
+2c4e4e4457	was partly scattered; size down to
+fb023e228e	.
+7241308747	A costly win (your health
+09d88eb9c8	);
+c33b2456f1	is cleared.
+352c59489f	You got surrounded and had to retreat (your health
+410d7dfb4c	).
+f3517a07cb	is still there.
+42e3779155	dug out of the
+70e318e61c	Cleared
+ba9d1d30d4	Killed
+5d0d47eda0	; loot: ♻️scrap
+1c4859f125	. More ruins to salvage nearby now.
+3be73ce686	The Zombie King's outpost is gone. On the final night, the King will have far fewer guards.
+5794157ca9	nothing came off (the warehouse is full)
+db3f7c80ba	There's less and less left to salvage nearby — clearing threats opens up new ruins.
+34d278a5a6	You stripped a few empty houses and two wrecked cars:
+bbb3080676	.
+50785144f5	A wall came down and hit you (health
+8d5817ad98	Needs
+cfc45f52cb	piles of scrap
+908f816da4	Hammered
+dfbf7454da	piles of scrap together into
+52c8c19fb0	.
+b359e175ed	Broke down
+58efcae205	:
+687c759c91	.
+4d979d7c51	Can only dismantle after doomsday
+6347319a07	Not installed
+e71136d078	First free up
+587d62a797	warehouse slots
+8a9a80d265	Not built yet
+502af19f60	Shelter-specific builds can't be dismantled
+a8e70b6399	Defense
+5e6f715a64	.
+37259f0dd4	Warehouse
+4ff0eb761b	slots.
+ecc3fac9c6	Everything in the hidden stash goes back to the warehouse.
+24160c7ec5	Anyone locked up will be let go.
+cb9c4245dc	Anyone in isolation will be let out.
+6de2d20fd8	Dismantle ·
+832407510f	 (though upgrades can only be bought during the prep phase)
+72596a9911	You'll recover:
+9941eef015	Costs 1 action point. You can build it again later
+3be49bdc7e	.
+18cc82e13b	Dismantle
+69fc650a07	The cells are gone;
+7f86122428	were let go.
+6412dd0950	Dismantled the
+cfeefb4ae5	and recovered
+1ea3fc15b8	.
+86afd03077	Fewer facilities: the base drops back to "
+1c8e086e9a	".
+ddb5735579	Scavenge:
+3d49a11e12	Still for sale now:
+f413610768	, the "Salvage" job, clearing threats
+822f61897a	Action "Salvage ruins"
+345dfc82a0	Process
+1c3640fc3b	piles of scrap (cheaper with a workshop)
+fb41243ffc	Teammates on "Forage nearby" sometimes bring it back
+86d58a795f	Tradeable at the black market
+580c4b837b	 (now
+169d3c07da	
+9aceb1c69e	
+1c9c7b91fe	melted in your palm, and a cold energy surged into your veins...
+b6cb16d895	]
+f88ca1c9c4	
+f28b7fd909	turned to light.
+d8a5f32ea0	traded
+a12ecc97ea	Picked up
+a5bccb02ba	piles of scrap along the way.
+bdfbe342e6	· your squad of 4 is about
+4bd5c03e61	Arriving tonight!
+41a8c15175	About
+0c261bb61c	Size
+d0f517bce6	Size
+4088ada55d	Attack (
+f95db7f9b2	Stamina
+0ad146bf9e	· tonight:
+bf847d9001	
+42e6e7caae	Cores come in four tiers: ⚪Tier 1 (brutes, ordinary mutants), 🔵Tier 2 (leaders of big hordes, zombie dens), 🟣Tier 3 (mutant lairs), 🟡Tier 4 (the Zombie King).
+511d6139ea	The higher the tier, the more you have to hunt for it
+d131412cdc	 — use "Attack" on the threats on the radar.
+6bb8381932	Awakening takes
+519c5fc237	, Lv2 takes
+b5c780cbc9	, Lv3 takes
+96a50fe8fe	. One person can only awaken one ability.
+59c6e36caa	Needs
+78532ea5ce	Advance (
+8e9bc72fc7	)
+486ad31613	Awaken (
+4696af63bc	)
+76e47f974f	Can also be shattered into 3
+078dfd83fa	The System takes any cores you can't use.
+7ced236e3e	Shatter
+c3b74f6c6c	→ points
+578475516e	
+7bb0d7c154	points
+50aaccff61	You have
+94b710c396	.
+c894717c44	
+7b835313b1	, points
+21ee1525f0	Tonight
+91338705ad	· materials yard
+9a18476ad6	slots
+170a0b1a2e	· kept in the materials yard
+97d60d4781	· total
+fada0b3031	slots
+b803dcce79	Where to find it
+7eb99a5e94	 (with a workshop, cheaper)
+ea681b8873	 (cheaper once you build a workshop)
+5dfb1fb724	piles →
+a7ce0d1679	Process
+07c096216e	Break down
+f22588c864	:
+024fe213dd	slots
+84969f8a72	Dismantle it and get some materials back
+695896a4f8	Dismantle
+67fb442bc2	After doomsday you can build these facilities here.
+81d249fa24	For now, stock up on materials: planks, steel, parts (the hardware store sells them). Tap a red material to see where to find it.
+024786ded3	Home upgrades
+55750f0d7f	dismantling them gets back a few materials
+36750a3d43	Dismantle
+f936659151	· dismantle for
+47f84b2f3f	Salvage
+e67920dc75	Strip empty houses and wrecked cars nearby: brings back scrap every day (a Handyman gets more); there's less to salvage over time
+c61b2583d5	, plus a set of planks
+8259330093	salvaged all day: scrap
+e7c888e841	.
+3c861b9006	[Threats & clearing]
+a724fbc794	· Not every night brings a raid: quiet nights, a few stragglers, raids, and a horde tide every 7 days. The task bar shows what tonight will be
+2d08f5403c	· Threats on the radar (wandering hordes, zombie dens, mutant lairs, the Zombie King's outpost) can be attacked with a squad; leave them alone and hordes will walk right up to your door
+e4f119c8ca	· Cores come in four tiers, and stronger enemies drop higher tiers; advancing an ability needs high-tier cores
+235b5b96bb	· Scrap: from scavenging, salvaging ruins and clearing threats; tap it to turn it into planks, steel or parts
+45c1167bd7	· Facilities, home upgrades and things you don't need can be dismantled for some materials back

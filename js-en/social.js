@@ -299,7 +299,7 @@
     },
     async coreTip() {
       const s = this.s; if (!s.flags.coreTip) return; s.flags.coreTip = false;
-      await this.sys('The Host has obtained [cores].\n\nCores are crystallized energy formed in zombie brains; brutes and mutants have the most.\n\nAbsorb 3 to awaken an ability (System Shop → "Cores").\nCores you don\'t need can also be traded for points.');
+      await this.sys('The Host has obtained [cores].\n\nCores are crystallized energy formed in zombie brains, in four tiers: ⚪Tier 1, 🔵Tier 2, 🟣Tier 3, 🟡Tier 4. The stronger the zombie, the higher the tier.\n\nAbsorb 3 Tier 1 cores to awaken an ability (System Shop → "Cores"); advancing it needs higher-tier cores — go out and clear the threats on the radar.\nCores you don\'t need can also be traded for points.');
     },
     abilityLv(id) { const a = this.s && this.s.ability; return a && a.id === id ? a.lv : 0; },
     async awaken(id) {

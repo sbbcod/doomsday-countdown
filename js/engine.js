@@ -1097,8 +1097,11 @@
       hid.forEach(m => { this.log(`🐭 ${m.name}躲进了衣柜，一整夜都没出来。`, 'bad'); if (this.reveal) this.reveal(m); m.hide = 0; });
       // 晶核：巨尸、变异体的脑子里才有
       const kb = r.killsBy || {};
-      const cores = Math.round((kb.brute || 0) * 0.35 + (kb.mutant || 0) * 2 + (kb.king || 0) * 6 + (tide && r.win ? 1 : 0) - 0.2 + Math.random() * 0.4);
+      const cores = Math.round((kb.brute || 0) * 0.35 + (kb.mutant || 0) * 1 + (tide && r.win ? 1 : 0) - 0.2 + Math.random() * 0.4);
       if (cores > 0 && this.gainCores) this.gainCores(cores, '天亮后从尸堆里挖出');
+      const c2 = Math.round((kb.mutant || 0) * 0.25 - 0.3 + Math.random() * 0.5);
+      if (c2 > 0 && this.gainCores) this.gainCores(c2, '变异体的脑子里', 2);
+      if (kb.king && this.gainCores) this.gainCores(kb.king, '尸王的头颅里', 4);
       if (r.used) {
         const u = r.used;
         if (u.cigarette) this.take('cigarette', u.cigarette);

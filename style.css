@@ -1152,3 +1152,10 @@ html[lang=en] .gcard-front .cat { letter-spacing: .5px; }
   .wk-row { grid-template-columns: 30px 1fr; }
   .wk-job { grid-column: 1 / -1; max-width: none; padding: 8px 10px; }
 }
+
+/* v30：晶核分阶、建材去哪找、拆除 */
+.core-tiers { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 10px; font-size: 13px; color: var(--dim); }
+.core-tiers b { color: #d9ecff; font-size: 15px; margin-left: 2px; }
+.cc[data-ci] { cursor: pointer; }
+.cc.miss[data-ci]:hover { text-decoration: underline; }
+.fac-act .btn[data-dism] { opacity: .75; }
