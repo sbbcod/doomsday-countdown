@@ -728,9 +728,9 @@
         villa: 'You find a detached house with a yard on the edge of town. The landlord can\'t stop grinning when you pay a full year up front.',
         bunker: 'You find an unused civil-defense shelter and pay a crew to renovate it overnight. The thick concrete walls give you a strange sense of safety.',
         farmhouse: 'You drive back to your hometown 80 km away. The gate of the old family house creaks open; the well water is as cold as ever.',
-        factory: 'The old gatekeeper at the bankrupt machine factory takes the money and hands you a huge ring of keys: "Use it however you like, nobody wants it anyway."',
+        factory: 'The gatekeeper of the bankrupt machine factory takes a year\'s rent and shoves a big ring of keys at you: "Use whatever you like. Nobody wants it anyway."',
         boat: 'You buy a used steel fishing boat from a fisherman and have it taken out to anchor mid-river. Water on every side — for the first time, you sleep soundly.',
-        tower: '32 th-floor penthouse duplex worth ¥8 million. The owner is rushing abroad and keeps cutting the rent. You have workers seal off every stairwell above floor 30.',
+        tower: 'A 32-story penthouse duplex worth ¥8 million — you can\'t afford to buy it, but you can afford to rent it. The owner is rushing abroad and keeps cutting the year\'s rent; you settle at ¥480,000. You have workers seal off every stairwell above the 30th floor.',
       };
       this.log(MOVE_TEXT[id] || `You moved into ${S.name}.`);
       if (!veh) { this.money(-2000); this.log('No car, so you had to hire movers (¥2,000); it took 2 extra hours.'); }

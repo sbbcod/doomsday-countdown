@@ -458,7 +458,7 @@
         });
         Object.keys(SHELTER_POS).forEach(k => {
           if (s.shelter.id === k) return; const S = SHELTERS[k]; const [a, d] = SHELTER_POS[k];
-          B({ id: 'move:' + k, kind: 'shelter', label: S.name, icon: S.icon, sub: [`¥${S.cost.toLocaleString('en-US')} · 防御 ${S.def} · 仓库 ${S.cap} 格`, S.perk], acts: [opt('move_' + k, '搬过去', `耗时 ${S.slots} 小时`)] }, a, d);
+          B({ id: 'move:' + k, kind: 'shelter', label: S.name, icon: S.icon, sub: [`${(D.PAY && D.PAY[S.pay]) || ''} ¥${S.cost.toLocaleString('en-US')} · 防御 ${S.def} · 仓库 ${S.cap} 格`, S.perk], acts: [opt('move_' + k, '搬过去', `耗时 ${S.slots} 小时`)] }, a, d);
         });
         const n = [0, 3, 6, 10, 16, 24][Math.min(5, s.day)] || 0;
         for (let i = 0; i < n; i++) { const a = 180 + (hash(i, 7) - 0.5) * 110; const d = clamp(1.02 - (s.day - 1) * 0.1 + (hash(i, 3) - 0.5) * 0.25, 0.5, 1); B({ id: 'inf:' + i, kind: 'infect', label: '疑似感染者', sub: ['南方传来的「狂犬病」……正在往这边扩散。'] }, a, d); }

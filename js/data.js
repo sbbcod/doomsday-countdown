@@ -119,14 +119,16 @@
 
   // ---------- 安全屋 ----------
   // zMult 夜袭丧尸强度倍率；scavMult 搜刮危险倍率；water/food 每天自产；morale 每天士气；fortMult 加固效果；scavStam 外出多耗体力
+  // pay：rent 租一年 / buy 买下 / fix 租下再改造 / fix2 修缮加搬家（都是一次付清）
+  const PAY = { rent: '租一年', buy: '买下', fix: '租下加改造', fix2: '修缮加搬家' };
   const SHELTERS = {
     apartment: { name: '老小区两居室', icon: '🏢', beds: 3, def: 10, cap: 40, desc: '6 楼，老式防盗窗锈迹斑斑。', perk: '离商圈近，什么都方便' },
-    villa:     { name: '郊区独栋小院', icon: '🏡', beds: 6, def: 18, cap: 100, yard: true, cost: 180000, slots: 6, desc: '带院子和围墙，能种菜。月租一万五，租一年 18 万。', perk: '有院子：能种菜、养鸡' },
-    bunker:    { name: '人防地下室', icon: '🛖', beds: 6, def: 32, cap: 150, cost: 450000, slots: 8, powerExtra: 1, desc: '租下一处人防工程，再请施工队连夜改造：一共 45 万。通风系统每天多耗 1 份电。', perk: '防御最高；每天多耗 1 份电' },
-    farmhouse: { name: '山村老屋', icon: '🛖', beds: 5, def: 14, cap: 90, yard: true, cost: 50000, slots: 8, zMult: 0.8, scavMult: 1.15, water: 2, desc: '离城八十公里的老家祖屋，有院子和一口井。修缮加搬家 5 万。', perk: '偏远：丧尸少 20%；水井每天 +2 水；但离城远，搜刮更危险' },
-    factory:   { name: '废弃工厂', icon: '🏭', beds: 6, def: 26, cap: 180, cost: 300000, slots: 6, zMult: 1.1, fortMult: 1.3, desc: '城郊倒闭的机械厂，两千多平米的厂房，围墙很高。租一年 30 万。', perk: '仓库最大；车间里加固效果 +30%；工业区丧尸多 10%' },
-    boat:      { name: '江心渔船', icon: '🚢', beds: 3, def: 22, cap: 40, cost: 380000, slots: 5, zMult: 0.7, scavMult: 1.1, scavStam: 15, water: 3, food: 2, morale: -1, desc: '从渔民手里买一条二手钢壳渔船（38 万），锚在江心。丧尸不会游泳。', perk: '丧尸少 30%、还得涉水；每天打鱼 +2 食物、江水 +3 水；船舱拥挤士气 -1/天，划船上岸搜刮多耗体力' },
-    tower:     { name: '高层顶楼', icon: '🏙️', beds: 4, def: 20, cap: 80, cost: 480000, slots: 6, zMult: 0.75, scavStam: 10, water: 1, solarBonus: 1, desc: '三十二层顶楼复式（市值八百万），房主急着出国，月租四万，租一年 48 万。', perk: '丧尸少 25%；天台阳光足：每块太阳能板多发 1 份电；接雨水 +1；爬楼外出多耗体力' },
+    villa:     { name: '郊区独栋小院', icon: '🏡', beds: 6, def: 18, cap: 100, yard: true, pay: 'rent', cost: 180000, slots: 6, desc: '带院子和围墙，能种菜。月租一万五，租一年 18 万。', perk: '有院子：能种菜、养鸡' },
+    bunker:    { name: '人防地下室', icon: '🛖', beds: 6, def: 32, cap: 150, pay: 'fix', cost: 450000, slots: 8, powerExtra: 1, desc: '租下一处人防工程，再请施工队连夜改造：一共 45 万。通风系统每天多耗 1 份电。', perk: '防御最高；每天多耗 1 份电' },
+    farmhouse: { name: '山村老屋', icon: '🛖', beds: 5, def: 14, cap: 90, yard: true, pay: 'fix2', cost: 50000, slots: 8, zMult: 0.8, scavMult: 1.15, water: 2, desc: '离城八十公里的老家祖屋，有院子和一口井。修缮加搬家 5 万。', perk: '偏远：丧尸少 20%；水井每天 +2 水；但离城远，搜刮更危险' },
+    factory:   { name: '废弃工厂', icon: '🏭', beds: 6, def: 26, cap: 180, pay: 'rent', cost: 300000, slots: 6, zMult: 1.1, fortMult: 1.3, desc: '城郊倒闭的机械厂，两千多平米的厂房，围墙很高。租一年 30 万。', perk: '仓库最大；车间里加固效果 +30%；工业区丧尸多 10%' },
+    boat:      { name: '江心渔船', icon: '🚢', beds: 3, def: 22, cap: 40, pay: 'buy', cost: 380000, slots: 5, zMult: 0.7, scavMult: 1.1, scavStam: 15, water: 3, food: 2, morale: -1, desc: '从渔民手里买一条二手钢壳渔船（38 万），锚在江心。丧尸不会游泳。', perk: '丧尸少 30%、还得涉水；每天打鱼 +2 食物、江水 +3 水；船舱拥挤士气 -1/天，划船上岸搜刮多耗体力' },
+    tower:     { name: '高层顶楼', icon: '🏙️', beds: 4, def: 20, cap: 80, pay: 'rent', cost: 480000, slots: 6, zMult: 0.75, scavStam: 10, water: 1, solarBonus: 1, desc: '三十二层顶楼复式（市值八百万），房主急着出国，月租四万，租一年 48 万。', perk: '丧尸少 25%；天台阳光足：每块太阳能板多发 1 份电；接雨水 +1；爬楼外出多耗体力' },
   };
 
   // 一次性改造（搬家后作废）
@@ -506,7 +508,7 @@
       run: (s, G) => G.doFortify('steel', 2) },
     ...Object.keys(SHELTERS).filter(k => SHELTERS[k].cost).map(k => ({
       id: 'move_' + k, group: 'home', name: `搬去${SHELTERS[k].name}`, icon: SHELTERS[k].icon, slots: SHELTERS[k].slots, cost: SHELTERS[k].cost,
-      desc: `防御 ${SHELTERS[k].def} · 仓库 ${SHELTERS[k].cap} 格 · ${SHELTERS[k].perk}。原住处的改造作废`,
+      desc: `${PAY[SHELTERS[k].pay] || ''} ¥${SHELTERS[k].cost.toLocaleString('en-US')}（${SHELTERS[k].pay === 'buy' ? '一次买断' : '一次付清，不是房价'}）· 防御 ${SHELTERS[k].def} · 仓库 ${SHELTERS[k].cap} 格 · ${SHELTERS[k].perk}。原住处的改造作废`,
       show: s => s.shelter.id !== k, run: (s, G) => G.doMove(k),
     })),
 
@@ -585,6 +587,6 @@
 
   root.GameData = {
     CONFIG, ITEMS, CAT_NAMES, CAT_ORDER, STORES, SHELTERS, UPGRADES, NPCS, SKILLS, SURVIVORS,
-    SHOP, SHOP_CATS, TASKS, FIXED_TASKS, STASKS, SCAV, DAY_STORIES, OPENING, OUTBREAK, ENDINGS, ACTION_GROUPS, ACTIONS,
+    PAY, SHOP, SHOP_CATS, TASKS, FIXED_TASKS, STASKS, SCAV, DAY_STORIES, OPENING, OUTBREAK, ENDINGS, ACTION_GROUPS, ACTIONS,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

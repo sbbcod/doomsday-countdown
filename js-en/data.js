@@ -119,14 +119,16 @@
 
   // ---------- 安全屋 ----------
   // zMult 夜袭丧尸强度倍率；scavMult 搜刮危险倍率；water/food 每天自产；morale 每天士气；fortMult 加固效果；scavStam 外出多耗体力
+  // pay：rent 租一年 / buy 买下 / fix 租下再改造 / fix2 修缮加搬家（都是一次付清）
+  const PAY = { rent: 'One-year rent', buy: 'Purchase', fix: 'Lease + refit', fix2: 'Repairs + moving' };
   const SHELTERS = {
     apartment: { name: 'Old two-bedroom flat', icon: '🏢', beds: 3, def: 10, cap: 40, desc: '6 th floor, old rusty window bars.', perk: 'Close to the shops, everything\'s convenient' },
-    villa:     { name: 'Suburban house with a yard', icon: '🏡', beds: 6, def: 18, cap: 100, yard: true, cost: 180000, slots: 6, desc: 'A walled house with a yard where you can grow vegetables. ¥15,000 a month — ¥180,000 for a year.', perk: 'Has a yard: grow vegetables, keep hens' },
-    bunker:    { name: 'Civil-defense bunker', icon: '🛖', beds: 6, def: 32, cap: 150, cost: 450000, slots: 8, powerExtra: 1, desc: 'Lease a civil air-defense shelter and have a crew refit it overnight: ¥450,000 in total. The ventilation uses 1 extra unit of power a day.', perk: 'Best defense; uses 1 extra power per day' },
-    farmhouse: { name: 'Old village house', icon: '🛖', beds: 5, def: 14, cap: 90, yard: true, cost: 50000, slots: 8, zMult: 0.8, scavMult: 1.15, water: 2, desc: 'Your family\'s old house 80 km out of town, with a yard and a well. Repairs and moving cost ¥50,000.', perk: 'Remote: 20% fewer zombies; the well gives +2 water a day; but it\'s far from the city, so scavenging is riskier' },
-    factory:   { name: 'Abandoned factory', icon: '🏭', beds: 6, def: 26, cap: 180, cost: 300000, slots: 6, zMult: 1.1, fortMult: 1.3, desc: 'A bankrupt machine factory on the outskirts: over 2,000 m² of workshop floor and high walls. ¥300,000 for a year.', perk: 'Biggest warehouse; fortifying in the workshop is +30% effective; lots of zombies in the industrial zone 10%' },
-    boat:      { name: 'Fishing boat on the river', icon: '🚢', beds: 3, def: 22, cap: 40, cost: 380000, slots: 5, zMult: 0.7, scavMult: 1.1, scavStam: 15, water: 3, food: 2, morale: -1, desc: 'Buy a used steel-hulled fishing boat from the fishermen (¥380,000) and anchor it mid-river. Zombies can\'t swim.', perk: '30% fewer zombies, and they have to wade; fishing +2 food a day, river water +3 water; cramped cabin -1 morale a day, rowing ashore to scavenge costs more stamina' },
-    tower:     { name: 'High-rise penthouse', icon: '🏙️', beds: 4, def: 20, cap: 80, cost: 480000, slots: 6, zMult: 0.75, scavStam: 10, water: 1, solarBonus: 1, desc: 'A 32-story penthouse duplex (worth ¥8 million). The owner is rushing abroad: ¥40,000 a month, ¥480,000 for a year.', perk: '25% fewer zombies; a sunny rooftop: each solar panel makes 1 more power; rainwater +1; climbing the stairs to go out costs more stamina' },
+    villa:     { name: 'Suburban house with a yard', icon: '🏡', beds: 6, def: 18, cap: 100, yard: true, pay: 'rent', cost: 180000, slots: 6, desc: 'A walled house with a yard where you can grow vegetables. ¥15,000 a month — ¥180,000 for a year.', perk: 'Has a yard: grow vegetables, keep hens' },
+    bunker:    { name: 'Civil-defense bunker', icon: '🛖', beds: 6, def: 32, cap: 150, pay: 'fix', cost: 450000, slots: 8, powerExtra: 1, desc: 'Lease a civil air-defense shelter and have a crew refit it overnight: ¥450,000 in total. The ventilation uses 1 extra unit of power a day.', perk: 'Best defense; uses 1 extra power per day' },
+    farmhouse: { name: 'Old village house', icon: '🛖', beds: 5, def: 14, cap: 90, yard: true, pay: 'fix2', cost: 50000, slots: 8, zMult: 0.8, scavMult: 1.15, water: 2, desc: 'Your family\'s old house 80 km out of town, with a yard and a well. Repairs and moving cost ¥50,000.', perk: 'Remote: 20% fewer zombies; the well gives +2 water a day; but it\'s far from the city, so scavenging is riskier' },
+    factory:   { name: 'Abandoned factory', icon: '🏭', beds: 6, def: 26, cap: 180, pay: 'rent', cost: 300000, slots: 6, zMult: 1.1, fortMult: 1.3, desc: 'A bankrupt machine factory on the outskirts: over 2,000 m² of workshop floor and high walls. ¥300,000 for a year.', perk: 'Biggest warehouse; fortifying in the workshop is +30% effective; lots of zombies in the industrial zone 10%' },
+    boat:      { name: 'Fishing boat on the river', icon: '🚢', beds: 3, def: 22, cap: 40, pay: 'buy', cost: 380000, slots: 5, zMult: 0.7, scavMult: 1.1, scavStam: 15, water: 3, food: 2, morale: -1, desc: 'Buy a used steel-hulled fishing boat from the fishermen (¥380,000) and anchor it mid-river. Zombies can\'t swim.', perk: '30% fewer zombies, and they have to wade; fishing +2 food a day, river water +3 water; cramped cabin -1 morale a day, rowing ashore to scavenge costs more stamina' },
+    tower:     { name: 'High-rise penthouse', icon: '🏙️', beds: 4, def: 20, cap: 80, pay: 'rent', cost: 480000, slots: 6, zMult: 0.75, scavStam: 10, water: 1, solarBonus: 1, desc: 'A 32-story penthouse duplex (worth ¥8 million). The owner is rushing abroad: ¥40,000 a month, ¥480,000 for a year.', perk: '25% fewer zombies; a sunny rooftop: each solar panel makes 1 more power; rainwater +1; climbing the stairs to go out costs more stamina' },
   };
 
   // 一次性改造（搬家后作废）
@@ -506,7 +508,7 @@
       run: (s, G) => G.doFortify('steel', 2) },
     ...Object.keys(SHELTERS).filter(k => SHELTERS[k].cost).map(k => ({
       id: 'move_' + k, group: 'home', name: `Move to ${SHELTERS[k].name}`, icon: SHELTERS[k].icon, slots: SHELTERS[k].slots, cost: SHELTERS[k].cost,
-      desc: `Defense ${SHELTERS[k].def} · warehouse ${SHELTERS[k].cap} ${(SHELTERS[k].cap) == 1 ? 'slot' : 'slots'} · ${SHELTERS[k].perk}. Upgrades at your old place are lost`,
+      desc: `${PAY[SHELTERS[k].pay] || ''} ¥${SHELTERS[k].cost.toLocaleString('en-US')} (${SHELTERS[k].pay === 'buy' ? 'bought outright' : 'paid up front; this is not the property price'}) · defense ${SHELTERS[k].def} · warehouse ${SHELTERS[k].cap} ${(SHELTERS[k].cap) == 1 ? 'slot' : 'slots'} · ${SHELTERS[k].perk}. Upgrades at your old place are lost`,
       show: s => s.shelter.id !== k, run: (s, G) => G.doMove(k),
     })),
 
@@ -585,6 +587,6 @@
 
   root.GameData = {
     CONFIG, ITEMS, CAT_NAMES, CAT_ORDER, STORES, SHELTERS, UPGRADES, NPCS, SKILLS, SURVIVORS,
-    SHOP, SHOP_CATS, TASKS, FIXED_TASKS, STASKS, SCAV, DAY_STORIES, OPENING, OUTBREAK, ENDINGS, ACTION_GROUPS, ACTIONS,
+    PAY, SHOP, SHOP_CATS, TASKS, FIXED_TASKS, STASKS, SCAV, DAY_STORIES, OPENING, OUTBREAK, ENDINGS, ACTION_GROUPS, ACTIONS,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
