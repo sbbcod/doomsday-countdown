@@ -564,6 +564,8 @@
       req: (s, G) => (s.sDay < 60 ? `第 60 天后才能出海（等季风，还有 ${60 - s.sDay} 天）` : !s.flags.chart ? '还没有海图' : G.count('diesel') < 8 ? `需要 8 桶柴油（现有 ${G.count('diesel')}）` : null), run: (s, G) => G.doSail() },
     { id: 'build', group: 'base', name: '据点建设', icon: '🏗️', ap: 1, stamina: 25,
       dyn: (s, G) => ({ desc: `用建材盖瞭望塔、温室、医务室、工坊……（已建 ${G.buildCount()} 座）。也能在据点页「派人建」，让队员去盖` }), req: (s, G) => G.buildWhy(), run: (s, G) => G.doBuild() },
+    { id: 'hangout', group: 'base', name: '共度时光', icon: '💞', ap: 1, noEvent: true,
+      dyn: (s, G) => ({ desc: `陪一个人，推进羁绊（${G.bondList ? G.bondList().length : 0} 个能深交的人）。每升一级有一段剧情和一个能力` }), show: (s, G) => !!(G.bondList && G.bondList().length), run: (s, G) => G.doHangout() },
     { id: 'oversee', group: 'base', name: '督工', icon: '📋', ap: 1, stamina: 15, noEvent: true,
       desc: '今天亲自盯着干活的队员：效率 ×1.5，疲劳只涨一半，拾荒多带回一样东西',
       show: s => (s.team || []).some(m => m.work && m.work !== 'trip' && !m.away), req: s => (s.today && s.today.oversee ? '今天已经在督工了' : null), run: (s, G) => G.doOversee() },

@@ -564,6 +564,8 @@
       req: (s, G) => (s.sDay < 60 ? `You can only sail after day 60 (waiting for the monsoon, ${60 - s.sDay} ${(60 - s.sDay) == 1 ? 'day' : 'days'} left)` : !s.flags.chart ? 'No sea chart yet' : G.count('diesel') < 8 ? `Needs 8 barrels of diesel (you have ${G.count('diesel')})` : null), run: (s, G) => G.doSail() },
     { id: 'build', group: 'base', name: 'Base building', icon: '🏗️', ap: 1, stamina: 25,
       dyn: (s, G) => ({ desc: `Build a watchtower, greenhouse, infirmary, workshop... with building materials (built: ${G.buildCount()}). Or tap "Assign" on the Base page to have teammates build it` }), req: (s, G) => G.buildWhy(), run: (s, G) => G.doBuild() },
+    { id: 'hangout', group: 'base', name: 'Spend time', icon: '💞', ap: 1, noEvent: true,
+      dyn: (s, G) => ({ desc: `Spend time with someone to deepen your bond (${G.bondList ? G.bondList().length : 0} people you can get close to). Each rank brings a scene and an ability` }), show: (s, G) => !!(G.bondList && G.bondList().length), run: (s, G) => G.doHangout() },
     { id: 'oversee', group: 'base', name: 'Supervise', icon: '📋', ap: 1, stamina: 15, noEvent: true,
       desc: 'Keep an eye on today\'s workers: work speed ×1.5, fatigue rises half as fast, foragers bring back one more thing',
       show: s => (s.team || []).some(m => m.work && m.work !== 'trip' && !m.away), req: s => (s.today && s.today.oversee ? 'Already supervising today' : null), run: (s, G) => G.doOversee() },
