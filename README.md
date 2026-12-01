@@ -68,6 +68,7 @@ The game saves to `localStorage` after every action (title screen shows 继续�
 | `js/story.js` | Storylines for the Black Tiger Gang, the Iron Guard, the New Era Cult and the safe zone; human raids (stances: hold, ambush, negotiate, hand over) with kidnappings and rescues; six new recruits plus A-Biao, Lily and Nightingale through the story; 20 collectible documents; playing both sides; a 10-person team cap |
 | `js/bond2.js` | Three more bonds: Bai Lu (vet, romance), Wen Lan (Iron Guard medic, romance, may defect at Rank 8) and A-Mu (deaf mechanic) |
 | `js/final.js` | Four difficulty levels, zombie evolution per act (climbers, spitters, screamers), illness and injuries, teammate fights, per-act chapter goals, the ending epilogue, and the new ending "The Rest of Our Lives" |
+| `js/bond3.js` | Six more bonds: Gu Yan (lawyer, romance), Kid K (parkour kid), Auntie Zhong (market stallholder), Old Zhou (physics teacher, Knowledge mentor), Lily (escaped awakened girl) and A-Biao (ex-gang, redemption) |
 | `js/lang.js` | Language switch (🌐 button on the title screen and in the menu), English page text, converting a save's names / weather / tasks when the language changes |
 | `js/ui.js` | Rendering, typewriter text, popups, shop / profile / stock / calendar dialogs, room menus, save/load |
 | `js/radar.js` | The green sweeping radar (canvas): sites, hordes, life signals, airdrops, gang base, disaster fronts — click a blip to go there |
