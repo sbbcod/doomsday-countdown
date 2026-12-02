@@ -138,7 +138,9 @@
       const head = o.online
         ? `送达：第 ${o.eta} 天${o.eta > 5 ? '（末日之后！）' : ''}${o.day >= 3 ? ' · 物流紧张，可能延误' : ''} · 仓库可下单 ${o.carry} 格${o.reserved ? `（已有 ${o.reserved} 格在路上）` : ''}`
         : `本次最多搬运 ${o.carry} 格 · 仓库剩余 ${o.free} 格`;
-      const b = openModal(`<div class="modal-title">${st.icon} ${esc(st.name)}</div><div class="modal-text">${esc(head)}</div><div class="shop-list">${rows}</div><div class="shop-foot"><div class="shop-sum" id="shop-sum"></div><div class="shop-btns"><button class="btn" id="shop-cancel">不买了</button><button class="btn btn-primary" id="shop-ok">结账（耗时 ${st.slots} 小时）</button></div></div>`, 'wide');
+      const full = !o.online && o.free <= 0
+        ? `<div class="modal-text bad">⚠️ 仓库已经满了，买了也没地方放。可以做「储物架改造」「扩建储藏室」，或者搬去更大的住处（工厂、地下室仓库最大）。</div>` : '';
+      const b = openModal(`<div class="modal-title">${st.icon} ${esc(st.name)}</div><div class="modal-text">${esc(head)}</div>${full}<div class="shop-list">${rows}</div><div class="shop-foot"><div class="shop-sum" id="shop-sum"></div><div class="shop-btns"><button class="btn" id="shop-cancel">不买了</button><button class="btn btn-primary" id="shop-ok">结账（耗时 ${st.slots} 小时）</button></div></div>`, 'wide');
       const calc = () => {
         let total = 0, space = 0;
         for (const k in cart) { const it = o.items.find(x => x.id === k); total += it.price * cart[k]; space += ITEMS[k].space * cart[k]; }

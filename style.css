@@ -237,6 +237,7 @@ button { font-family: inherit; }
 .modal-box.wide { max-width: 760px; }
 .modal-title { font-size: 19px; font-weight: 700; color: #ffd6a0; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
 .modal-text { white-space: pre-wrap; color: #cfd3da; margin-bottom: 14px; line-height: 1.75; }
+.modal-text.bad { color: var(--red); margin-top: -8px; }
 .choice {
   display: block; width: 100%; text-align: left; margin-bottom: 8px;
   background: #1c2027; border: 1px solid #333a45; color: var(--text); border-radius: 7px; padding: 10px 12px; cursor: pointer; font-size: 15px;

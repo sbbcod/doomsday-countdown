@@ -1,6 +1,6 @@
 # 末世倒计时：系统觉醒
 
-**在线试玩 / Play online：** https://reliable-blancmange-94be65.netlify.app
+**在线试玩 / Play online：** https://doomsday-countdown-aad.pages.dev
 
 ## 游戏简介
 

@@ -138,7 +138,9 @@
       const head = o.online
         ? `Arrives: day ${o.eta} ${o.eta > 5 ? ' (after the end!)' : ''}${o.day >= 3 ? ' · deliveries are backed up, may be late' : ''} · room for ${o.carry} ${(o.carry) == 1 ? 'slot' : 'slots'} ${o.reserved ? ` ( ${o.reserved} ${(o.reserved) == 1 ? 'slot' : 'slots'} already on the way)` : ''}`
         : `You can carry up to ${o.carry} ${(o.carry) == 1 ? 'slot' : 'slots'} this trip · warehouse space left ${o.free} ${(o.free) == 1 ? 'slot' : 'slots'}`;
-      const b = openModal(`<div class="modal-title">${st.icon} ${esc(st.name)}</div><div class="modal-text">${esc(head)}</div><div class="shop-list">${rows}</div><div class="shop-foot"><div class="shop-sum" id="shop-sum"></div><div class="shop-btns"><button class="btn" id="shop-cancel">Never mind</button><button class="btn btn-primary" id="shop-ok">Check out (takes ${st.slots} h)</button></div></div>`, 'wide');
+      const full = !o.online && o.free <= 0
+        ? `<div class="modal-text bad">⚠️ Your storage is full: there is nowhere to put anything you buy. Build "Storage shelving" or "Expand the storeroom", or move somewhere bigger (the factory and the bunker have the most storage).</div>` : '';
+      const b = openModal(`<div class="modal-title">${st.icon} ${esc(st.name)}</div><div class="modal-text">${esc(head)}</div>${full}<div class="shop-list">${rows}</div><div class="shop-foot"><div class="shop-sum" id="shop-sum"></div><div class="shop-btns"><button class="btn" id="shop-cancel">Never mind</button><button class="btn btn-primary" id="shop-ok">Check out (takes ${st.slots} h)</button></div></div>`, 'wide');
       const calc = () => {
         let total = 0, space = 0;
         for (const k in cart) { const it = o.items.find(x => x.id === k); total += it.price * cart[k]; space += ITEMS[k].space * cart[k]; }
