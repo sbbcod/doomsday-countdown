@@ -137,9 +137,11 @@
       }).join('');
       const head = o.online
         ? `送达：第 ${o.eta} 天${o.eta > 5 ? '（末日之后！）' : ''}${o.day >= 3 ? ' · 物流紧张，可能延误' : ''} · 仓库可下单 ${o.carry} 格${o.reserved ? `（已有 ${o.reserved} 格在路上）` : ''}`
-        : `本次最多搬运 ${o.carry} 格 · 仓库剩余 ${o.free} 格`;
-      const full = !o.online && o.free <= 0
-        ? `<div class="modal-text bad">⚠️ 仓库已经满了，买了也没地方放。可以做「储物架改造」「扩建储藏室」，或者搬去更大的住处（工厂、地下室仓库最大）。</div>` : '';
+        : `本次最多搬运 ${o.carry} 格 · 仓库剩余 ${o.free} 格${o.reserved ? `（路上的快递还要占 ${o.reserved} 格，记得留位置，不然到货时放不下）` : ''}`;
+      const full = o.free <= 0
+        ? `<div class="modal-text bad">⚠️ 仓库已经满了，买了也没地方放。可以做「储物架改造」「扩建储藏室」，或者搬去更大的住处（工厂、地下室仓库最大）。</div>`
+        : o.online && o.carry <= 0
+          ? `<div class="modal-text bad">⚠️ 现在下不了单：之前网购的货还在路上，要占 ${o.reserved} 格，仓库得给它们留着位置（空位 ${o.free} 格，已经全被占了）。等快递送到，或者先扩大仓库再来。</div>` : '';
       const b = openModal(`<div class="modal-title">${st.icon} ${esc(st.name)}</div><div class="modal-text">${esc(head)}</div>${full}<div class="shop-list">${rows}</div><div class="shop-foot"><div class="shop-sum" id="shop-sum"></div><div class="shop-btns"><button class="btn" id="shop-cancel">不买了</button><button class="btn btn-primary" id="shop-ok">结账（耗时 ${st.slots} 小时）</button></div></div>`, 'wide');
       const calc = () => {
         let total = 0, space = 0;
@@ -525,7 +527,8 @@
   function durCls(d) { return d >= 50 ? 'ok' : d >= 20 ? 'mid' : 'low'; }
   function renderInventory() {
     const s = engine.s; const cap = engine.cap(); const used = engine.used();
-    $('cap-text').textContent = `${used} / ${cap} 格${engine.yardCap && engine.yardUsed() ? ` · 建材堆 ${engine.yardUsed()}/${engine.yardCap()}` : ''}`;
+    const onWay = engine.orderSpace ? engine.orderSpace() : 0;
+    $('cap-text').textContent = `${used} / ${cap} 格${onWay ? ` · 快递在路上 ${onWay} 格` : ''}${engine.yardCap && engine.yardUsed() ? ` · 建材堆 ${engine.yardUsed()}/${engine.yardCap()}` : ''}`;
     const fill = $('cap-fill'); fill.style.width = Math.min(100, used / cap * 100) + '%'; fill.classList.toggle('full', used / cap > 0.9);
     const surv = s.phase === 'survival' && engine.supplyOverview;
     if (surv) {

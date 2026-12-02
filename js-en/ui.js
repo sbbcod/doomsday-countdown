@@ -137,9 +137,11 @@
       }).join('');
       const head = o.online
         ? `Arrives: day ${o.eta} ${o.eta > 5 ? ' (after the end!)' : ''}${o.day >= 3 ? ' · deliveries are backed up, may be late' : ''} · room for ${o.carry} ${(o.carry) == 1 ? 'slot' : 'slots'} ${o.reserved ? ` ( ${o.reserved} ${(o.reserved) == 1 ? 'slot' : 'slots'} already on the way)` : ''}`
-        : `You can carry up to ${o.carry} ${(o.carry) == 1 ? 'slot' : 'slots'} this trip · warehouse space left ${o.free} ${(o.free) == 1 ? 'slot' : 'slots'}`;
-      const full = !o.online && o.free <= 0
-        ? `<div class="modal-text bad">⚠️ Your storage is full: there is nowhere to put anything you buy. Build "Storage shelving" or "Expand the storeroom", or move somewhere bigger (the factory and the bunker have the most storage).</div>` : '';
+        : `You can carry up to ${o.carry} ${(o.carry) == 1 ? 'slot' : 'slots'} this trip · warehouse space left ${o.free} ${(o.free) == 1 ? 'slot' : 'slots'} ${o.reserved ? ` (deliveries on the way still need ${o.reserved} ${(o.reserved) == 1 ? 'slot' : 'slots'} — leave room, or they won't fit when they arrive)` : ''}`;
+      const full = o.free <= 0
+        ? `<div class="modal-text bad">⚠️ Your storage is full: there is nowhere to put anything you buy. Build "Storage shelving" or "Expand the storeroom", or move somewhere bigger (the factory and the bunker have the most storage).</div>`
+        : o.online && o.carry <= 0
+          ? `<div class="modal-text bad">⚠️ You can't order right now: earlier online orders are still on the way and need ${o.reserved} ${(o.reserved) == 1 ? 'slot' : 'slots'}, so the warehouse is holding room for them (free space: ${o.free} ${(o.free) == 1 ? 'slot' : 'slots'}, all taken). Wait for the delivery, or expand your storage first.</div>` : '';
       const b = openModal(`<div class="modal-title">${st.icon} ${esc(st.name)}</div><div class="modal-text">${esc(head)}</div>${full}<div class="shop-list">${rows}</div><div class="shop-foot"><div class="shop-sum" id="shop-sum"></div><div class="shop-btns"><button class="btn" id="shop-cancel">Never mind</button><button class="btn btn-primary" id="shop-ok">Check out (takes ${st.slots} h)</button></div></div>`, 'wide');
       const calc = () => {
         let total = 0, space = 0;
@@ -500,7 +502,8 @@
   function durCls(d) { return d >= 50 ? 'ok' : d >= 20 ? 'mid' : 'low'; }
   function renderInventory() {
     const s = engine.s; const cap = engine.cap(); const used = engine.used();
-    $('cap-text').textContent = `${used} / ${cap} ${(cap) == 1 ? 'slot' : 'slots'} ${engine.yardCap && engine.yardUsed() ? ` · materials yard ${engine.yardUsed()}/${engine.yardCap()}` : ''}`;
+    const onWay = engine.orderSpace ? engine.orderSpace() : 0;
+    $('cap-text').textContent = `${used} / ${cap} ${(cap) == 1 ? 'slot' : 'slots'} ${onWay ? ` · deliveries on the way: ${onWay} ${(onWay) == 1 ? 'slot' : 'slots'}` : ''}${engine.yardCap && engine.yardUsed() ? ` · materials yard ${engine.yardUsed()}/${engine.yardCap()}` : ''}`;
     const fill = $('cap-fill'); fill.style.width = Math.min(100, used / cap * 100) + '%'; fill.classList.toggle('full', used / cap > 0.9);
     const surv = s.phase === 'survival' && engine.supplyOverview;
     if (surv) {
