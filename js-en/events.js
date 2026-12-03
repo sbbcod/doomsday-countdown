@@ -335,7 +335,7 @@
 
   // ======================= 生存期 · 随机 =======================
 
-  add({ id: 'robbers', phase: 'survival', days: [6, 30], weight: 3, repeat: true, icon: '🔪', title: 'A gang of survivors', cond: s => !s.flags.gangDone || Math.random() < 0.3,
+  add({ id: 'robbers', phase: 'survival', days: [6, 30], weight: 3, repeat: true, icon: '🔪', title: 'A gang of survivors', cond: (s, G) => (!s.flags.gangDone || Math.random() < 0.3) && (!G.facHinted || G.facHinted('tiger')),   // 先听说过黑虎帮，他们才会上门
     text: s => `${s.shelter.upgrades.camera ? 'The alarm goes off. On the camera feed,' : 'Arrogant shouting from downstairs:'} five or six men with machetes are blocking the door:\n\n"Listen up in there! We're the Black Tiger Gang! Hand over half your food and we'll let you live!"`,
     options: [
       { label: 'Hand over some supplies', desc: 'Lose about 25% of your supplies', run: (s, G) => { G.loseSupplies(0.25, 'Taken by the Black Tiger Gang'); G.morale(-8); } },

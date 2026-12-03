@@ -1186,7 +1186,7 @@
       if (spyRes === 'inside') {
         s._betrayNight = s.sDay;
         this.loseSupplies(0.2, 'The Black Tiger Gang used the chaos to steal');
-        this.morale(-10); s.flags.gangKnown = true; s.flags.exposed = false;
+        this.morale(-10); s.flags.gangKnown = true; s.flags.exposed = false; if (this.facMeet) this.facMeet('tiger', '🐯 So this is the Black Tiger Gang everyone\'s been whispering about.');
         this.log('At dawn, the radar shows them pulling back to the south of the city. 🏴 Gang hideout marked.', 'sys');
       }
       s.flags.insideJob = false;

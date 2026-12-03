@@ -33,6 +33,42 @@
     safe: { name: 'City East Safe Zone', icon: '🏛️', from: 30, rep: 0, power: 90, leader: 'Dr. Lin', rivals: [], ally: 'safezone', a: 85, d: 0.97,
       desc: 'The official safe zone: far away, with evacuation places and a vaccine program', trade: [{ give: { cores: 3 }, get: { antibiotic: 2 } }, { give: { food: 12 }, get: { biscuit: 4 } }, { give: { scrap: 10 }, get: { cement: 2 } }], wants: ['deliver:food', 'clear'] },
   };
+
+  // 正式露面之前的铺垫：先是痕迹、传单、电台、传闻、队友的议论，过几天才真的碰上。
+  // d：第几天出现这条铺垫；{m} 换成一个队友的名字（没有队友就是路过的人）。铺垫全出完、隔一天以后才正式登场。
+  D.FAC_HINTS = {
+    raiders: [{ d: 1, t: '🩸 On your way out you see the car downstairs has its windows smashed. The seats are soaked in blood, and a fruit knife with a bent blade lies on the ground. Zombies didn\'t do this.' },
+      { d: 2, t: '🗣️ Someone in the next building shouts from a window: "Brace your doors at night! There\'s a gang with knives roaming these streets. The leader has a scar on his face, and they go after people who are alone!"' }],
+    haven: [{ d: 1, t: '🔔 At dusk, a few bell tolls drift over from the east side of the city. It\'s the first time you\'ve heard a bell since the end began.' },
+      { d: 3, t: '🗣️ {m} says that on the road today they ran into a woman carrying a child. She said a nun at the church is taking people in: "Go there and you\'ll get a bowl of hot porridge."' }],
+    tiger: [{ d: 4, t: '🖌️ On the way back you notice tiger heads painted in red on the shutters of several shops. On one door the tiger head had been scratched out. That shop was burned down to its frame.' },
+      { d: 6, t: '🗣️ {m} lowers their voice: "I heard there\'s a crew at the old cold-storage plant in the south. The boss is called \'Lord Tiger\'. They\'ve got food stockpiled in there, and they make every block pay \'protection\'."' }],
+    ark: [{ d: 6, t: '📄 Someone slipped a mimeographed flyer under the door: "Fair barter, no cheating. Old freight station, every day at noon." It\'s signed with a drawing of a little boat.' },
+      { d: 8, t: '🗣️ {m} brings up the black market: "People are trading at the old freight station. Word is a woman called Sister Fang runs the place, and she\'ll deal with anyone."' }],
+    farm: [{ d: 8, t: '🥬 By the roadside you find half a basket of abandoned greens, the leaves still green. Nobody in the city has seen fresh vegetables in ages. Someone must be farming.' },
+      { d: 10, t: '📻 An old man with a thick country accent is shouting on the radio: "Folks out in the suburbs, the land can still be farmed! We need hands. Work for grain!" The signal keeps cutting out.' }],
+    dock: [{ d: 11, t: '🐟 The wind blows in from the river, smelling of fish and diesel. Someone is running boats out there.' },
+      { d: 13, t: '🗣️ {m} says they overheard a fight over the docks: the river fishermen won\'t hand their catch over to the Black Tiger Gang, and the two sides have already drawn knives.' }],
+    iron: [{ d: 14, t: '🚚 In the middle of the night, a column of army trucks rolls along a distant overpass, headlights in perfect formation, engines low and muffled. There\'s still an organised unit in this city?' },
+      { d: 16, t: '📄 A notice with a red seal is pasted on the telephone pole at the corner: "All fuel and medicine are under unified control. Hoarders will be severely punished." Signed: Iron Guard Command, Huo Tie.' }],
+    safe: [{ d: 26, t: '📻 Through the static on the radio, a woman\'s voice flickers in for a moment: "...east side... still running... vaccine..." Then the hiss swallows it again.' },
+      { d: 28, t: '🗣️ {m} says someone at the market swore it was true: there\'s an official safe zone on the east side, with power, doctors and evacuation places. "Can that be real...?"' }],
+    cult: [{ d: 35, t: '👁️ On a wall you see an eye painted in white, wide open. Beneath it are two words: "BE REBORN".' },
+      { d: 40, t: '🕯️ At night, from far away, comes the sound of many people chanting together, half song, half prayer. The roars of the horde rise and fall along with it.' },
+      { d: 43, t: '🗣️ {m} comes back pale: "I saw a group of people in white... feeding the zombies. They call them \'the new humans\'."' }],
+  };
+  // 正式登场
+  D.FAC_DEBUT = {
+    raiders: '🔪 You spot that crew from a distance: five or six men with machetes going through a corpse\'s pockets at the street corner. Their leader has a long scar across his face. Everyone around here calls them "Scar\'s lot".',
+    haven: '⛪ You find where the bells came from: a red-brick church with a hand-written sign on the door, "Sacred Heart Shelter · Refugees welcome". Sister Qin nods to you through the iron gate.',
+    tiger: '🐯 Black Tiger men show up on your street for the first time: three guys with black tigers tattooed on their arms, sizing up every building. They paint a red tiger head under yours too. You\'ve been marked.',
+    ark: '💰 Stalls really have gone up on the platform of the old freight station. The man in charge says all the trade around here belongs to the Ark Trading Company and Sister Fang.',
+    farm: '🌾 A few farming families in the suburbs have banded together under the banner of the "Farm Alliance". Their leader, Old Zhao, sends word: if city folk want grain, bring something to trade.',
+    dock: '⚓ The river fishermen have raised a flag: "Dock Fishermen", led by the man they call Boss Yu. They have boats, fish, and plenty of enemies.',
+    iron: '🎖️ An Iron Guard patrol truck drives through your area for the first time. The men in the back wear old army uniforms, guns pointed down. They give you one look and drive on. They hold all the fuel and medicine in the city.',
+    safe: '🏛️ This time the signal is crystal clear: "This is the East Side Safe Zone. I\'m Dr. Lin. We\'re still here." The safe zone is real.',
+    cult: '🕯️ Leaflets with the painted eye are flying all over the city: "The New Era has begun. The Corpse King is God\'s messenger." The people in white call themselves the New Era Cult.',
+  };
   const REP_LV = [[-50, 'Hostile', '#e06a6a'], [-10, 'Cold', '#d0a070'], [20, 'Neutral', '#c8c8c8'], [60, 'Friendly', '#8fd08f'], [999, 'Allied', '#7fd3ff']];
   D.REP_LV = REP_LV;
 
@@ -49,6 +85,25 @@
       if (after !== before) this.log(`${F.icon} ${F.name}'s attitude toward you: ${before} → ${after}${why ? ` (${why})` : ''}`, n > 0 ? 'good' : 'bad');
       if (f.rep >= 80 && F.ally && this.addAlly && !(this.s.allies && this.s.allies[F.ally])) this.addAlly(F.ally);
     },
+    // 铺垫：每天最多一条；全部出完、隔一天以后才正式登场（老存档里还没登场的势力也会先补铺垫）
+    facForeshadow(id, n) {
+      const s = this.s; const F = D.FACTIONS[id]; const H = D.FAC_HINTS[id] || [];
+      s.facHint = s.facHint || {}; const h = s.facHint[id] = s.facHint[id] || { n: 0, d: 0 };
+      if (h.d >= n) return;
+      if (h.n < H.length && n >= H[h.n].d) {
+        const ms = (s.team || []).filter(m => !m.away && !m.iso);
+        const who = ms.length ? pickOne(ms).name : 'A passing survivor';
+        this.log(H[h.n].t.replace(/\{m\}/g, who), 'dim'); h.n++; h.d = n; return;
+      }
+      if (h.n >= H.length && n >= F.from) this.facMeet(id);
+    },
+    facHinted(id) { const f = this.fac(id); const h = (this.s.facHint || {})[id]; return !!((f && f.known) || (h && h.n > 0)); },
+    // 正式登场（剧情事件里碰上了也算）
+    facMeet(id, how) {
+      const s = this.s; this.facInit(); const f = s.fac[id]; const F = D.FACTIONS[id]; if (!f || f.known) return;
+      f.known = true; s.facHint = s.facHint || {}; s.facHint[id] = { n: (D.FAC_HINTS[id] || []).length, d: s.sDay };
+      this.log(`${how || D.FAC_DEBUT[id] || ''} (${F.icon}${F.name}: ${F.desc}. Find them on the radar; action "Factions")`, 'event');
+    },
     facInit() {
       const s = this.s; s.fac = s.fac || {};
       Object.keys(D.FACTIONS).forEach(id => { if (!s.fac[id]) { const F = D.FACTIONS[id]; s.fac[id] = { rep: F.rep, power: F.power, known: false }; } });
@@ -61,7 +116,7 @@
         if (f.power <= 0) { this.facFall(id); return; }   // 实力打光了就垮
         // 流窜劫匪是亡命徒：休战期一过，关系每天往回掉，进贡一次管不了一辈子
         if (id === 'raiders' && (f.truce || 0) < n && f.rep > -45) f.rep = Math.max(-45, f.rep - 2);
-        if (!f.known && n >= F.from) { f.known = true; this.log(`📻 You heard about "${F.icon}${F.name}" for the first time: ${F.desc}. (Action "Factions")`, 'event'); }
+        if (!f.known) this.facForeshadow(id, n);
         if (id === 'cult' && f.known) f.power = Math.min(120, f.power + 0.8);
         else f.power = Math.min(F.power * 1.3, f.power + 0.6);
         if (f.q && f.q.until < n) { this.log(`${F.icon} ${F.name}'s quest expired. They're a little disappointed.`, 'dim'); f.q = null; f.qcd = n + 2; this.facRep(id, -5); }
@@ -237,4 +292,10 @@
     return R;
   });
   wrap('radarDo', async function (o, a) { const [k, v] = String(a[0]).split(':'); if (k === 'fac') return this.factionMenu(v); return o.apply(this, a); });
+  // 黑虎帮的人直接找上门的事件：如果还没正式登场，这次就是登场
+  const TIGER_EV = { robbers: 1, gang_tax: 1, tiger1: 1 };
+  wrap('runEvent', async function (o, a) {
+    const e = a[0]; if (e && TIGER_EV[e.id] && this.s && this.s.phase === 'survival') this.facMeet('tiger', '🐯 So this is the Black Tiger Gang everyone\'s been whispering about.');
+    return o.apply(this, a);
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

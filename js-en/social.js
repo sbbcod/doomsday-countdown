@@ -227,12 +227,7 @@
           if (s.today['talk_' + uid] || s.phase !== 'survival') return;
           s.today['talk_' + uid] = 1; m.talks++; this.loyalSoft(m, 3 + (s.morale >= 60 ? 1 : 0));
           const B = D.BIOS[m.key] || D.BIOS[m.name];
-          const bad = m.nature !== 'good' && m.knownAs !== m.nature && D.NATURE_TELLS[m.nature];
-          let line;
-          if (bad && Math.random() < 0.45) line = this.pick(D.NATURE_TELLS[m.nature]).replace(/TA/g, m.name);
-          else if (B && B.talk) line = `${m.name}: ${this.pick(B.talk)}`;
-          else line = `${m.name}: "${this.pick(['The past feels like a past life.', 'Thank you for taking me in.', 'How many people do you think are still alive out there?', 'I\'ll take the first half of the watch tonight.', 'I dreamed it rained, and the rain was sweet.'])}"`;
-          this.log(`💬 ${line}`, 'event');
+          await this.talkScene(m, this._quietTalk);   // 对话内容在 talk.js
           if (m.talks === 2 && B && B.pages.length > 1) this.log(`📖 You understand ${m.name} a little better (page two of their profile unlocked).`, 'sys');
           if (m.nature === 'coward' && m.knownAs !== 'coward' && m.talks >= 3 && Math.random() < 0.5) this.reveal(m);
         } else if (id === 'gift') {
@@ -249,7 +244,7 @@
           s.flags.ambush = m.uid; m.spyDay = Math.max(m.spyDay || 0, s.sDay + 1);
           this.log(`🗡️ You don't let on. The next time ${m.name} opens the door, you'll be waiting behind it.`, 'event');
         } else if (id === 'interrogate') {
-          this.dropMember(m); s.flags.gangKnown = true; this.points(20, 'Unmasked the mole');
+          this.dropMember(m); s.flags.gangKnown = true; this.points(20, 'Unmasked the mole'); if (this.facMeet) this.facMeet('tiger', '🐯 So this is the Black Tiger Gang everyone\'s been whispering about.');
           this.log(`🗡️ ${m.name} confessed everything: the gang's hideout is the old cold-storage plant in the south. You threw them out the door.`, 'event');
           this.log('A new marker on the radar: 🏴 Black Tiger Gang hideout.', 'sys');
         } else if (id === 'expel') {

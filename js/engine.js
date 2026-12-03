@@ -1186,7 +1186,7 @@
       if (spyRes === 'inside') {
         s._betrayNight = s.sDay;
         this.loseSupplies(0.2, '黑虎帮趁乱抢走了');
-        this.morale(-10); s.flags.gangKnown = true; s.flags.exposed = false;
+        this.morale(-10); s.flags.gangKnown = true; s.flags.exposed = false; if (this.facMeet) this.facMeet('tiger', '🐯 原来这就是传闻里的黑虎帮。');
         this.log('天亮时，你在雷达上看到他们往城南的方向撤走了。🏴 黑虎帮据点已标记。', 'sys');
       }
       s.flags.insideJob = false;

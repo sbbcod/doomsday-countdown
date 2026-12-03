@@ -33,6 +33,42 @@
     safe: { name: '城东安全区', icon: '🏛️', from: 30, rep: 0, power: 90, leader: '林医生', rivals: [], ally: 'safezone', a: 85, d: 0.97,
       desc: '官方的安全区，离得远，手里有撤离名额和疫苗', trade: [{ give: { cores: 3 }, get: { antibiotic: 2 } }, { give: { food: 12 }, get: { biscuit: 4 } }, { give: { scrap: 10 }, get: { cement: 2 } }], wants: ['deliver:food', 'clear'] },
   };
+
+  // 正式露面之前的铺垫：先是痕迹、传单、电台、传闻、队友的议论，过几天才真的碰上。
+  // d：第几天出现这条铺垫；{m} 换成一个队友的名字（没有队友就是路过的人）。铺垫全出完、隔一天以后才正式登场。
+  D.FAC_HINTS = {
+    raiders: [{ d: 1, t: '🩸 出门时你看见楼下那辆车的玻璃被砸了，座椅上全是血，地上扔着一把卷了刃的水果刀。不像是丧尸干的。' },
+      { d: 2, t: '🗣️ 隔壁楼有人隔着窗户喊：「晚上把门顶好！有伙拿刀的人在这几条街上转，领头的脸上有道疤，专挑落单的下手！」' }],
+    haven: [{ d: 1, t: '🔔 傍晚，城东的方向传来几声钟响。末日以后，这是你第一次听见钟声。' },
+      { d: 3, t: '🗣️ {m}说，白天在路上碰到一个背着孩子的女人，她说教堂那边有个修女在收留人，「去了就有一口热粥」。' }],
+    tiger: [{ d: 4, t: '🖌️ 回来的路上，你看见好几家店的卷帘门上被人用红漆刷了一个虎头。有一家门上的虎头被划花了——那家店烧得只剩个架子。' },
+      { d: 6, t: '🗣️ {m}压低声音说：「我听人讲，城南冷库那边有伙人，管头儿的叫『虎爷』。冷库里囤着吃的，谁的地盘都要收『保护费』。」' }],
+    ark: [{ d: 6, t: '📄 门缝里被人塞进了一张油印的小广告：「以物易物，童叟无欺。旧货运站，每天正午。」落款是一艘小船的图案。' },
+      { d: 8, t: '🗣️ {m}说起黑市：「旧货运站那边有人在换东西，听说背后是个叫方姐的女人在撑场子，谁的生意都做。」' }],
+    farm: [{ d: 8, t: '🥬 你在路边捡到半筐被丢下的青菜，叶子还是绿的。城里已经很久没见过新鲜菜了——一定有人在种地。' },
+      { d: 10, t: '📻 收音机里有个口音很重的老汉在喊：「城郊的乡亲们，地还能种！缺人手，拿力气换粮食！」信号断断续续。' }],
+    dock: [{ d: 11, t: '🐟 风从江边吹过来，带着一股鱼腥味和柴油味。有人在江上开船。' },
+      { d: 13, t: '🗣️ {m}说，听见有人在为码头吵架：江边的渔民不肯给黑虎帮交鱼，两边已经动过刀了。' }],
+    iron: [{ d: 14, t: '🚚 半夜，一队军用卡车从远处的高架上开过，车灯整整齐齐，引擎声闷闷的。这城里还有成建制的队伍？' },
+      { d: 16, t: '📄 街口的电线杆上贴了一张盖着红章的告示：「燃料、药品一律统一管控，私藏者严惩。」落款：铁卫军指挥部 · 霍铁。' }],
+    safe: [{ d: 26, t: '📻 收音机的杂音里，一个女人的声音一闪而过：「……城东……还在运转……疫苗……」然后又被沙沙声盖住了。' },
+      { d: 28, t: '🗣️ {m}说，集市上有人信誓旦旦：城东有一片官方的安全区，有电，有医生，还有撤离名额。「真的假的啊……」' }],
+    cult: [{ d: 35, t: '👁️ 你在一面墙上看到一个用白漆画的眼睛，睁得大大的。眼睛下面写着两个字：「新生」。' },
+      { d: 40, t: '🕯️ 夜里，远处传来很多人一起低声念诵的声音，像在唱歌，又像在祈祷。尸群的吼声跟着它，一起一落。' },
+      { d: 43, t: '🗣️ {m}脸色发白地回来：「我看见一群穿白衣服的人，在给丧尸……喂吃的。他们管丧尸叫『新人类』。」' }],
+  };
+  // 正式登场
+  D.FAC_DEBUT = {
+    raiders: '🔪 你们远远看见了那伙人：五六个拎着砍刀的男人在街口翻一具尸体的口袋，领头的脸上一道长疤。附近的人都叫他们「刀疤那伙人」。',
+    haven: '⛪ 你们找到了钟声的来处：一座红砖教堂，门口挂着手写的牌子「圣心庇护所 · 难民请进」。秦修女隔着铁门朝你们点了点头。',
+    tiger: '🐯 黑虎帮的人第一次出现在你们这条街上：三个胳膊上纹着黑虎的男人挨家挨户地看，在你们楼下也刷了一个红虎头。你们被记上了。',
+    ark: '💰 旧货运站的月台上真的支起了摊子。管事的伙计说，这一片的买卖，都归「方舟商会」和方姐管。',
+    farm: '🌾 城郊几户农家联合起来，打出了「农场联盟」的旗号。领头的老赵托人捎话：城里人要粮，拿东西来换。',
+    dock: '⚓ 江边的渔民亮出了旗子：「码头渔民」，领头的叫渔老大。他们有船，有鱼，也有不少仇人。',
+    iron: '🎖️ 铁卫军的巡逻车第一次开进了你们这一片。车上的人穿着旧军装，枪口朝下，看了你们一眼就开走了。全城的燃料和药，都在他们手里。',
+    safe: '🏛️ 这一次信号清清楚楚：「这里是城东安全区，我是林医生。我们还在。」安全区真的存在。',
+    cult: '🕯️ 画着眼睛的传单开始在城里到处飞：「新纪元已经开始，尸王是神的使者。」那群白衣人自称「新纪元教团」。',
+  };
   const REP_LV = [[-50, '敌对', '#e06a6a'], [-10, '冷淡', '#d0a070'], [20, '中立', '#c8c8c8'], [60, '友好', '#8fd08f'], [999, '同盟', '#7fd3ff']];
   D.REP_LV = REP_LV;
 
@@ -49,6 +85,25 @@
       if (after !== before) this.log(`${F.icon} ${F.name}对你的态度：${before} → ${after}${why ? `（${why}）` : ''}`, n > 0 ? 'good' : 'bad');
       if (f.rep >= 80 && F.ally && this.addAlly && !(this.s.allies && this.s.allies[F.ally])) this.addAlly(F.ally);
     },
+    // 铺垫：每天最多一条；全部出完、隔一天以后才正式登场（老存档里还没登场的势力也会先补铺垫）
+    facForeshadow(id, n) {
+      const s = this.s; const F = D.FACTIONS[id]; const H = D.FAC_HINTS[id] || [];
+      s.facHint = s.facHint || {}; const h = s.facHint[id] = s.facHint[id] || { n: 0, d: 0 };
+      if (h.d >= n) return;
+      if (h.n < H.length && n >= H[h.n].d) {
+        const ms = (s.team || []).filter(m => !m.away && !m.iso);
+        const who = ms.length ? pickOne(ms).name : '一个路过的幸存者';
+        this.log(H[h.n].t.replace(/\{m\}/g, who), 'dim'); h.n++; h.d = n; return;
+      }
+      if (h.n >= H.length && n >= F.from) this.facMeet(id);
+    },
+    facHinted(id) { const f = this.fac(id); const h = (this.s.facHint || {})[id]; return !!((f && f.known) || (h && h.n > 0)); },
+    // 正式登场（剧情事件里碰上了也算）
+    facMeet(id, how) {
+      const s = this.s; this.facInit(); const f = s.fac[id]; const F = D.FACTIONS[id]; if (!f || f.known) return;
+      f.known = true; s.facHint = s.facHint || {}; s.facHint[id] = { n: (D.FAC_HINTS[id] || []).length, d: s.sDay };
+      this.log(`${how || D.FAC_DEBUT[id] || ''}（${F.icon}${F.name}：${F.desc}。雷达上能找到他们，行动「势力往来」）`, 'event');
+    },
     facInit() {
       const s = this.s; s.fac = s.fac || {};
       Object.keys(D.FACTIONS).forEach(id => { if (!s.fac[id]) { const F = D.FACTIONS[id]; s.fac[id] = { rep: F.rep, power: F.power, known: false }; } });
@@ -61,7 +116,7 @@
         if (f.power <= 0) { this.facFall(id); return; }   // 实力打光了就垮
         // 流窜劫匪是亡命徒：休战期一过，关系每天往回掉，进贡一次管不了一辈子
         if (id === 'raiders' && (f.truce || 0) < n && f.rep > -45) f.rep = Math.max(-45, f.rep - 2);
-        if (!f.known && n >= F.from) { f.known = true; this.log(`📻 你第一次听说了「${F.icon}${F.name}」：${F.desc}。（行动「势力往来」）`, 'event'); }
+        if (!f.known) this.facForeshadow(id, n);
         if (id === 'cult' && f.known) f.power = Math.min(120, f.power + 0.8);
         else f.power = Math.min(F.power * 1.3, f.power + 0.6);
         if (f.q && f.q.until < n) { this.log(`${F.icon} ${F.name}的委托过期了。他们有点失望。`, 'dim'); f.q = null; f.qcd = n + 2; this.facRep(id, -5); }
@@ -237,4 +292,10 @@
     return R;
   });
   wrap('radarDo', async function (o, a) { const [k, v] = String(a[0]).split(':'); if (k === 'fac') return this.factionMenu(v); return o.apply(this, a); });
+  // 黑虎帮的人直接找上门的事件：如果还没正式登场，这次就是登场
+  const TIGER_EV = { robbers: 1, gang_tax: 1, tiger1: 1 };
+  wrap('runEvent', async function (o, a) {
+    const e = a[0]; if (e && TIGER_EV[e.id] && this.s && this.s.phase === 'survival') this.facMeet('tiger', '🐯 原来这就是传闻里的黑虎帮。');
+    return o.apply(this, a);
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

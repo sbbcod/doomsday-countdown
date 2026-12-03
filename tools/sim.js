@@ -9,7 +9,7 @@ const ctx = { console, Math, JSON, Promise, setTimeout };
 ctx.globalThis = ctx;
 if (/en/.test(process.env.JSDIR || '')) ctx.GAME_LANG = 'en';
 vm.createContext(ctx);
-for (const f of ['data.js', 'origins.js', 'events.js', 'people.js', 'battle.js', 'engine.js', 'social.js', 'longgame.js', 'base.js', 'work.js', 'threat.js', 'shelter.js', 'faction.js', 'bond.js', 'story.js', 'bond2.js', 'final.js', 'bond3.js'].filter(f => !(process.env.NOBASE && ['base.js', 'work.js', 'threat.js', 'shelter.js', 'faction.js', 'bond.js', 'story.js', 'bond2.js', 'final.js', 'bond3.js'].indexOf(f) >= 0))) {
+for (const f of ['data.js', 'origins.js', 'events.js', 'people.js', 'battle.js', 'engine.js', 'social.js', 'longgame.js', 'base.js', 'work.js', 'threat.js', 'shelter.js', 'faction.js', 'bond.js', 'story.js', 'bond2.js', 'final.js', 'bond3.js', 'talk.js'].filter(f => !(process.env.NOBASE && ['base.js', 'work.js', 'threat.js', 'shelter.js', 'faction.js', 'bond.js', 'story.js', 'bond2.js', 'final.js', 'bond3.js'].indexOf(f) >= 0))) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', process.env.JSDIR || 'js', f), 'utf8'), ctx, { filename: f });
 }
 // 存档跨语言测试：SAVEAT=天数 SAVEOUT=文件 存下中途的存档；LOADFROM=文件 读档接着玩（会先按当前语言转换）

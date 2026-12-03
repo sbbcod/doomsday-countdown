@@ -335,7 +335,7 @@
 
   // ======================= 生存期 · 随机 =======================
 
-  add({ id: 'robbers', phase: 'survival', days: [6, 30], weight: 3, repeat: true, icon: '🔪', title: '幸存者团伙', cond: s => !s.flags.gangDone || Math.random() < 0.3,
+  add({ id: 'robbers', phase: 'survival', days: [6, 30], weight: 3, repeat: true, icon: '🔪', title: '幸存者团伙', cond: (s, G) => (!s.flags.gangDone || Math.random() < 0.3) && (!G.facHinted || G.facHinted('tiger')),   // 先听说过黑虎帮，他们才会上门
     text: s => `${s.shelter.upgrades.camera ? '警报器响了。监控画面里，' : '楼下传来嚣张的喊声，'}五六个拿着砍刀的男人堵在门口：\n\n「里面的听着！我们是黑虎帮！把一半吃的交出来，饶你们不死！」`,
     options: [
       { label: '交出一部分物资', desc: '失去约 25% 的物资', run: (s, G) => { G.loseSupplies(0.25, '被黑虎帮抢走'); G.morale(-8); } },

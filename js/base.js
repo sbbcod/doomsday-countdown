@@ -418,7 +418,8 @@
       if (this.signinState && this.signinState().can) { const r = await this.signIn(); if (r) done.push('签到'); }
       if (s.phase === 'survival') {
         let talked = 0;
-        for (const m of s.team.slice()) if (!m.iso && !m.away && !s.today['talk_' + m.uid]) { await this.memberAct(m.uid, 'talk'); talked++; }
+        this._quietTalk = true;   // 批量谈心不弹对话框
+        try { for (const m of s.team.slice()) if (!m.iso && !m.away && !s.today['talk_' + m.uid]) { await this.memberAct(m.uid, 'talk'); talked++; } } finally { this._quietTalk = false; }
         if (talked) done.push(`谈心 ${talked} 人`);
         const R = [['sofa', 'chat'], ['table', 'meeting'], ['desk', 'diary'], ['desk', 'photo'], ['plant', 'water'], ['bath', 'mirror'], ['pet', 'pet'], ['weapons', 'oil'], ['farm', 'water'], ['well', 'draw'], ['net', 'haul']];
         let chores = 0;

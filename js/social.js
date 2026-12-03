@@ -227,12 +227,7 @@
           if (s.today['talk_' + uid] || s.phase !== 'survival') return;
           s.today['talk_' + uid] = 1; m.talks++; this.loyalSoft(m, 3 + (s.morale >= 60 ? 1 : 0));
           const B = D.BIOS[m.key] || D.BIOS[m.name];
-          const bad = m.nature !== 'good' && m.knownAs !== m.nature && D.NATURE_TELLS[m.nature];
-          let line;
-          if (bad && Math.random() < 0.45) line = this.pick(D.NATURE_TELLS[m.nature]).replace(/TA/g, m.name);
-          else if (B && B.talk) line = `${m.name}：${this.pick(B.talk)}`;
-          else line = `${m.name}：「${this.pick(['以前的事，好像上辈子一样。', '谢谢你收留我。', '你说，外面还有多少活人？', '今晚我来守前半夜吧。', '我梦见下雨了，雨是甜的。'])}」`;
-          this.log(`💬 ${line}`, 'event');
+          await this.talkScene(m, this._quietTalk);   // 对话内容在 talk.js
           if (m.talks === 2 && B && B.pages.length > 1) this.log(`📖 你对${m.name}多了一些了解（档案第二页已解锁）。`, 'sys');
           if (m.nature === 'coward' && m.knownAs !== 'coward' && m.talks >= 3 && Math.random() < 0.5) this.reveal(m);
         } else if (id === 'gift') {
@@ -249,7 +244,7 @@
           s.flags.ambush = m.uid; m.spyDay = Math.max(m.spyDay || 0, s.sDay + 1);
           this.log(`🗡️ 你不动声色。等${m.name}下次开门的时候，你们会在门后等着。`, 'event');
         } else if (id === 'interrogate') {
-          this.dropMember(m); s.flags.gangKnown = true; this.points(20, '揪出内鬼');
+          this.dropMember(m); s.flags.gangKnown = true; this.points(20, '揪出内鬼'); if (this.facMeet) this.facMeet('tiger', '🐯 原来这就是传闻里的黑虎帮。');
           this.log(`🗡️ ${m.name}全招了：黑虎帮的老窝在城南的旧冷库。你们把 TA 赶出了门。`, 'event');
           this.log('雷达上多了一个标记：🏴 黑虎帮据点。', 'sys');
         } else if (id === 'expel') {
