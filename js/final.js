@@ -156,7 +156,7 @@
   // 评分：难度倍率；新结局
   wrap('score', function (o, a) {
     const r = o.apply(this, a); const d = this.diff();
-    if (d.score !== 1) { const add = Math.round(r.total * (d.score - 1)); r.parts.push([`难度（${d.name}）`, `×${d.score}`, add]); r.total += add; r.grade = r.total >= 1500 ? 'S' : r.total >= 1200 ? 'A' : r.total >= 900 ? 'B' : r.total >= 550 ? 'C' : 'D'; }
+    if (d.score !== 1) { const add = Math.round(r.total * (d.score - 1)); r.parts.push([`难度（${d.name}）`, `×${d.score}`, add]); r.total += add; r.grade = this.gradeOf(r.total); }
     return r;
   });
   wrap('endingOptions', function (o, a) {

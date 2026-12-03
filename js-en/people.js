@@ -231,7 +231,7 @@
     text: 'Lin Xiao tosses and turns: "I hid a notebook in a locker in the hospital duty room — the virus\'s incubation period, symptoms, and autopsy photos. With it, I could find a way to fight the infection."',
     options: [
       { label: 'Go with her to the No. 2 City Hospital (full day)', desc: 'Needs 2 action points, dangerous', req: s => (s.ap < 2 ? 'Needs 2 action points' : null), run: (s, G) => {
-        s.ap = 0; const m = M(G, 'linxiao');
+        s.ap = Math.max(0, s.ap - 2); const m = M(G, 'linxiao');
         if (G.trial(44)) {
           s.flags.cureNotes = true; s.flags.labKnown = true; G.add('antibiotic', 2);
           G.log('The notebook is still there. The last page has only one line: "It doesn\'t look natural. Number 0427?"', 'event');
@@ -244,7 +244,7 @@
     text: 'Uncle Zhou polishes his third-class merit medal: "At the checkpoint on the edge of town there\'s a brother from my old squad. I want to go see him... dead or alive."',
     options: [
       { label: 'Go with him (full day)', desc: 'Needs 2 action points, might find military supplies', req: s => (s.ap < 2 ? 'Needs 2 action points' : null), run: (s, G) => {
-        s.ap = 0; const m = M(G, 'zhou');
+        s.ap = Math.max(0, s.ap - 2); const m = M(G, 'zhou');
         if (G.trial(48)) {
           G.add('armor', 1); G.add('ammo', 2); if (!has(s, 'pistol')) G.add('pistol', 1);
           if (m) m.combat = Math.min(7, m.combat + 1); s.flags.drillMaster = true;
@@ -302,7 +302,7 @@
     text: 'Xiao Ya clutches a photo: "My brother\'s a nurse at the No. 2 City Hospital... he was on night shift the day of the outbreak. He promised he\'d wait for me."',
     options: [
       { label: 'Go with her to look (full day)', desc: 'Needs 2 action points, dangerous', req: s => (s.ap < 2 ? 'Needs 2 action points' : null), run: (s, G) => {
-        s.ap = 0; const m = M(G, 'xiaoya');
+        s.ap = Math.max(0, s.ap - 2); const m = M(G, 'xiaoya');
         if (G.trial(46)) {
           if (G.chance(0.6)) { G.recruit({ key: 'azhe', name: 'A-Zhe', icon: '🧑‍⚕️', hp: 70, combat: 2, skill: 'medic', desc: 'ER nurse' }); G.log('The pharmacy door opens from the inside. Brother and sister hold each other, crying too hard to speak.', 'good'); G.points(30, 'Siblings reunited'); }
           else { G.morale(-5); G.log('In a drawer at the nurses\' station: his badge and an unsent postcard: "Xiao Ya, happy graduation."', 'event'); }
@@ -370,7 +370,7 @@
       : 'Blondie hangs his head: "I used to run with the Black Tiger Gang. Their hideout is the old cold-storage plant in the south... I know how to get in."'; },
     options: [{ label: '"I believe you"', desc: 'Marks the gang hideout on the radar', run: (s, G) => {
       const m = G.mem('huangmao'); s.flags.gangKnown = true;
-      if (m && m.nature === 'thief') { G.addFood(Math.max(3, s.stolenFood || 0)); G.setNature(m, 'good'); G.log('He shows you the burned-off tiger tattoo: "I\'m yours from now on."', 'good'); }
+      if (m && m.nature === 'thief') { G.addFood(Math.max(3, s.stolenFood || 0)); s.stolenFood = 0; G.setNature(m, 'good'); G.log('He shows you the burned-off tiger tattoo: "I\'m yours from now on."', 'good'); }
       G.log('A new marker on the radar: 🏴 Black Tiger Gang hideout.', 'sys'); G.questDone(m); } }] });
 
   add({ id: 'q_coward', phase: 'survival', days: [5, 29], weight: 4, repeat: true, icon: '🐭', title: 'The coward\'s courage',
@@ -441,18 +441,18 @@
     ] });
 
   add({ id: 'saint_stranger', phase: 'survival', days: [3, 29], weight: 4, repeat: true, icon: '😇', title: 'The man they brought in',
-    cond: (s, G) => { const m = s.team.find(x => x.nature === 'saint'); return !!m && G.joinedDays(m) >= 2 && s.team.length < 11; },
+    cond: (s, G) => { const m = s.team.find(x => x.nature === 'saint'); return !!m && G.joinedDays(m) >= 2 && s.team.length < 11 && !s.flags.laozhaoIn; },
     text: (s, G) => { const m = s.team.find(x => x.nature === 'saint'); s.flags.saintUid = m.uid; return `${m.name} helps a trembling middle-aged man through the door:\n\n"He's been lying downstairs all day... we can't just let him die!"\n\nThere's a dark stain on the man's sleeve.`; },
     options: [
       { label: 'Check his wound first', desc: 'Safety first', run: (s, G) => {
         const m = G.memUid(s.flags.saintUid); G.reveal(m);
         const r = Math.random();
         if (r < 0.35) { G.loyal(m, -5); G.morale(-5); G.log('You roll up his sleeve — it\'s a bite. The man begs, crying, and finally walks out the door himself.', 'bad'); }
-        else { G.recruit({ key: 'laozhao', name: 'Old Zhao', icon: '🧓', hp: 80, combat: 2, nature: r < 0.6 ? 'thief' : 'good' }); G.log('Just a scrape. He thanks you over and over and stays.', 'good'); } } },
+        else { s.flags.laozhaoIn = true; G.recruit({ key: 'laozhao', name: 'Old Zhao', icon: '🧓', hp: 80, combat: 2, nature: r < 0.6 ? 'thief' : 'good' }); G.log('Just a scrape. He thanks you over and over and stays.', 'good'); } } },
       { label: 'Just let him stay', desc: 'The saint will be very happy', run: (s, G) => {
         const m = G.memUid(s.flags.saintUid); G.reveal(m); G.loyal(m, 8);
         if (G.chance(0.35)) { G.hurt('all', G.rint(8, 14), 'zombie'); const p = G.pick(G.people()); if (p.isPlayer) s.pInfected = 1; else p.ref.infected = 1; G.morale(-10); G.log(`In the night, the man turned. He lunged at ${p.name}...`, 'bad'); }
-        else G.recruit({ key: 'laozhao', name: 'Old Zhao', icon: '🧓', hp: 80, combat: 2, nature: G.chance(0.3) ? 'thief' : 'good' }); } },
+        else s.flags.laozhaoIn = true; G.recruit({ key: 'laozhao', name: 'Old Zhao', icon: '🧓', hp: 80, combat: 2, nature: G.chance(0.3) ? 'thief' : 'good' }); } },
       { label: 'Ask him to leave', desc: 'The saint\'s loyalty -12', run: (s, G) => { const m = G.memUid(s.flags.saintUid); G.reveal(m); G.loyal(m, -12); G.morale(-3); G.log(`${m ? m.name : 'TA'} stares at you with red eyes for a long time and says nothing.`, 'bad'); } },
     ] });
 

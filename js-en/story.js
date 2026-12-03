@@ -84,7 +84,7 @@
   S('tiger4', { icon: '🐯', title: 'Boss Tiger\'s ultimatum', text: (s, G) => `Boss Tiger comes in person, with twenty men behind him.\n\n"I'm giving you two choices," he says. "Join me, and we run this city together. Don't..." He doesn't finish. He just smiles.\n\n(Black Tiger strength ${Math.round(G.fac('tiger').power)})`,
     options: [
       { label: 'Join the Black Tiger Gang', desc: 'Ally with the gang; your karma drops sharply and other factions will turn cold', run: (s, G) => { G.fac('tiger').rep = 70; G.karma && G.karma(-15); ['haven', 'dock', 'iron'].forEach(f => alive(G, f) && G.facRep(f, -20)); G.log('You shake Boss Tiger\'s gold-ringed hand.', 'bad'); } },
-      { label: 'Refuse and get ready to fight', desc: 'They\'ll come in force within two nights', run: (s, G) => { G.facRep('tiger', -40); s.flags.humanRaid = 'tiger'; s.flags.tigerWar = s.sDay; G.log('Boss Tiger turns and leaves. "Two days," he says.', 'bad'); } },
+      { label: 'Refuse and get ready to fight', desc: 'They\'ll come in force within two nights', run: (s, G) => { G.facRep('tiger', -40); s.flags.tigerWar = s.sDay; G.log('Boss Tiger turns and leaves. "Two days," he says.', 'bad'); } },
       { label: 'Strike first: hit the cold store tonight', desc: '2 action points; bring your squad. Win, and the Black Tiger Gang is finished', req: (s, G) => (s.ap < 2 ? 'Needs 2 action points' : null), run: async (s, G) => { s.ap -= 2; await G.storyFight('tiger', 1.2, 'the cold store'); } },
     ] });
   // 铁卫军
@@ -228,7 +228,7 @@
       if (k === 1) { this.useFood(25); s.hostages.splice(i, 1); s.team.push(h.m); this.log(`💰 You paid the ransom. ${h.m.name} came back thinner, but alive.`, 'good'); this.refresh(); this.save(); return; }
       if (k === 0) return this.runCustom({ ap: 2, stamina: 30 }, async () => {
         const n0 = (this.fac(h.fid) || {}).power;
-        await this.storyFight(h.fid, 0.9, `${F.name}'s base`, () => { s.hostages = s.hostages.filter(x => x !== h); s.team.push(h.m); h.m.stress = 50; this.log(`🔓 You broke the door down. ${h.m.name} burst into tears the moment they saw you.`, 'good'); });
+        await this.storyFight(h.fid, 0.9, `${F.name}'s base`, () => { s.hostages = s.hostages.filter(x => x !== h); if (s.team.indexOf(h.m) < 0 && (s.reserve || []).indexOf(h.m) < 0) s.team.push(h.m); h.m.stress = 50; this.log(`🔓 You broke the door down. ${h.m.name} burst into tears the moment they saw you.`, 'good'); });
         return { ap: 2 };
       });
     },
@@ -266,10 +266,25 @@
     let fid = s.flags.humanRaid && this.facAlive(s.flags.humanRaid) ? s.flags.humanRaid : null;
     if (s.flags.tigerWar && s.sDay - s.flags.tigerWar === 2 && this.facAlive('tiger')) fid = 'tiger';
     if (!fid && Math.random() < 0.1) { const L = (this.facKnown ? this.facKnown() : []).filter(f => this.facAlive(f) && this.fac(f).rep <= -30 && this.fac(f).power >= 20 && (this.fac(f).truce || 0) <= s.sDay); if (L.length) fid = pickOne(L); }
-    if (fid) { s.today.night = 'human'; s.today.raider = fid; s.flags.humanRaid = null; }
+    if (fid) this.toHumanNight(fid);
   });
+  // 把今晚改成人类突袭：本来今晚要到的尸群顺延一晚，不会凭空消失
+  P.toHumanNight = function (fid) {
+    const s = this.s; s.today.night = 'human'; s.today.raider = fid; if (s.flags.humanRaid === fid) s.flags.humanRaid = null;
+    (s.threats || []).forEach(t => { if (t.hit) t.hit = 0; });
+    if (s.today.hordeBase) { s.tonight = s.today.hordeBase; delete s.today.hordeBase; }
+  };
   wrap('nightLabel', function (o, a) { const s = this.s; return s.today && s.today.night === 'human' ? `🔫 ${D.FACTIONS[s.today.raider].name} raid` : o.apply(this, a); });
-  wrap('nightAttack', async function (o, a) { const s = this.s; if (s.today && s.today.night === 'human') return this.humanRaid(s.today.raider); return o.apply(this, a); });
+  wrap('nightAttack', async function (o, a) {
+    const s = this.s;
+    // 早上的剧情说「今晚他们会来」：剧情在定好夜晚类型之后才发生，这里补上
+    if (s.today && s.today.night !== 'tide' && s.today.night !== 'human' && s.flags.humanRaid) { if (this.facAlive(s.flags.humanRaid)) this.toHumanNight(s.flags.humanRaid); else s.flags.humanRaid = null; }
+    if (s.today && s.today.night === 'human') {
+      if (this.facAlive(s.today.raider)) return this.humanRaid(s.today.raider);
+      this.log(`🔫 ${D.FACTIONS[s.today.raider].name} has already collapsed; nobody comes tonight.`, 'dim'); s.today.night = 'quiet';   // 白天把对方打垮了
+    }
+    return o.apply(this, a);
+  });
   wrap('nightStrength', function (o, a) { const v = o.apply(this, a); const s = this.s; if (a[0] >= D.CONFIG.surviveDays) return Math.round(v * (s.flags.altarDone ? 0.75 : s.flags.altarFed ? 1.2 : 1)); return v; });
   // 收集品掉落
   wrap('doScavenge', async function (o, a) { const r = await o.apply(this, a); if (r !== false) this.maybeDoc(0.07); return r; });

@@ -289,7 +289,7 @@
       this.points(15, '结盟');
       if (this.allyList().length === 3) this.log('[sys]📜 盟友已有 3 支。活到第 100 天，可以达成结局「星火同盟」。');
     },
-    loseAlly(id, why) { const s = this.s; if (!s.allies || !s.allies[id]) return; const A = D.ALLIES[id]; s.allies[id] = null; this.log(`💔 「${A.icon}${A.name}」${why || '和你们断了联系'}。`, 'bad'); },
+    loseAlly(id, why) { const s = this.s; if (!s.allies || !s.allies[id]) return; const A = D.ALLIES[id]; s.allies[id] = null; if (id === 'neighbor') s.flags.ally = false; this.log(`💔 「${A.icon}${A.name}」${why || '和你们断了联系'}。`, 'bad'); },
     allyWhy() { const L = this.allyList(); return L.length && L.every(a => (a.cd || 0) > this.s.sDay) ? '盟友们最近都帮过忙了（每支 5 天一次）' : null; },
     async doAllies() {
       const s = this.s; const L = this.allyList().filter(a => (a.cd || 0) <= s.sDay);
@@ -432,12 +432,12 @@
     const r = _cons.apply(this, arguments); const s = this.s; const b = s.builds || {};
     if (b.infirmary) {
       this.healAll(4 + (s.flags.medBook ? 2 : 0));
-      this.people().forEach(p => { if (p.ref.infected && this.chance(0.25)) { p.ref.infected = 0; if (p.isPlayer) s.pInfected = 0; this.log(`🏥 ${p.name}在医务室躺了一夜，伤口的黑色退下去了。`, 'good'); } });
+      this.people().forEach(p => { if (p.infected && this.chance(0.25)) { p.ref.infected = 0; if (p.isPlayer) s.pInfected = 0; this.log(`🏥 ${p.name}在医务室躺了一夜，伤口的黑色退下去了。`, 'good'); } });
     }
     if (b.lounge) this.morale(2);
     if (s.flags.cure) { this.people().forEach(p => { p.ref.infected = 0; }); s.pInfected = 0; }
     else if ((s.cure || 0) >= 30) {
-      const p = this.people().find(x => x.ref.infected);
+      const p = this.people().find(x => x.infected);
       if (p) { p.ref.infected = 0; if (p.isPlayer) s.pInfected = 0; this.log(`🧪 抗体雏形压住了${p.name}的感染。`, 'good'); }
     }
     return r;
@@ -452,9 +452,9 @@
   };
   const _meet = P.meetSurvivor;
   P.meetSurvivor = async function (opts) {
-    const s = this.s; const n0 = s.team.length, f0 = this.foodTotal();
+    const s = this.s; const n0 = s.team.length + (s.reserve || []).length, f0 = this.foodTotal();
     const r = await _meet.apply(this, arguments);
-    if (s.team.length > n0) this.karma(3); else if (this.foodTotal() < f0) this.karma(2); else if ((s.metSurvivors || []).length) this.karma(-1);
+    if (s.team.length + (s.reserve || []).length > n0) this.karma(3); else if (this.foodTotal() < f0) this.karma(2); else if ((s.metSurvivors || []).length) this.karma(-1);
     return r;
   };
   const _raid = P.doRaid;
@@ -484,6 +484,8 @@
     const i = await this.choose('第一百天', `天亮了。尸王倒在了你们的墙下。\n\n远处传来螺旋桨的声音——最后一班撤离来了。\n\n但你知道，自己还有别的路可以走。`, L.map(id => ({ label: `${D.ENDINGS[id].icon} ${PICK[id] || D.ENDINGS[id].name}`, desc: `结局：${D.ENDINGS[id].name}` })), '🌅');
     return this.finish(L[i >= 0 && i < L.length ? i : 0]);
   };
+  // 评级只有这一套标准（羁绊分、难度倍率加完以后也用它重算）
+  P.gradeOf = function (total) { return total >= 3200 ? 'S' : total >= 2500 ? 'A' : total >= 1700 ? 'B' : total >= 900 ? 'C' : 'D'; };
   P.score = function (id) {
     const s = this.s; const E = D.ENDINGS[id];
     const days = E.kind === 'win' ? LAST : E.kind === 'exit' ? s.sDay : Math.max(0, s.sDay - 1);
@@ -500,7 +502,7 @@
       ['结局加成', E.name, E.bonus],
     ];
     const total = parts.reduce((a, p) => a + p[2], 0);
-    const grade = total >= 3200 ? 'S' : total >= 2500 ? 'A' : total >= 1700 ? 'B' : total >= 900 ? 'C' : 'D';
+    const grade = this.gradeOf(total);
     return { parts, total, grade, days };
   };
 
@@ -726,7 +728,7 @@
   S('king_scout', { days: [A4 + 2, LAST - 1], weight: 2, repeat: true, icon: '👁️', title: '尸王的斥候',
     text: '雷达上那个巨大的信号又近了一点。今天早上，你在对面楼顶看见了一只蹲着的东西——它在看你们。',
     options: [
-      { label: '主动出击，宰了它', desc: '有风险；成功能拿 2 颗晶核', run: (s, G) => { if (G.trial(70 + s.sDay)) { G.gainCores(1, '斥候的脑袋里', 2); G.points(30, '猎杀斥候'); } else { G.hurt('player', rint(15, 25), 'zombie'); s.flags.mutantTonight = true; G.log('它跑了。今晚，它会带着同伴回来。', 'bad'); } } },
+      { label: '主动出击，宰了它', desc: '有风险；成功能拿 1 颗二阶晶核', run: (s, G) => { if (G.trial(70 + s.sDay)) { G.gainCores(1, '斥候的脑袋里', 2); G.points(30, '猎杀斥候'); } else { G.hurt('player', rint(15, 25), 'zombie'); s.flags.mutantTonight = true; G.log('它跑了。今晚，它会带着同伴回来。', 'bad'); } } },
       { label: '守好家', desc: '今晚会有变异体', run: (s, G) => { s.flags.mutantTonight = true; G.log('你们把武器擦了又擦。', 'dim'); } },
     ] });
   S('evolve_call', { days: [A4, LAST - 1], weight: 10, icon: '🧬', title: '进化的召唤', cond: s => !!(s.ability && s.ability.lv >= 3),
@@ -806,7 +808,7 @@
     text: '一群裹着棉被的人堵在楼下，眼睛通红：「给口吃的！不给我们就砸门了！」\n\n他们不是强盗。一个月前，他们可能是你楼下的邻居。',
     options: [
       { label: '分给他们 8 份食物', desc: '善恶 +4', req: (s, G) => (G.foodTotal() < 8 ? '食物不够' : null), run: (s, G) => { s.flags.mobDay = s.sDay; G.useFood(8); G.karma(4); G.log('他们分着吃了，有人跪下来磕了个头。', 'event'); } },
-      { label: '让两个还能干活的人进来', desc: '多两个人；其他人散了', req: s => (s.team.length >= 10 ? '队伍太大了' : null), run: (s, G) => { s.flags.mobDay = s.sDay; G.karma(3); G.meetSurvivor({ direct: true }); } },
+      { label: '让一个还能干活的人进来', desc: '可能多一个人；其他人散了', req: s => (s.team.length >= 10 ? '队伍太大了' : null), run: async (s, G) => { s.flags.mobDay = s.sDay; await G.meetSurvivor({ direct: true }); } },
       { label: '吓走他们', desc: '善恶 -4', run: (s, G) => { s.flags.mobDay = s.sDay; G.karma(-4); if (G.teamPower() < 25 + s.sDay * 0.4) { G.loseSupplies(0.06, '他们冲进来抢走了'); G.log('他们人太多了。', 'bad'); } else G.log('你们亮出了刀。人群慢慢散了，骂声在雪地里传了很远。', 'dim'); } },
     ] });
 

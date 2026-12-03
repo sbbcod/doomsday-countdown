@@ -119,7 +119,7 @@
     },
     // ---------------- 羁绊 ----------------
     bond(id) { const s = this.s; s.bonds = s.bonds || {}; return s.bonds[id] || null; },
-    bondRank(id) { const b = this.bond(id); return b ? b.rank : 0; },
+    bondRank(id) { const b = this.bond(id); return b && !b.gone ? b.rank : 0; },   // 人不在了，羁绊的效果也就停了
     bondMember(id) {
       const B = D.BONDS[id]; const s = this.s;
       if (B.kind === 'member') return s.team.find(m => m.key === B.key) || null;
@@ -129,12 +129,14 @@
     bondName(id) { const B = D.BONDS[id]; if (B.kind === 'family') { const m = this.bondMember(id); return m ? m.name : B.name; } return B.name; },
     bondOpen(id) {
       const B = D.BONDS[id]; const s = this.s;
+      if (s.bonds && s.bonds[id] && s.bonds[id].gone) return false;
       if (B.kind === 'member' || B.kind === 'family') return !!this.bondMember(id);
       if (B.kind === 'radio') return s.sDay >= 6 || !!this.bond(id);
       return true;
     },
     bondWhy(id) {
       const B = D.BONDS[id]; const b = this.bond(id); const r = b ? b.rank : 0;
+      if (b && b.gone) return 'No longer with you';
       if (!this.bondOpen(id)) return B.kind === 'radio' ? 'After day 6, late at night on the radio' : 'Not met yet';
       if (r >= 10) return 'Max level';
       const m = this.bondMember(id); if (m && (m.away || m.iso)) return m.away ? 'Away on an expedition' : 'In isolation';
@@ -194,10 +196,21 @@
       if (B.abil[r]) { this.log(`✨ Bond ability unlocked: ${B.abil[r]}`, 'sys'); if (id === 'tangtang' && r === 10) Object.keys((this.s.fac || {})).forEach(f => { if (this.facAlive && this.facAlive(f)) this.facRep(f, 10); }); }
       this.points(10 + r * 3, `Bond Rank ${r}`);
     },
-    lovers() { return Object.keys(D.BONDS).filter(id => this.bond(id) && this.bond(id).lover); },
+    lovers() { return Object.keys(D.BONDS).filter(id => this.bond(id) && this.bond(id).lover && !this.bond(id).gone); },
+    // 入过队的人死了或走了：羁绊到此为止，恋人关系也结束（被扣押、住在庇护所的不算）
+    bondGoneCheck() {
+      const s = this.s; if (!s.bonds) return;
+      Object.keys(s.bonds).forEach(id => {
+        const b = s.bonds[id], B = D.BONDS[id]; if (!b || !B || b.gone || B.kind === 'family') return;
+        const key = B.key || id; const is = m => m && m.key === key;
+        if (s.team.some(is) || (s.reserve || []).some(is) || (s.hostages || []).some(h => is(h.m))) { b.met = 1; return; }
+        if (b.met) { b.gone = 1; b.lover = false; }
+      });
+    },
 
     // ---------------- 每天早上 ----------------
     bondMorning() {
+      this.bondGoneCheck();
       const s = this.s; const R = id => this.bondRank(id);
       if (R('tangtang') >= 2 && this.bondMember('tangtang')) this.morale(1);
       if (R('tangtang') >= 6 && this.bondMember('tangtang') && s.morale < 40) this.morale(3);
@@ -347,7 +360,7 @@
     const r = o.apply(this, a); const ranks = Object.keys(D.BONDS).reduce((t, id) => t + this.bondRank(id), 0);
     const full = Object.keys(D.BONDS).filter(id => this.bondRank(id) >= 10);
     const pts = ranks * 3 + full.reduce((t, id) => t + (id === 'system' ? 100 : 80), 0);
-    if (pts) { r.parts.splice(r.parts.length - 1, 0, ['Bond', ranks, pts]); r.total += pts; r.grade = r.total >= 1500 ? 'S' : r.total >= 1200 ? 'A' : r.total >= 900 ? 'B' : r.total >= 550 ? 'C' : 'D'; }
+    if (pts) { r.parts.splice(r.parts.length - 1, 0, ['Bond', ranks, pts]); r.total += pts; r.grade = this.gradeOf(r.total); }
     return r;
   });
 })(typeof window !== 'undefined' ? window : globalThis);

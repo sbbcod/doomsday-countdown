@@ -206,7 +206,7 @@
     { id: 'combat',  cat: 'ability', name: 'Fighting instinct', icon: '🥋', price: 90, limit: 1, desc: 'Your own combat +6' },
     { id: 'scavenger', cat: 'ability', name: 'Scavenger\'s eye', icon: '👁️', price: 90, limit: 1, desc: 'Scavenging loot +30%: you always spot the corners others missed' },
     { id: 'heal',    cat: 'ability', name: 'Healing aura', icon: '💚', price: 110, limit: 1, desc: 'The whole team heals 6 health a day after the outbreak' },
-    { id: 'leader',  cat: 'ability', name: 'Leader\'s aura', icon: '👑', price: 120, limit: 1, desc: 'Whole team loyalty +2 and morale +2 a day: united hearts can move mountains' },
+    { id: 'leader',  cat: 'ability', name: 'Leader\'s aura', icon: '👑', price: 120, limit: 1, desc: 'Whole team loyalty +2 per day: united, you can move mountains' },
     { id: 'barrier', cat: 'ability', name: 'Barrier shield', icon: '🛡️', price: 220, limit: 1, desc: 'Safehouse defense +25' },
     // ---- 随身空间 ----
     { id: 'space',   cat: 'space', name: 'Pocket space', icon: '🌀', price: 150, limit: 1, desc: 'Warehouse +50 slots; supplies in the space can\'t be robbed or destroyed' },
@@ -220,7 +220,7 @@
     { id: 'forecast',cat: 'intel', name: 'Disaster forecast', icon: '🌪️', price: 50, limit: 1, desc: 'Know in advance when every disaster (acid rain, deep freeze, heatwave) will hit' },
     { id: 'mind',    cat: 'intel', name: 'Mind reading', icon: '🧠', price: 160, limit: 1, desc: 'See everyone\'s nature and loyalty at a glance, including people who join later' },
     // ---- 特殊 ----
-    { id: 'credit',  cat: 'special', name: 'System credit line', icon: '💳', price: 45, limit: 2, prepOnly: true, desc: '¥100,000 appears out of thin air. Money? It\'s just paper after the end.' },
+    { id: 'credit',  cat: 'special', name: 'System credit line', icon: '💳', price: 45, limit: 2, prepOnly: true, desc: '¥40,000 appears out of thin air. Money? It\'s waste paper after the end.' },
     { id: 'timecard',cat: 'special', name: 'Time pause card', icon: '⏳', price: 40, limit: 4, prepOnly: true, desc: '3 extra hours today (1 card per day)' },
     { id: 'lottery', cat: 'special', name: 'Lottery number foresight', icon: '🎰', price: 70, limit: 1, prepOnly: true, desc: 'Drawn tonight, paid out tomorrow morning ¥100,000' },
     { id: 'signin',  cat: 'special', name: 'Supply check-in card', icon: '📅', price: 120, limit: 1, desc: '2 food + 2 water delivered automatically every day after the outbreak' },
@@ -442,14 +442,14 @@
       dyn: (s, G) => ({ desc: `Hand your resignation to your ${G.workInfo().boss.replace(/\s*[「"].*[」"]/, '')} and leave with your final pay. Banks won't lend to you after you quit` }),
       show: s => s.job === 'employed', run: (s, G) => G.doResign() },
     { id: 'collect', group: 'work', name: 'Go collect from the client', icon: '🧾', slots: 3, stamina: 10, max: 1,
-      desc: '¥40,000 in final payments, six months overdue. How much you get back is up to you', show: (s, G) => !!G.finance().receivable, run: (s, G) => G.doCollect() },
+      desc: 'A final payment that\'s been overdue for half a year. How much you get back is up to you', dyn: (s, G) => ({ desc: `An overdue final payment of ${G.fmt(G.finance().receivable)}. How much you get back is up to you` }), show: (s, G) => !!G.finance().receivable, run: (s, G) => G.doCollect() },
 
     // ===== 搞钱（额度看职业和家境） =====
     { id: 'credit', group: 'finance', name: 'Max out credit cards', icon: '💳', slots: 1, max: 1,
       dyn: (s, G) => ({ name: G.hasOrigin('heir') ? 'Max out the black card' : 'Max out credit cards', desc: `Cash out ${G.fmt(G.finance().credit)}. Repayment date? That's after the end of the world` }),
       run: (s, G) => { G.raise(G.finance().credit, 'Credit card cash-out'); G.log(G.hasOrigin('heir') ? 'You drain the black card\'s limit in one go. Your private banker calls to ask if you\'re buying an island.' : 'You cash out the full limit on several credit cards. Your phone won\'t stop buzzing with bank texts.'); } },
     { id: 'loan', group: 'finance', name: 'Online loans', icon: '📱', slots: 2,
-      maxf: (s, G) => G.finance().online[0], show: (s, G) => G.finance().online[0] > 0,
+      maxf: (s, G) => G.finance().online[0], show: (s, G) => G.finance().online[0] > 0 && G.finance().online[1] > 0,
       dyn: (s, G) => { const f = G.finance(); return { desc: `Each ${G.fmt(f.online[1])} (up to ${f.online[0]} ${(f.online[0]) == 1 ? 'app' : 'apps'}). Debt collectors will call` }; },
       run: (s, G) => { G.raise(G.finance().online[1], 'Online loan received'); s.loans++; G.log(`Lending app # ${s.loans} paid out. You didn't even look at the APR in the contract.`); } },
     { id: 'bank', group: 'finance', name: 'Apply for a bank loan', icon: '🏦', slots: 3, max: 1,

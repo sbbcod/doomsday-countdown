@@ -137,7 +137,14 @@
     },
     // 夜里：忠诚变化、偷窃、跑路
     socialNight() {
-      const s = this.s; if (!s.team.length) return;
+      const s = this.s;
+      // 觉醒者保镖：没有队友时也要付口粮、到期走人
+      if (s.flags.protector) {
+        if (s.sDay >= s.flags.protector) { s.flags.protector = 0; this.log('🔥 火系觉醒者伸了个懒腰：「五天到了，后会有期。」', 'dim'); }
+        else if (this.foodTotal() >= 5) this.useFood(5);
+        else { s.flags.protector = 0; s.shelter.wear += 10; this.log('🔥 付不起口粮，觉醒者一把火烧了你们的门，扬长而去。', 'bad'); }
+      }
+      if (!s.team.length) return;
       const fed = s._fed !== false;
       s.team.forEach(m => {
         let d = fed ? 1 : -4;
@@ -156,22 +163,17 @@
       });
       if (s.flags.uncleKeeper && this.mem('uncle')) s.uncleStash = (s.uncleStash || 0) + this.useFood(1);
       if (s.flags.sunShare && this.mem('sun')) this.useFood(1);
-      if (s.flags.protector) {
-        if (s.sDay >= s.flags.protector) { s.flags.protector = 0; this.log('🔥 火系觉醒者伸了个懒腰：「五天到了，后会有期。」', 'dim'); }
-        else if (this.foodTotal() >= 5) this.useFood(5);
-        else { s.flags.protector = 0; s.shelter.wear += 10; this.log('🔥 付不起口粮，觉醒者一把火烧了你们的门，扬长而去。', 'bad'); }
-      }
     },
     // 夜袭前：胆小的人可能躲起来
     cowardsHide() {
       const s = this.s; const danger = s.sDay % 7 === 0 || s.tonight > this.defense() * 0.85;
       if (!danger) return [];
-      return s.team.filter(m => m.nature === 'coward' && m.hp > 0 && Math.random() < (m.loyal >= 70 ? 0.35 : 0.7)).map(m => { m.hide = s.sDay; return m; });
+      return s.team.filter(m => m.nature === 'coward' && m.hp > 0 && !m.away && !m.iso && Math.random() < (m.loyal >= 70 ? 0.35 : 0.7)).map(m => { m.hide = s.sDay; return m; });
     },
     // 夜袭前：内鬼动手 / 被将计就计
     async spyNight() {
       const s = this.s; const m = this.spy();
-      if (!m || !m.spyDay || s.sDay < m.spyDay) return null;
+      if (!m || !m.spyDay || s.sDay < m.spyDay || m.away || m.iso) return null;   // 人不在屋里，开不了门
       this.dropMember(m); m.knownAs = 'spy';
       if (s.flags.ambush === m.uid) {
         s.flags.ambush = 0;
@@ -443,10 +445,10 @@
         if (s.job !== 'quit') {
           const acts = [opt('work', w.act, `${w.slots} 小时`)];
           if (s.job === 'employed') acts.push(opt('resign', '去辞职', ''));
-          if (this.finance().receivable) acts.push(opt('collect', '讨工程款', '¥40,000'));
+          if (this.finance().receivable) acts.push(opt('collect', '讨工程款', this.fmt(this.finance().receivable)));
           B({ id: 'work', kind: 'poi', label: w.place, icon: this.jobCard() ? this.jobCard().icon : '🏢', sub: [w.desc, w.type === 'employee' ? `上司：${w.boss}` : '没有上司，自己说了算'], acts }, 305, 0.3);
         }
-        B({ id: 'bank', kind: 'poi', label: '银行', icon: '🏦', sub: ['趁信用还在，能借多少借多少。'], acts: [opt('bank', '申请信用贷', '¥60,000'), opt('loan', '借网贷', '¥15,000'), opt('credit', '刷爆信用卡', '¥30,000')] }, 350, 0.22);
+        B({ id: 'bank', kind: 'poi', label: '银行', icon: '🏦', sub: ['趁信用还在，能借多少借多少。'], acts: [opt('bank', '申请信用贷', this.finance().bank ? this.fmt(this.finance().bank) : ''), opt('loan', '借网贷', this.fmt(this.finance().online[1])), opt('credit', '刷爆信用卡', this.fmt(this.finance().credit))] }, 350, 0.22);
         const N = Object.keys(NPC_POS).filter(k => !(k === 'mom' && s.flags.noFamily)).map(k => {
           const keys = k === 'mom' ? ['mom', 'dad'] : [k];
           const acts = keys.filter(x => ACT['npc_' + x] && this.npcUseful(x)).map(x => opt('npc_' + x, `联系${NPCS[x].name}`, NPCS[x].rel));
@@ -515,7 +517,7 @@
       const dis = this.disaster();
       return { lv, phase: 'survival', blips, tide, dis, note: `末日第 ${s.sDay} 天 · 雷达 Lv${lv}${dis ? ` · ${D.DISASTERS[dis].icon}${D.DISASTERS[dis].name}中` : ''}${tide ? ' · ⚠ 尸潮夜' : ''}` };
     },
-    gangPower() { const s = this.s; return Math.round((60 + s.sDay * 2) * (s.flags.gangWeak ? 0.6 : 1)); },
+    gangPower() { const s = this.s; return Math.round((60 + s.sDay * 2) * (s.flags.gangWeak && s.sDay <= s.flags.gangWeak ? 0.6 : 1)); },
     async radarDo(act) {
       const s = this.s; if (!s || this.busy) return;
       const [k, v] = act.split(':');
@@ -548,6 +550,7 @@
       this.log('🏴 你们摸进了城南旧冷库……', 'event');
       if (me >= enemy) {
         s.flags.gangDone = true; s.flags.exposed = false; s.stats.kills += 8;
+        if (this.facFall && s.fac && s.fac.tiger && !s.fac.tiger.dead) this.facFall('tiger');
         this.addFood(20); this.addWater(10); this.add('ammo', 2); this.add('cigarette', 3); this.add('gold', 1); this.gainCores(2, '黑虎帮的库存');
         this.points(80, '端掉黑虎帮'); this.morale(15);
         this.log('黑虎帮作鸟兽散。冷库里堆着他们这一个月抢来的东西——现在都是你们的了。', 'good');
@@ -689,7 +692,7 @@
             else this.log('🐔 母鸡咯咯叫着，在你脚边转圈。'); } });
           break;
         case 'pet':
-          o('pet', F.cat ? '撸猫' : '摸摸狗', '', { daily: true, used: day('pet'), run: () => { this.log(F.cat ? '🐈 囤囤翻出肚皮，呼噜呼噜的。' : '🐕 末末把头搁在你膝盖上，尾巴拍得地板啪啪响。', 'good'); if (surv) this.morale(3); else this.stam(5); } });
+          if (F.cat || F.dog) o('pet', F.cat ? '撸猫' : '摸摸狗', '', { daily: true, used: day('pet'), run: () => { this.log(F.cat ? '🐈 囤囤翻出肚皮，呼噜呼噜的。' : '🐕 末末把头搁在你膝盖上，尾巴拍得地板啪啪响。', 'good'); if (surv) this.morale(3); else this.stam(5); } });
           break;
         case 'calendar':
           o('cal', '查看日程', '尸潮、天灾、救援日', { ui: 'calendar' });

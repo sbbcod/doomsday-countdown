@@ -137,7 +137,14 @@
     },
     // 夜里：忠诚变化、偷窃、跑路
     socialNight() {
-      const s = this.s; if (!s.team.length) return;
+      const s = this.s;
+      // 觉醒者保镖：没有队友时也要付口粮、到期走人
+      if (s.flags.protector) {
+        if (s.sDay >= s.flags.protector) { s.flags.protector = 0; this.log('🔥 The fire-awakened stretches: "Five days are up. See you around."', 'dim'); }
+        else if (this.foodTotal() >= 5) this.useFood(5);
+        else { s.flags.protector = 0; s.shelter.wear += 10; this.log('🔥 You can\'t pay the rations; the Awakened one sets your door on fire and walks off.', 'bad'); }
+      }
+      if (!s.team.length) return;
       const fed = s._fed !== false;
       s.team.forEach(m => {
         let d = fed ? 1 : -4;
@@ -156,22 +163,17 @@
       });
       if (s.flags.uncleKeeper && this.mem('uncle')) s.uncleStash = (s.uncleStash || 0) + this.useFood(1);
       if (s.flags.sunShare && this.mem('sun')) this.useFood(1);
-      if (s.flags.protector) {
-        if (s.sDay >= s.flags.protector) { s.flags.protector = 0; this.log('🔥 The fire-awakened stretches: "Five days are up. See you around."', 'dim'); }
-        else if (this.foodTotal() >= 5) this.useFood(5);
-        else { s.flags.protector = 0; s.shelter.wear += 10; this.log('🔥 You can\'t pay the rations; the Awakened one sets your door on fire and walks off.', 'bad'); }
-      }
     },
     // 夜袭前：胆小的人可能躲起来
     cowardsHide() {
       const s = this.s; const danger = s.sDay % 7 === 0 || s.tonight > this.defense() * 0.85;
       if (!danger) return [];
-      return s.team.filter(m => m.nature === 'coward' && m.hp > 0 && Math.random() < (m.loyal >= 70 ? 0.35 : 0.7)).map(m => { m.hide = s.sDay; return m; });
+      return s.team.filter(m => m.nature === 'coward' && m.hp > 0 && !m.away && !m.iso && Math.random() < (m.loyal >= 70 ? 0.35 : 0.7)).map(m => { m.hide = s.sDay; return m; });
     },
     // 夜袭前：内鬼动手 / 被将计就计
     async spyNight() {
       const s = this.s; const m = this.spy();
-      if (!m || !m.spyDay || s.sDay < m.spyDay) return null;
+      if (!m || !m.spyDay || s.sDay < m.spyDay || m.away || m.iso) return null;   // 人不在屋里，开不了门
       this.dropMember(m); m.knownAs = 'spy';
       if (s.flags.ambush === m.uid) {
         s.flags.ambush = 0;
@@ -443,10 +445,10 @@
         if (s.job !== 'quit') {
           const acts = [opt('work', w.act, `${w.slots} h`)];
           if (s.job === 'employed') acts.push(opt('resign', 'Go resign', ''));
-          if (this.finance().receivable) acts.push(opt('collect', 'Collect payment', '¥40,000'));
+          if (this.finance().receivable) acts.push(opt('collect', 'Collect payment', this.fmt(this.finance().receivable)));
           B({ id: 'work', kind: 'poi', label: w.place, icon: this.jobCard() ? this.jobCard().icon : '🏢', sub: [w.desc, w.type === 'employee' ? `Boss: ${w.boss}` : 'No boss, you call the shots'], acts }, 305, 0.3);
         }
-        B({ id: 'bank', kind: 'poi', label: 'Bank', icon: '🏦', sub: ['Borrow as much as you can while your credit is still good.'], acts: [opt('bank', 'Apply for a credit loan', '¥60,000'), opt('loan', 'Online loans', '¥15,000'), opt('credit', 'Max out credit cards', '¥30,000')] }, 350, 0.22);
+        B({ id: 'bank', kind: 'poi', label: 'Bank', icon: '🏦', sub: ['Borrow as much as you can while your credit is still good.'], acts: [opt('bank', 'Apply for a credit loan', this.finance().bank ? this.fmt(this.finance().bank) : ''), opt('loan', 'Online loans', this.fmt(this.finance().online[1])), opt('credit', 'Max out credit cards', this.fmt(this.finance().credit))] }, 350, 0.22);
         const N = Object.keys(NPC_POS).filter(k => !(k === 'mom' && s.flags.noFamily)).map(k => {
           const keys = k === 'mom' ? ['mom', 'dad'] : [k];
           const acts = keys.filter(x => ACT['npc_' + x] && this.npcUseful(x)).map(x => opt('npc_' + x, `Contact ${NPCS[x].name}`, NPCS[x].rel));
@@ -515,7 +517,7 @@
       const dis = this.disaster();
       return { lv, phase: 'survival', blips, tide, dis, note: `Day ${s.sDay} · Radar Lv${lv}${dis ? ` · ${D.DISASTERS[dis].icon}${D.DISASTERS[dis].name} ongoing` : ''}${tide ? ' · ⚠ Horde night' : ''}` };
     },
-    gangPower() { const s = this.s; return Math.round((60 + s.sDay * 2) * (s.flags.gangWeak ? 0.6 : 1)); },
+    gangPower() { const s = this.s; return Math.round((60 + s.sDay * 2) * (s.flags.gangWeak && s.sDay <= s.flags.gangWeak ? 0.6 : 1)); },
     async radarDo(act) {
       const s = this.s; if (!s || this.busy) return;
       const [k, v] = act.split(':');
@@ -548,6 +550,7 @@
       this.log('🏴 You slip into the old cold-storage plant in the south...', 'event');
       if (me >= enemy) {
         s.flags.gangDone = true; s.flags.exposed = false; s.stats.kills += 8;
+        if (this.facFall && s.fac && s.fac.tiger && !s.fac.tiger.dead) this.facFall('tiger');
         this.addFood(20); this.addWater(10); this.add('ammo', 2); this.add('cigarette', 3); this.add('gold', 1); this.gainCores(2, 'The gang\'s stockpile');
         this.points(80, 'Took down the Black Tiger Gang'); this.morale(15);
         this.log('The Black Tiger Gang scatters. The cold storage is piled with everything they stole this month — and now it\'s yours.', 'good');
@@ -689,7 +692,7 @@
             else this.log('🐔 The hens cluck and circle your feet.'); } });
           break;
         case 'pet':
-          o('pet', F.cat ? 'Pet the cat' : 'Pet the dog', '', { daily: true, used: day('pet'), run: () => { this.log(F.cat ? '🐈 Tuntun rolls over and purrs.' : '🐕 Momo rests his head on your knee, tail thumping on the floor.', 'good'); if (surv) this.morale(3); else this.stam(5); } });
+          if (F.cat || F.dog) o('pet', F.cat ? 'Pet the cat' : 'Pet the dog', '', { daily: true, used: day('pet'), run: () => { this.log(F.cat ? '🐈 Tuntun rolls over and purrs.' : '🐕 Momo rests his head on your knee, tail thumping on the floor.', 'good'); if (surv) this.morale(3); else this.stam(5); } });
           break;
         case 'calendar':
           o('cal', 'Check the schedule', 'Hordes, disasters, rescue day', { ui: 'calendar' });

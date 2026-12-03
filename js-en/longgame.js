@@ -289,7 +289,7 @@
       this.points(15, 'Alliance');
       if (this.allyList().length === 3) this.log('[sys]📜 You have 3 allies now. Survive to day 100 to reach the "Sparks of Alliance" ending.');
     },
-    loseAlly(id, why) { const s = this.s; if (!s.allies || !s.allies[id]) return; const A = D.ALLIES[id]; s.allies[id] = null; this.log(`💔 "${A.icon}${A.name}" ${why || 'cut off contact with you'}.`, 'bad'); },
+    loseAlly(id, why) { const s = this.s; if (!s.allies || !s.allies[id]) return; const A = D.ALLIES[id]; s.allies[id] = null; if (id === 'neighbor') s.flags.ally = false; this.log(`💔 "${A.icon}${A.name}" ${why || 'cut off contact with you'}.`, 'bad'); },
     allyWhy() { const L = this.allyList(); return L.length && L.every(a => (a.cd || 0) > this.s.sDay) ? 'Your allies have all helped recently (each once every 5 days)' : null; },
     async doAllies() {
       const s = this.s; const L = this.allyList().filter(a => (a.cd || 0) <= s.sDay);
@@ -432,12 +432,12 @@
     const r = _cons.apply(this, arguments); const s = this.s; const b = s.builds || {};
     if (b.infirmary) {
       this.healAll(4 + (s.flags.medBook ? 2 : 0));
-      this.people().forEach(p => { if (p.ref.infected && this.chance(0.25)) { p.ref.infected = 0; if (p.isPlayer) s.pInfected = 0; this.log(`🏥 ${p.name} spent the night in the infirmary; the black around the wound has faded.`, 'good'); } });
+      this.people().forEach(p => { if (p.infected && this.chance(0.25)) { p.ref.infected = 0; if (p.isPlayer) s.pInfected = 0; this.log(`🏥 ${p.name} spent the night in the infirmary; the black around the wound has faded.`, 'good'); } });
     }
     if (b.lounge) this.morale(2);
     if (s.flags.cure) { this.people().forEach(p => { p.ref.infected = 0; }); s.pInfected = 0; }
     else if ((s.cure || 0) >= 30) {
-      const p = this.people().find(x => x.ref.infected);
+      const p = this.people().find(x => x.infected);
       if (p) { p.ref.infected = 0; if (p.isPlayer) s.pInfected = 0; this.log(`🧪 The prototype antibody held back ${p.name}'s infection.`, 'good'); }
     }
     return r;
@@ -452,9 +452,9 @@
   };
   const _meet = P.meetSurvivor;
   P.meetSurvivor = async function (opts) {
-    const s = this.s; const n0 = s.team.length, f0 = this.foodTotal();
+    const s = this.s; const n0 = s.team.length + (s.reserve || []).length, f0 = this.foodTotal();
     const r = await _meet.apply(this, arguments);
-    if (s.team.length > n0) this.karma(3); else if (this.foodTotal() < f0) this.karma(2); else if ((s.metSurvivors || []).length) this.karma(-1);
+    if (s.team.length + (s.reserve || []).length > n0) this.karma(3); else if (this.foodTotal() < f0) this.karma(2); else if ((s.metSurvivors || []).length) this.karma(-1);
     return r;
   };
   const _raid = P.doRaid;
@@ -484,6 +484,8 @@
     const i = await this.choose('Day 100', `Dawn. The Zombie King lies dead beneath your walls.\n\nThe sound of rotor blades in the distance — the last evacuation is here.\n\nBut you know there are other paths open to you.`, L.map(id => ({ label: `${D.ENDINGS[id].icon} ${PICK[id] || D.ENDINGS[id].name}`, desc: `Ending: ${D.ENDINGS[id].name}` })), '🌅');
     return this.finish(L[i >= 0 && i < L.length ? i : 0]);
   };
+  // 评级只有这一套标准（羁绊分、难度倍率加完以后也用它重算）
+  P.gradeOf = function (total) { return total >= 3200 ? 'S' : total >= 2500 ? 'A' : total >= 1700 ? 'B' : total >= 900 ? 'C' : 'D'; };
   P.score = function (id) {
     const s = this.s; const E = D.ENDINGS[id];
     const days = E.kind === 'win' ? LAST : E.kind === 'exit' ? s.sDay : Math.max(0, s.sDay - 1);
@@ -500,7 +502,7 @@
       ['Ending bonus', E.name, E.bonus],
     ];
     const total = parts.reduce((a, p) => a + p[2], 0);
-    const grade = total >= 3200 ? 'S' : total >= 2500 ? 'A' : total >= 1700 ? 'B' : total >= 900 ? 'C' : 'D';
+    const grade = this.gradeOf(total);
     return { parts, total, grade, days };
   };
 
@@ -726,7 +728,7 @@
   S('king_scout', { days: [A4 + 2, LAST - 1], weight: 2, repeat: true, icon: '👁️', title: 'The Zombie King\'s scout',
     text: 'The huge signal on the radar has moved a little closer. This morning you saw something crouched on the roof across the street — watching you.',
     options: [
-      { label: 'Strike first and kill it', desc: 'Risky; succeed and you get 2 cores', run: (s, G) => { if (G.trial(70 + s.sDay)) { G.gainCores(1, 'From the scout\'s skull', 2); G.points(30, 'Hunted the scout'); } else { G.hurt('player', rint(15, 25), 'zombie'); s.flags.mutantTonight = true; G.log('It got away. Tonight it\'ll come back with friends.', 'bad'); } } },
+      { label: 'Strike first and kill it', desc: 'Risky; success gives 1 tier-2 core', run: (s, G) => { if (G.trial(70 + s.sDay)) { G.gainCores(1, 'From the scout\'s skull', 2); G.points(30, 'Hunted the scout'); } else { G.hurt('player', rint(15, 25), 'zombie'); s.flags.mutantTonight = true; G.log('It got away. Tonight it\'ll come back with friends.', 'bad'); } } },
       { label: 'Guard the house', desc: 'There will be mutants tonight', run: (s, G) => { s.flags.mutantTonight = true; G.log('You clean your weapons again and again.', 'dim'); } },
     ] });
   S('evolve_call', { days: [A4, LAST - 1], weight: 10, icon: '🧬', title: 'The Call of Evolution', cond: s => !!(s.ability && s.ability.lv >= 3),
@@ -806,7 +808,7 @@
     text: 'A crowd wrapped in quilts blocks the entrance downstairs, eyes red: "Give us something to eat! Or we\'ll break the door down!"\n\nThey aren\'t bandits. A month ago they might have been your downstairs neighbors.',
     options: [
       { label: 'Share 8 food with them', desc: 'Karma +4', req: (s, G) => (G.foodTotal() < 8 ? 'Not enough food' : null), run: (s, G) => { s.flags.mobDay = s.sDay; G.useFood(8); G.karma(4); G.log('They share it out; someone kneels and kowtows.', 'event'); } },
-      { label: 'Let in two who can still work', desc: 'Two more people; the rest disperse', req: s => (s.team.length >= 10 ? 'The team is too big' : null), run: (s, G) => { s.flags.mobDay = s.sDay; G.karma(3); G.meetSurvivor({ direct: true }); } },
+      { label: 'Let in one who can still work', desc: 'Maybe one more person; the rest scatter', req: s => (s.team.length >= 10 ? 'The team is too big' : null), run: async (s, G) => { s.flags.mobDay = s.sDay; await G.meetSurvivor({ direct: true }); } },
       { label: 'Scare them off', desc: 'Karma -4', run: (s, G) => { s.flags.mobDay = s.sDay; G.karma(-4); if (G.teamPower() < 25 + s.sDay * 0.4) { G.loseSupplies(0.06, 'They rushed in and grabbed'); G.log('There are too many of them.', 'bad'); } else G.log('You draw your blades. The crowd slowly breaks up, their curses echoing far across the snow.', 'dim'); } },
     ] });
 

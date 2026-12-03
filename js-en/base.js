@@ -170,12 +170,16 @@
       if (into) {
         const room = Math.floor((this.stashCap() - this.stashUsed()) / ITEMS[id].space);
         n = Math.min(n, this.count(id), room); if (n <= 0) { this.io.toast(room <= 0 ? 'The stash is full' : 'None left'); return 0; }
+        // 有耐久的东西：把被拿走的那几件的耐久一起记进密室，拿出来时还原（以前进出一趟就变回 100%）
+        if (D.DURABLE && D.DURABLE[id]) { const a = this.durArr(id).slice(); s.stashDur = s.stashDur || {}; s.stashDur[id] = (s.stashDur[id] || []).concat(a.slice(a.length - n)); }
         this._noLg = true; try { this.take(id, n); } finally { this._noLg = false; }
         s.stash[id] = (s.stash[id] || 0) + n;
       } else {
         n = Math.min(n, s.stash[id] || 0, Math.floor(this.free() / ITEMS[id].space)); if (n <= 0) { this.io.toast('No room in the warehouse'); return 0; }
         s.stash[id] -= n; if (!s.stash[id]) delete s.stash[id];
+        const durable = D.DURABLE && D.DURABLE[id]; const before = durable ? this.durArr(id).slice() : null;
         this._noLg = true; try { this.add(id, n); } finally { this._noLg = false; }
+        if (durable) { const pool = (s.stashDur && s.stashDur[id]) || []; const vals = pool.splice(Math.max(0, pool.length - n), n); while (vals.length < n) vals.push(100); s.dur = s.dur || {}; s.dur[id] = before.concat(vals).sort((x, y) => y - x).slice(0, this.count(id)); if (s.stashDur && !pool.length) delete s.stashDur[id]; }
       }
       this.refresh(); this.save(); return n;
     },
@@ -605,7 +609,8 @@
     let r;
     try { r = o.apply(this, a); } finally { iso.forEach((m, i) => { m.infected = saved[i]; }); }
     iso.forEach(m => {
-      const p = 0.25 + (built(s, 'infirmary') ? 0.2 : 0) + Math.min(0.3, (s.cure || 0) / 250) + (this.count('antibiotic') ? 0 : 0);
+      if (m.infected && this.spare('antibiotic') > 0) { this.take('antibiotic', 1); m.infected = 0; this.log(`💊 Gave ${m.name} in the isolation room a pack of antibiotics; the fever broke.`, 'good'); return; }
+      const p = 0.25 + (built(s, 'infirmary') ? 0.2 : 0) + Math.min(0.3, (s.cure || 0) / 250);
       if (Math.random() < p) { m.infected = 0; this.log(`🚪 In the isolation room, ${m.name}'s fever broke; the wound isn't turning black anymore.`, 'good'); }
     });
     s.team.filter(m => m.infected >= 3 && !m.iso && m.hp > 0).forEach(m => {
@@ -669,7 +674,7 @@
   // 二手货：二手发电机只有 60%
   EV.forEach(e => {
     if (e.id !== 'cheap_gen') return;
-    e.options.forEach(op => { const run = op.run; op.run = (s, G) => { s._nextDur = Object.assign(s._nextDur || {}, { generator: 60 }); return run(s, G); }; });
+    e.options.forEach(op => { const run = op.run; op.run = (s, G) => { const n0 = G.count('generator'); s._nextDur = Object.assign(s._nextDur || {}, { generator: 60 }); const undo = () => { if (G.count('generator') <= n0 && s._nextDur) delete s._nextDur.generator; }; const r = run(s, G); if (r && r.then) return r.then(x => { undo(); return x; }); undo(); return r; }; });
   });
   // 囚室：将计就计抓到的内鬼、打赢收保护费的人、解救人贩子时抓到的人
   wrap('spyNight', async function (o, a) {

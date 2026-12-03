@@ -231,7 +231,7 @@
     text: '林晓翻来覆去睡不着：「我在医院值班室的柜子里藏了一本笔记——病毒的潜伏期、发作症状，还有尸检照片。有了它，我能想办法对付感染。」',
     options: [
       { label: '陪她去市二院（一整天）', desc: '需要 2 个行动点，危险', req: s => (s.ap < 2 ? '需要 2 个行动点' : null), run: (s, G) => {
-        s.ap = 0; const m = M(G, 'linxiao');
+        s.ap = Math.max(0, s.ap - 2); const m = M(G, 'linxiao');
         if (G.trial(44)) {
           s.flags.cureNotes = true; s.flags.labKnown = true; G.add('antibiotic', 2);
           G.log('笔记还在。最后一页只有一行字：「它不像是自然产生的。编号 0427？」', 'event');
@@ -244,7 +244,7 @@
     text: '周叔擦着那枚三等功勋章：「城郊检查站，有我当年一个班的兄弟。我想去看看他……不管是死是活。」',
     options: [
       { label: '陪他去（一整天）', desc: '需要 2 个行动点，可能找到军用物资', req: s => (s.ap < 2 ? '需要 2 个行动点' : null), run: (s, G) => {
-        s.ap = 0; const m = M(G, 'zhou');
+        s.ap = Math.max(0, s.ap - 2); const m = M(G, 'zhou');
         if (G.trial(48)) {
           G.add('armor', 1); G.add('ammo', 2); if (!has(s, 'pistol')) G.add('pistol', 1);
           if (m) m.combat = Math.min(7, m.combat + 1); s.flags.drillMaster = true;
@@ -302,7 +302,7 @@
     text: '小雅攥着一张照片：「我哥是市二院的护士……爆发那天他在上夜班。他答应过我，会等我的。」',
     options: [
       { label: '陪她去找（一整天）', desc: '需要 2 个行动点，危险', req: s => (s.ap < 2 ? '需要 2 个行动点' : null), run: (s, G) => {
-        s.ap = 0; const m = M(G, 'xiaoya');
+        s.ap = Math.max(0, s.ap - 2); const m = M(G, 'xiaoya');
         if (G.trial(46)) {
           if (G.chance(0.6)) { G.recruit({ key: 'azhe', name: '阿哲', icon: '🧑‍⚕️', hp: 70, combat: 2, skill: 'medic', desc: '急诊科护士' }); G.log('药房的门从里面打开了。兄妹俩抱在一起哭得说不出话。', 'good'); G.points(30, '兄妹重逢'); }
           else { G.morale(-5); G.log('护士站的抽屉里，放着他的工牌和一张没寄出的明信片：「小雅，毕业快乐。」', 'event'); }
@@ -370,7 +370,7 @@
       : '黄毛低着头：「我以前跟过黑虎帮。他们的老窝在城南的旧冷库……我知道怎么进去。」'; },
     options: [{ label: '「我信你」', desc: '雷达上标出黑虎帮据点', run: (s, G) => {
       const m = G.mem('huangmao'); s.flags.gangKnown = true;
-      if (m && m.nature === 'thief') { G.addFood(Math.max(3, s.stolenFood || 0)); G.setNature(m, 'good'); G.log('他把烫掉的老虎纹身给你看：「以后我就是你的人。」', 'good'); }
+      if (m && m.nature === 'thief') { G.addFood(Math.max(3, s.stolenFood || 0)); s.stolenFood = 0; G.setNature(m, 'good'); G.log('他把烫掉的老虎纹身给你看：「以后我就是你的人。」', 'good'); }
       G.log('雷达上多了一个标记：🏴 黑虎帮据点。', 'sys'); G.questDone(m); } }] });
 
   add({ id: 'q_coward', phase: 'survival', days: [5, 29], weight: 4, repeat: true, icon: '🐭', title: '胆小鬼的勇气',
@@ -441,18 +441,18 @@
     ] });
 
   add({ id: 'saint_stranger', phase: 'survival', days: [3, 29], weight: 4, repeat: true, icon: '😇', title: '捡回来的人',
-    cond: (s, G) => { const m = s.team.find(x => x.nature === 'saint'); return !!m && G.joinedDays(m) >= 2 && s.team.length < 11; },
+    cond: (s, G) => { const m = s.team.find(x => x.nature === 'saint'); return !!m && G.joinedDays(m) >= 2 && s.team.length < 11 && !s.flags.laozhaoIn; },
     text: (s, G) => { const m = s.team.find(x => x.nature === 'saint'); s.flags.saintUid = m.uid; return `${m.name}扶着一个浑身发抖的中年男人进了门：\n\n「他在楼下躺了一整天……我们不能见死不救啊！」\n\n男人的袖子上，有一块深色的污渍。`; },
     options: [
       { label: '先检查他的伤口', desc: '安全第一', run: (s, G) => {
         const m = G.memUid(s.flags.saintUid); G.reveal(m);
         const r = Math.random();
         if (r < 0.35) { G.loyal(m, -5); G.morale(-5); G.log('卷起袖子——是咬痕。男人哭着求你们，最后自己走出了门。', 'bad'); }
-        else { G.recruit({ key: 'laozhao', name: '老赵', icon: '🧓', hp: 80, combat: 2, nature: r < 0.6 ? 'thief' : 'good' }); G.log('只是擦伤。他千恩万谢地留了下来。', 'good'); } } },
+        else { s.flags.laozhaoIn = true; G.recruit({ key: 'laozhao', name: '老赵', icon: '🧓', hp: 80, combat: 2, nature: r < 0.6 ? 'thief' : 'good' }); G.log('只是擦伤。他千恩万谢地留了下来。', 'good'); } } },
       { label: '直接让他留下', desc: '圣母会很高兴', run: (s, G) => {
         const m = G.memUid(s.flags.saintUid); G.reveal(m); G.loyal(m, 8);
         if (G.chance(0.35)) { G.hurt('all', G.rint(8, 14), 'zombie'); const p = G.pick(G.people()); if (p.isPlayer) s.pInfected = 1; else p.ref.infected = 1; G.morale(-10); G.log(`半夜，那个男人变了。他扑倒了${p.name}……`, 'bad'); }
-        else G.recruit({ key: 'laozhao', name: '老赵', icon: '🧓', hp: 80, combat: 2, nature: G.chance(0.3) ? 'thief' : 'good' }); } },
+        else s.flags.laozhaoIn = true; G.recruit({ key: 'laozhao', name: '老赵', icon: '🧓', hp: 80, combat: 2, nature: G.chance(0.3) ? 'thief' : 'good' }); } },
       { label: '把他请出去', desc: '圣母的忠诚 -12', run: (s, G) => { const m = G.memUid(s.flags.saintUid); G.reveal(m); G.loyal(m, -12); G.morale(-3); G.log(`${m ? m.name : 'TA'}红着眼睛看了你很久，一句话也没说。`, 'bad'); } },
     ] });
 

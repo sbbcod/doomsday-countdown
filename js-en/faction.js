@@ -58,6 +58,7 @@
       const s = this.s; this.facInit(); const n = s.sDay;
       Object.keys(D.FACTIONS).forEach(id => {
         const F = D.FACTIONS[id], f = s.fac[id]; if (f.dead) return;
+        if (f.power <= 0) { this.facFall(id); return; }   // 实力打光了就垮
         if (!f.known && n >= F.from) { f.known = true; this.log(`📻 You heard about "${F.icon}${F.name}" for the first time: ${F.desc}. (Action "Factions")`, 'event'); }
         if (id === 'cult' && f.known) f.power = Math.min(120, f.power + 0.8);
         else f.power = Math.min(F.power * 1.3, f.power + 0.6);
@@ -85,13 +86,20 @@
       });
     },
     facFall(id, by) {
-      const s = this.s; const f = s.fac[id], F = D.FACTIONS[id]; f.dead = true; f.q = null;
+      const s = this.s; const f = s.fac[id], F = D.FACTIONS[id]; if (!f || f.dead) return;   // 已经垮过的不会再垮一次
+      f.dead = true; f.q = null; f.power = Math.min(f.power, 0);
+      Object.keys(s.fac).forEach(k => { const q = s.fac[k] && s.fac[k].q; if (q && q.target === id) s.fac[k].q = null; });   // 针对它的委托作废
+      if (s.today && s.today.raider === id && s.today.night === 'human') s.today.night = 'quiet';
+      if (s.flags.humanRaid === id) s.flags.humanRaid = null;
+      (s.hostages || []).filter(h => h.fid === id).forEach(h => { s.hostages = s.hostages.filter(x => x !== h); if (s.team.length < 10) s.team.push(h.m); else (s.reserve = s.reserve || []).push(h.m); this.log(`🔓 ${F.name} has collapsed, and ${h.m.name}, whom they were holding, made it back on their own.`, 'good'); });
       const W = by ? D.FACTIONS[by] : null;
       this.log(`📻 ${F.icon}${F.name}${W ? ` was crushed by ${W.icon}${W.name}` : ' has fallen'}. ${F.leader ? `${F.leader}'s whereabouts are unknown.` : ''} The balance of power in the city has changed.`, 'big');
       if (by && s.fac[by]) s.fac[by].power += 12;
       if (id === 'tiger') { s.flags.gangDone = true; }
       if (Math.random() < 0.4 && this.recruit && D.SURVIVORS && D.SURVIVORS.length && s.team.length < 12) {
-        const t = pickOne(D.SURVIVORS); this.log(`🚪 ${F.name} fell, and someone turned up at your door.`, 'event'); this.recruit(Object.assign({}, t, { key: (t.key || t.name) + '_' + id }));
+        const here = {}; s.team.concat(s.reserve || []).forEach(m => { here[m.name] = 1; if (m.key) { here[m.key] = 1; here[String(m.key).split('_')[0]] = 1; } }); (s.metSurvivors || []).forEach(n => { here[n] = 1; });
+        const pool = D.SURVIVORS.filter(t => !here[t.name] && !here[t.key] && !here[t.id]);
+        if (pool.length) { const t = pickOne(pool); this.log(`🚪 ${F.name} fell, and someone turned up at your door.`, 'event'); this.recruit(Object.assign({}, t, { key: (t.key || t.name) + '_' + id })); }
       }
     },
     // ---------------- 委托 ----------------

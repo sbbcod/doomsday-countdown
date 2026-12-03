@@ -69,6 +69,7 @@
       s.today.night = type;
       if (type === 'raid') {
         const add = arrive.reduce((a, t) => a + t.size, 0);
+        if (arrive.length) s.today.hordeBase = s.tonight;   // 白天把这群清掉的话，今晚按这个数重算
         s.tonight = Math.round(s.tonight * (1.15 + Math.min(0.5, add * 0.12)));
         arrive.forEach(t => { t.hit = 1; });
         if (arrive.length) this.log(`⚠️ 雷达上的尸群（规模 ${add}）已经到了街口。今晚是一场硬仗。`, 'bad');
@@ -83,17 +84,17 @@
         this.log(pickOne(['😴 一个难得安静的夜晚。远处偶尔传来几声嘶吼，但没有靠近。', '😴 今晚风很大，丧尸的声音都被吹散了。大家睡了个整觉。', '😴 月亮很亮。守夜的人说，一整晚连只老鼠都没看见。']), 'dim');
         this.healAll(2); this.morale(1);
         s.team.forEach(m => { m.tired = Math.max(0, (m.tired || 0) - 10); });
-        s.stats.quietNights = (s.stats.quietNights || 0) + 1;
+        s.stats.quietNights = (s.stats.quietNights || 0) + 1; s.streak = (s.streak || 0) + 1;
         return;
       }
       // 零星骚扰：自动结算
       const str = Math.round(s.tonight * 0.3); const def = this.defense(); const k = rint(2, 6);
       s.stats.kills += k;
       if (def >= str) {
-        const w = rint(0, 2); s.shelter.wear += w;
+        const w = rint(0, 2); s.shelter.wear += w; s.streak = (s.streak || 0) + 1;
         this.log(`🧟 几只丧尸在门外转悠，被守夜的人收拾掉了（击杀 ${k}）。${w ? `门板上多了几道抓痕（破损 +${w}）。` : ''}`, 'dim');
       } else {
-        const w = rint(3, 6); s.shelter.wear += w; const p = pickOne(this.people()); const h = rint(4, 10);
+        const w = rint(3, 6); s.shelter.wear += w; s.streak = 0; const p = pickOne(this.people()); const h = rint(4, 10);
         this.hurt(p.isPlayer ? 'player' : p.ref.uid, h, 'zombie');
         this.log(`🧟 一小群丧尸撞开了窗户，${p.name}挂了彩（健康 -${h}，破损 +${w}）。击杀 ${k} 只。`, 'bad');
       }
@@ -182,6 +183,11 @@
       const k = rint(4, 9) * t.size * lv; s.stats.kills += k;
       if (won) {
         s.threats = s.threats.filter(x => x !== t);
+        if (t.hit && s.today.hordeBase && s.today.night === 'raid') {
+          const left = s.threats.filter(x => x.kind === 'horde' && x.hit); const add2 = left.reduce((a, x) => a + x.size, 0);
+          if (left.length) s.tonight = Math.round(s.today.hordeBase * (1.15 + Math.min(0.5, add2 * 0.12)));
+          else { s.tonight = s.today.hordeBase; s.today.night = 'harass'; delete s.today.hordeBase; this.log('✅ 本来今晚要到的尸群被你们截在了半路。今晚只剩些零星的丧尸。', 'good'); }
+        }
         s.stats.cleared = (s.stats.cleared || 0) + 1;
         s.ruins = Math.min(1, this.ruins() + 0.15);
         const sc = rint(1, 3) * lv; this.add('scrap', sc);
@@ -207,6 +213,8 @@
       const base = { boat: 12, bunker: 30, tower: 20 }[s.shelter.id] || (D.SHELTERS[s.shelter.id].yard ? 40 : 24);
       return base;
     },
+    // 建材堆放区还空着多少（只有建材能放）；仓库超载时先抵掉超出的部分
+    yardRoom(id) { if (D.MATERIALS.indexOf(id) < 0) return 0; return Math.max(0, this.yardCap() - this.yardUsed()); },
     yardUsed() { const s = this.s; return D.MATERIALS.reduce((a, k) => a + (s.inv[k] || 0) * (ITEMS[k] ? ITEMS[k].space : 0), 0); },
     async doSalvage() {
       const s = this.s; const r = this.ruins(); const got = [];
@@ -266,6 +274,7 @@
       const s = this.s; const X = up ? D.UPGRADES[k] : D.BUILDS[k]; const ret = up ? this.upReturn(k) : this.dismReturn(k);
       const gt = this.goodsText(ret);
       await this.runCustom({ ap: 1 }, async () => {
+        if (!up && k === 'stash' && this.stashUsed && this.stashUsed() > this.free()) { this.io.toast('仓库放不下密室里的东西，先腾出位置再拆'); return false; }
         const lv0 = this.baseLevel ? this.baseLevel().lv : 0;
         const extra = up ? (X.def ? `防御 -${X.def}。` : X.cap ? `仓库 -${X.cap} 格。` : '') : k === 'stash' ? '密室里的东西会搬回仓库。' : k === 'prison' ? '关着的人会被放走。' : k === 'isolation' ? '隔离的人会被放出来。' : '';
         const i = await this.choose(`拆除 · ${X.name}`, `拆下来能回收：${gt}\n${extra}\n\n花 1 个行动点。拆了以后还能再建${up ? '（但改造只能准备期花钱装）' : ''}。`, [{ label: '拆', desc: gt }, { label: '算了', desc: '不消耗行动' }], '🔨');
@@ -300,6 +309,13 @@
 
   // ======================= 包装原有方法 =======================
   const wrap = (name, fn) => { const o = P[name]; P[name] = function () { return fn.call(this, o, arguments); }; };
+  // 早上的事件说「今晚尸群更多 / 会有变异体」：夜晚类型早就定了，这里把平静夜改成真的夜袭
+  wrap('runEvent', async function (o, a) {
+    const s = this.s; const t0 = s.tonight, m0 = !!s.flags.mutantTonight, surv = s.phase === 'survival';
+    const r = await o.apply(this, a);
+    if (surv && this.s.phase === 'survival' && s.today && (s.today.night === 'quiet' || s.today.night === 'harass') && (s.tonight > t0 || (s.flags.mutantTonight && !m0))) s.today.night = 'raid';
+    return r;
+  });
   wrap('ensureLong', function (o, a) {
     o.apply(this, a); const s = this.s; if (!s) return;
     s.threats = s.threats || []; if (s.ruins == null) s.ruins = 1;
@@ -308,6 +324,7 @@
   wrap('longMorning', function (o, a) { const r = o.apply(this, a); if (this.s.phase === 'survival') { this.threatMorning(); this.planNight(); } return r; });
   wrap('nightAttack', async function (o, a) {
     const s = this.s; const t = s.today && s.today.night;
+    if (s.flags.ambush && !s.team.some(m => m.uid === s.flags.ambush)) s.flags.ambush = 0;   // 内鬼已经不在队里了，埋伏作废
     if ((t === 'quiet' || t === 'harass') && !s.flags.ambush && !s.flags.insideJob) return this.quietNight(t);
     return o.apply(this, a);
   });

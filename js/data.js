@@ -206,7 +206,7 @@
     { id: 'combat',  cat: 'ability', name: '格斗本能', icon: '🥋', price: 90, limit: 1, desc: '自身战斗力 +6' },
     { id: 'scavenger', cat: 'ability', name: '拾荒者之眼', icon: '👁️', price: 90, limit: 1, desc: '搜刮收获 +30%：总能看见别人漏掉的角落' },
     { id: 'heal',    cat: 'ability', name: '治愈光环', icon: '💚', price: 110, limit: 1, desc: '生存期全队每天恢复 6 健康' },
-    { id: 'leader',  cat: 'ability', name: '领袖光环', icon: '👑', price: 120, limit: 1, desc: '全队忠诚每天 +2、士气每天 +2：人心齐，泰山移' },
+    { id: 'leader',  cat: 'ability', name: '领袖光环', icon: '👑', price: 120, limit: 1, desc: '全队忠诚每天 +2：人心齐，泰山移' },
     { id: 'barrier', cat: 'ability', name: '结界护盾', icon: '🛡️', price: 220, limit: 1, desc: '安全屋防御 +25' },
     // ---- 随身空间 ----
     { id: 'space',   cat: 'space', name: '随身空间', icon: '🌀', price: 150, limit: 1, desc: '仓库 +50 格；空间里的物资不会被抢、不会被毁' },
@@ -220,7 +220,7 @@
     { id: 'forecast',cat: 'intel', name: '天灾预报', icon: '🌪️', price: 50, limit: 1, desc: '提前知道末日里每一场天灾（酸雨、极寒、酷暑）的时间' },
     { id: 'mind',    cat: 'intel', name: '读心术', icon: '🧠', price: 160, limit: 1, desc: '所有人的性格和忠诚一目了然，包括以后加入的人' },
     // ---- 特殊 ----
-    { id: 'credit',  cat: 'special', name: '系统信用额度', icon: '💳', price: 45, limit: 2, prepOnly: true, desc: '凭空到账 ¥100,000。钱？末日后就是废纸。' },
+    { id: 'credit',  cat: 'special', name: '系统信用额度', icon: '💳', price: 45, limit: 2, prepOnly: true, desc: '凭空到账 ¥40,000。钱？末日后就是废纸。' },
     { id: 'timecard',cat: 'special', name: '时间暂停卡', icon: '⏳', price: 40, limit: 4, prepOnly: true, desc: '今天额外获得 3 小时（每天限用 1 张）' },
     { id: 'lottery', cat: 'special', name: '彩票号码预知', icon: '🎰', price: 70, limit: 1, prepOnly: true, desc: '今晚开奖，明早到账 ¥100,000' },
     { id: 'signin',  cat: 'special', name: '物资签到卡', icon: '📅', price: 120, limit: 1, desc: '生存期每天自动送 2 份食物 + 2 份饮水' },
@@ -442,14 +442,14 @@
       dyn: (s, G) => ({ desc: `向${G.workInfo().boss.replace(/\s*[「"].*[」"]/, '')}递辞呈，拿结算工资走人。辞职后银行不再借钱给你` }),
       show: s => s.job === 'employed', run: (s, G) => G.doResign() },
     { id: 'collect', group: 'work', name: '去甲方那儿讨工程款', icon: '🧾', slots: 3, stamina: 10, max: 1,
-      desc: '拖了半年的工程尾款 ¥40,000。能要回多少，看你的本事', show: (s, G) => !!G.finance().receivable, run: (s, G) => G.doCollect() },
+      desc: '拖了半年的工程尾款。能要回多少，看你的本事', dyn: (s, G) => ({ desc: `拖了半年的工程尾款 ${G.fmt(G.finance().receivable)}。能要回多少，看你的本事` }), show: (s, G) => !!G.finance().receivable, run: (s, G) => G.doCollect() },
 
     // ===== 搞钱（额度看职业和家境） =====
     { id: 'credit', group: 'finance', name: '刷爆信用卡', icon: '💳', slots: 1, max: 1,
       dyn: (s, G) => ({ name: G.hasOrigin('heir') ? '刷爆黑卡' : '刷爆信用卡', desc: `套现 ${G.fmt(G.finance().credit)}。还款日？那是末日之后的事了` }),
       run: (s, G) => { G.raise(G.finance().credit, '信用卡套现'); G.log(G.hasOrigin('heir') ? '你把黑卡的额度一口气刷空。私人银行的客户经理打来电话，问你是不是要买岛。' : '你把几张信用卡的额度全部套现。银行短信「叮叮叮」地响个不停。'); } },
     { id: 'loan', group: 'finance', name: '借网贷', icon: '📱', slots: 2,
-      maxf: (s, G) => G.finance().online[0], show: (s, G) => G.finance().online[0] > 0,
+      maxf: (s, G) => G.finance().online[0], show: (s, G) => G.finance().online[0] > 0 && G.finance().online[1] > 0,
       dyn: (s, G) => { const f = G.finance(); return { desc: `每家 ${G.fmt(f.online[1])}（最多 ${f.online[0]} 家）。会被催收电话骚扰` }; },
       run: (s, G) => { G.raise(G.finance().online[1], '网贷到账'); s.loans++; G.log(`第 ${s.loans} 家网贷平台放款成功。合同上的年化利率你连看都没看。`); } },
     { id: 'bank', group: 'finance', name: '申请银行贷款', icon: '🏦', slots: 3, max: 1,

@@ -95,7 +95,9 @@
     sys(t) { this.io.sfx('ding'); return this.io.system(t); }
     choose(title, text, options, icon) { return this.io.choose({ title, text, options, icon }); }
     save() { if (this.s) this.io.save(this.s); }
-    refresh() { const s = this.s; s._usage = this.used() / this.cap(); this.io.update(); }
+    refresh() { const s = this.s; this.clampWear(); s._usage = this.used() / this.cap(); this.io.update(); }
+    // 破损不能超过工事本身：超出的部分以前会变成看不见的「欠账」，把之后的加固全吞掉
+    clampWear() { const sh = this.s.shelter; if (!sh) return; let upg = 0; Object.keys(sh.upgrades).forEach(k => { upg += (UPGRADES[k] && UPGRADES[k].def) || 0; }); const st = upg + (sh.fort || 0); if (sh.wear > st) sh.wear = st; if (!(sh.wear > 0)) sh.wear = 0; }
 
     // ================= 开局卡牌加成 =================
     originCards() {
@@ -130,7 +132,7 @@
     // ================= 仓库 =================
     cap() {
       const s = this.s;
-      return SHELTERS[s.shelter.id].cap + (s.shelter.upgrades.shelves ? UPGRADES.shelves.cap : 0) + (s.shelter.bonusCap || 0) + (s.perks.space ? 50 : 0) + this.mod('cap')
+      return SHELTERS[s.shelter.id].cap + (s.shelter.upgrades.shelves ? UPGRADES.shelves.cap : 0) + (s.shelter.upgrades.storeroom ? UPGRADES.storeroom.cap : 0) + (s.shelter.bonusCap || 0) + (s.perks.space ? 50 : 0) + this.mod('cap')
         + (+s.perks.space2 || 0) * 40 + (this.abilityBonus ? this.abilityBonus('space') : 0);
     }
     used() { let u = 0; const inv = this.s.inv; for (const k in inv) u += inv[k] * ITEMS[k].space; return u; }
@@ -140,7 +142,8 @@
       n = Math.max(0, Math.round(n || 0));
       if (!n) return 0;
       const it = ITEMS[id];
-      const k = Math.min(n, Math.floor(this.free() / it.space));
+      const room = this.free() + (this.yardRoom ? this.yardRoom(id) : 0);
+      const k = Math.min(n, Math.floor(room / it.space));
       if (k > 0) { this.s.inv[id] = (this.s.inv[id] || 0) + k; this.io.pop(id); }
       if (k < n) this.log(`Warehouse full: ${n - k}× ${it.name} won't fit and had to be thrown away.`, 'bad');
       return k;
@@ -217,12 +220,12 @@
         if (this.count('armor') && (cause === 'zombie' || cause === 'fight')) n = Math.round(n * 0.7);
         s.hp = Math.max(0, s.hp - n); s.lastCause = cause || ''; this.io.fx('hurt');
       }
-      else if (who === 'all') { this.hurt('player', n, cause); s.team.forEach(m => { m.hp -= n; }); }
+      else if (who === 'all') { this.hurt('player', n, cause); s.team.forEach(m => { if (!m.away) m.hp -= n; }); }
       else this.hurtMember(who, n, cause);
     }
     hurtMember(uid, n, cause) {
       if (!uid) return this.hurt('player', n, cause);
-      const m = this.findMember(uid); if (m) { m.hp -= n; if (cause === 'infect') m.infected = 1; }
+      const m = this.findMember(uid); if (m && !m.away) { m.hp -= n; if (cause === 'infect') m.infected = 1; }
     }
     healAll(n) { const s = this.s; s.hp = Math.min(s.hpMax, s.hp + n); s.team.forEach(m => { m.hp = Math.min(m.hpMax, m.hp + n); }); }
 
@@ -254,7 +257,7 @@
       const s = this.s;
       const list = [];
       if (s.hp > 0) list.push({ name: s.name, icon: '🧑', base: this.playerBase(), arm: true, weak: s.hp < s.hpMax * 0.3, isPlayer: true });
-      s.team.forEach(m => { if (s.phase === 'survival' && m.hide === s.sDay) return; list.push({ name: m.name, icon: m.icon, npc: m.npc, uid: m.uid, base: m.combat * 2 + (m.loyal >= 80 && m.combat > 0 ? 2 : 0), arm: m.combat > 0, weak: m.hp < m.hpMax * 0.3 }); });
+      s.team.forEach(m => { if (s.phase === 'survival' && (m.hide === s.sDay || m.away)) return; list.push({ name: m.name, icon: m.icon, npc: m.npc, uid: m.uid, base: m.combat * 2 + (m.loyal >= 80 && m.combat > 0 ? 2 : 0), arm: m.combat > 0, weak: m.hp < m.hpMax * 0.3 }); });
       list.sort((a, b) => b.base - a.base);
       const w = this.weaponObjs();
       let wi = 0;
@@ -278,7 +281,7 @@
         people: Math.round(this.fighters()),
         light: s.phase === 'survival' ? (s.dark ? -6 : 5) : (this.hasPowerSource() ? 5 : -6),
         gear: this.gearDef(),
-        extra: Math.min(2, this.skillCount('soldier')) * 8 + (s.flags.dog ? 3 : 0) + (s.flags.ally ? 8 : 0) + (s.perks.barrier ? 25 : 0) + (s.guard || 0) + this.mod('nightDef')
+        extra: Math.min(2, this.s.team.filter(m => m.skill === 'soldier' && !m.away).length) * 8 + (s.flags.dog ? 3 : 0) + (s.flags.ally ? 8 : 0) + (s.perks.barrier ? 25 : 0) + (s.guard || 0) + this.mod('nightDef')
           + (s.flags.dadGate ? 12 : 0) + (s.flags.patrol ? 6 : 0) + (s.flags.protector && s.phase === 'survival' ? 20 : 0) + (s.today && s.today.oiled ? 4 : 0) + (this.abilityBonus ? this.abilityBonus('fire') : 0),
       };
       return parts;
@@ -473,7 +476,7 @@
     pickEvent(phase) {
       const s = this.s; const day = phase === 'survival' ? s.sDay : s.day;
       const list = EV.filter(e => {
-        if (e.phase !== phase || e.at) return false;
+        if (e.phase !== phase || e.at || e.weight === 0) return false;   // weight 0：主线剧情，只由各自的条件触发，不进随机池
         if (e.days && (day < e.days[0] || day > e.days[1])) return false;
         if (s.today[e.id]) return false;
         if (e.repeat) { if (day - (s.lastSeen[e.id] == null ? -99 : s.lastSeen[e.id]) < 3) return false; }
@@ -585,7 +588,7 @@
         case 'credit': this.raise(40000, 'System credit line'); break;
         case 'body': s.staminaMax += 25; s.hpMax += 20; s.hp += 20; this.stam(25); break;
         case 'timecard': s.today.timecard = 1; s.slotMax += 3; break;
-        case 'lottery': s.pending.push({ day: s.day + 1, amount: 100000, why: 'Lottery win' }); this.log('You bought a lottery ticket with the numbers the System gave you.'); break;
+        case 'lottery': this.log('You bought a lottery ticket with the numbers the System gave you.'); if (s.phase !== 'prep' || s.day >= CONFIG.prepDays) this.raise(100000, 'Lottery win'); else s.pending.push({ day: s.day + 1, amount: 100000, why: 'Lottery win' }); break;
         case 'truth': await this.fragment('System Shop'); return;
         case 'ration': this.addFood(10); break;
         case 'aqua': this.addWater(10); break;
@@ -959,13 +962,13 @@
     }
 
     consume() {
-      const s = this.s; const n = 1 + s.team.length;
+      const s = this.s; const home = s.team.filter(m => !m.away).length; const n = 1 + home;
       const dis = this.disaster ? this.disaster() : null;
       // 定量配给：减半省口粮但伤士气，加餐反之
       const rf = s.ration === 'half' ? 0.6 : s.ration === 'feast' ? 1.3 : 1;
       s.foodAcc = (s.foodAcc || 0) + (1 - this.mod('foodSave'));
       const self = Math.floor(s.foodAcc); s.foodAcc -= self;
-      const nf = s.team.length + self;
+      const nf = home + self;
       const want = Math.max(0, Math.round(nf * rf));
       const f0 = this.useFood(want, true);
       const short = want - f0;
@@ -977,8 +980,8 @@
         const dmg = Math.round(18 * miss / n) + 4;
         this.hurt('all', dmg, 'starve'); this.morale(-6 - miss * 2);
         this.log(`🍞 Not enough food! ${miss} ${(miss) == 1 ? 'person' : 'people'} short on rations; everyone goes hungry (health -${dmg}).`, 'bad');
-      } else if (s.ration === 'half') { this.morale(-4); this.log('🍞 Rationing: everyone gets most of a portion; stomachs keep growling.', 'dim'); }
-      else if (s.ration === 'feast') this.morale(3);
+      } else if (s.ration === 'half' && want < nf) { this.morale(-4); this.log('🍞 Rationing: everyone gets most of a portion; stomachs keep growling.', 'dim'); }
+      else if (s.ration === 'feast' && want > nf) this.morale(3);
       if (w < wNeed) {
         fed = false; const miss = Math.min(n, wNeed - w);
         const dmg = Math.round(24 * miss / n) + 5;
@@ -1049,7 +1052,7 @@
     people() {
       const s = this.s;
       const list = [{ name: 'You', hp: s.hp, hpMax: s.hpMax, infected: s.pInfected, ref: s, isPlayer: true }];
-      s.team.forEach(m => list.push({ name: m.name, hp: m.hp, hpMax: m.hpMax, infected: m.infected, ref: m }));
+      s.team.forEach(m => { if (!m.away) list.push({ name: m.name, hp: m.hp, hpMax: m.hpMax, infected: m.infected, ref: m }); });   // 远征在外的人不在家
       return list;
     }
     healPerson(p, n) { p.ref.hp = Math.min(p.hpMax, p.ref.hp + Math.round(n)); }
@@ -1108,7 +1111,7 @@
         if (u.board) this.take('board', u.board);
         if (u.barricade) { this.take('barricade', u.barricade); this.log(`🚧 ${u.barricade} ${(u.barricade) == 1 ? 'barricade' : 'barricades'} were hacked apart.`, 'dim'); }
         if (u.firetrap) { this.take('firetrap', u.firetrap); this.log(`🔥 Set off ${u.firetrap} fire traps.`, 'dim'); }
-        if (u.flashlight && !this.count('flashlight') && this.count('fireext')) this.take('fireext', 1);
+        if (u.flashlight > (this.count('flashlight') && !s.dark ? 1 : 0) && this.count('fireext')) this.take('fireext', 1);
         if (u.bolts) { this.useAmmo('bolts', u.bolts); this.log(`🏹 Fired ${r.shots.bolts} ${(r.shots.bolts) == 1 ? 'bolt' : 'bolts'}, recovered ${r.shots.bolts - u.bolts} at dawn.`, 'dim'); }
         if (u.ammo) { this.useAmmo('ammo', u.ammo); this.log(`🔫 Fired ${u.ammo} ${(u.ammo) == 1 ? 'round' : 'rounds'}, ${this.ammoPool('ammo')} left.`, 'dim'); }
       }
@@ -1241,7 +1244,7 @@
       else if (roll >= danger * 0.6) { mult = 0.6; hurt = this.rint(8, 18); infect = 0.1; this.log('A pack of zombies caught you on the way out; you got hurt.', 'bad'); }
       else { mult = 0.25; hurt = this.rint(18, 32); infect = 0.3; this.log('The horde surrounded you; you dropped most of the loot and barely escaped with your lives.', 'bad'); }
       // 搬走多少取决于这次顺不顺利：顺利能拿走三成，狼狈逃跑只拿走一点
-      s.scavStock[k] = Math.max(0.03, dep - (mult >= 1 ? 0.3 : mult >= 0.6 ? 0.18 : 0.08));
+      s.scavStock[k] = Math.max(0.03, this.rawStock(k) - (mult >= 1 ? 0.3 : mult >= 0.6 ? 0.18 : 0.08));
       if (dep < 0.25) this.log('This place has been turned upside down; there\'s not much left to take.', 'dim');
       mult *= dep;
       if (s.perks.scavenger) mult *= 1.3;
@@ -1276,14 +1279,15 @@
       if (this.coreTip) await this.coreTip();
       return { ap: v.ap };
     }
-    siteStock(k) { const v = this.s.scavStock[k]; return v == null ? 1 : v; }
+    rawStock(k) { const v = this.s.scavStock[k]; return v == null ? 1 : v; }
+    siteStock(k) { return this.rawStock(k); }
     stockBar(st) { const n = Math.round(st * 5); return '▮'.repeat(n) + '▯'.repeat(5 - n); }
     // 每过一天，其他幸存者也在搜刮、食物在腐坏
     decaySites() {
       const s = this.s;
       Object.keys(SCAV).forEach(k => {
         const d = SCAV[k].decay == null ? 0.03 : SCAV[k].decay;
-        if (d && s.sDay >= SCAV[k].unlock) s.scavStock[k] = Math.max(0.03, this.siteStock(k) * (1 - d));
+        if (d && s.sDay >= SCAV[k].unlock) s.scavStock[k] = Math.max(0.03, this.rawStock(k) * (1 - d));
       });
     }
     async meetSurvivor(opts) {
@@ -1365,7 +1369,7 @@
     }
     async doDrill() {
       const s = this.s; const m = s.team.filter(x => x.combat < 5).sort((a, b) => a.combat - b.combat)[0];
-      m.combat++; this.log(`You spend the afternoon training ${m.name} in chopping and teamwork. ${m.name} combat +1 (${m.combat}).`, 'good');
+      const up = Math.min(s.flags.drillMaster ? 2 : 1, 5 - m.combat); m.combat += up; this.log(`You spend the afternoon training ${m.name} in chopping and teamwork. ${m.name} combat +${up} (${m.combat}).`, 'good');
     }
     async doRest() { this.stam(45); this.healAll(8); this.morale(4); this.log('Everyone finally gets a good night\'s sleep. Stamina +45, health +8.', 'good'); }
 

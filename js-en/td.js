@@ -38,7 +38,8 @@
       $('bt-always').onchange = e => setAuto(e.target.checked);
       $('bt-go').onclick = () => { setAuto(false); panel.hidden = true; A.play('night'); A.ambient('battle'); start(); };
       $('bt-auto').onclick = () => { panel.hidden = true; finishNow(); };
-      if (getAuto()) { panel.hidden = true; finishNow(); return; }
+      // 「以后都自动结算」：等下面的画布变量都声明完再结算（以前在这里直接结算会报错，把夜晚卡死）
+      if (getAuto()) { panel.hidden = true; Promise.resolve().then(finishNow); }
 
       // ---------- 画布 ----------
       let W = 1000, houseX = 0; const H = 520;

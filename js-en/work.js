@@ -407,7 +407,7 @@
         else if (roll >= danger * 0.6) { mult = 0.9; hurt = [6, 14]; inf = 0.08; }
         else { mult = 0.35; hurt = [15, 28]; inf = 0.2; }
         const dep = this.siteStock(k);
-        s.scavStock[k] = Math.max(0.03, dep - (mult >= 1.3 ? 0.35 : mult >= 0.9 ? 0.2 : 0.08));
+        s.scavStock[k] = Math.max(0.03, this.rawStock(k) - (mult >= 1.3 ? 0.35 : mult >= 0.9 ? 0.2 : 0.08));
         s.scavVisits[k] = (s.scavVisits[k] || 0) + 1;
         mult *= dep;
         const got = [];

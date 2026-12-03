@@ -886,6 +886,7 @@
     ['left', 'center', 'right'].forEach(t => $('panel-' + t).classList.toggle('show', t === panel));
     syncNav();
     if (panel === 'center' && centerTab === 'story') scrollStory();
+    if (panel === 'center' && centerTab === 'radar' && engine.s) window.GameRadar.render($('radar'), engine, radarAct);   // 切回来时重新开动雷达
   }
   document.querySelectorAll('#mobile-tabs button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
   switchTab('center');
@@ -1027,7 +1028,7 @@
       if (i === 1) $('btn-help').onclick();
       if (i === 2) { window.GameTD.setAuto(!auto); toast(`Night attacks set to: ${auto ? 'Command it myself' : 'Auto-resolve'}`); }
       if (i === 3) { engine.save(); window.GameLang.toggle(); }
-      if (i === 4) { engine.save(); showTitle(); A.ambient(null); }
+      if (i === 4) { engine.save(); showTitle(); A.ambient(null); A.rain(false); }
     });
   };
   document.addEventListener('pointerdown', () => A.unlock(), { capture: true });

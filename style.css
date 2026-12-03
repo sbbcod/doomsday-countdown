@@ -57,7 +57,7 @@ button { font-family: inherit; }
 #title-screen {
   display: flex; align-items: center; justify-content: center;
   background: radial-gradient(ellipse at center, #1a0606 0%, #050505 75%);
-  overflow: hidden;
+  overflow-x: hidden; overflow-y: auto; align-items: safe center;
 }
 .title-noise {
   position: absolute; inset: -50%;
@@ -291,7 +291,12 @@ button { font-family: inherit; }
 .sys-panel::selection { background: transparent; }
 
 /* 末日演出 */
-.overlay-cine { background: #000; z-index: 70; flex-direction: column; }
+.overlay-cine { background: #000; z-index: 70; flex-direction: column; justify-content: flex-start; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.overlay-cine > :first-child { margin-top: auto; }
+.overlay-cine > :last-child { margin-bottom: auto; flex-shrink: 0; }
+/* 系统弹窗：内容比屏幕高时能滚动，按钮不会跑到屏幕外 */
+.overlay-sys { align-items: flex-start; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.overlay-sys > .sys-panel { margin: auto; }
 #cine-text { max-width: 640px; width: 100%; font-size: 18px; line-height: 2; }
 #cine-text p { margin: 0 0 8px; animation: fadein .8s; }
 #cine-text .c-big { font-size: 30px; color: var(--red); font-weight: 800; text-align: center; text-shadow: 0 0 20px red; }
@@ -774,7 +779,7 @@ body {
 
 .rzoom { position: absolute; z-index: 12; left: 1%; top: 1.4%; width: 3.4cqw; height: 3.4cqw; min-width: 26px; min-height: 26px; border-radius: .6cqw; border: 1px solid #555; background: #000b; color: #fff; cursor: pointer; font-size: 16px; line-height: 1; }
 .rzoom:hover { border-color: var(--amber); color: var(--amber); }
-#room-full { position: fixed; inset: 0; z-index: 75; background: #050507f2; display: flex; align-items: center; justify-content: center; padding: 14px; }
+#room-full { position: fixed; inset: 0; z-index: 45; background: #050507f2; display: flex; align-items: center; justify-content: center; padding: 14px; }
 #room-full .rf-box { width: min(100%, calc((100vh - 110px) * 1.5)); }
 #room-full .rf-close { position: fixed; right: 16px; top: 12px; z-index: 76; }
 
