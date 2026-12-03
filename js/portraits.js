@@ -2,7 +2,7 @@
 // LIST 由 tools/portraits/gen.js 自动更新；没画的人照旧显示表情符号。
 (function (root) {
   'use strict';
-  const LIST = {};
+  const LIST = { abao: 'svg', abiao: 'svg', afeng: 'svg', ajie: 'svg', alan: 'svg', alin: 'svg', aming: 'svg', amu: 'svg', aqiang: 'svg', azhe: 'svg', baijinghang: 'svg', bailu: 'svg', baiyi: 'svg', chenge: 'svg', cousin: 'svg', dad: 'svg', dazhuang: 'svg', duoduo: 'svg', exlover_f: 'svg', exlover_m: 'svg', exnew: 'svg', fan: 'svg', fangjie: 'svg', guyan: 'svg', heguodong: 'svg', huangmao: 'svg', huotie: 'svg', huye: 'svg', laogao: 'svg', laoli: 'svg', laoma: 'svg', laoqian: 'svg', laoxu: 'svg', laozhao: 'svg', laozhao_farm: 'svg', laozhou: 'svg', leo: 'svg', lili: 'svg', lindoctor: 'svg', linjie: 'svg', linxiao: 'svg', liu: 'svg', mima: 'svg', mom: 'svg', nightingale: 'svg', niuniu: 'svg', qinjie: 'svg', qinlie: 'svg', qinxiunv: 'svg', scar: 'svg', shenwanjun: 'svg', shenye: 'svg', sun: 'svg', suqing: 'svg', tangtang: 'svg', uncle: 'svg', wanglaoshi: 'svg', wenlan: 'svg', xiaodou: 'svg', xiaok: 'svg', xiaokai: 'svg', xiaolin: 'svg', xiaoliu: 'svg', xiaoliu_guard: 'svg', xiaomi: 'svg', xiaoshitou: 'svg', xiaoya: 'svg', xiaozhou: 'svg', yulaoda: 'svg', zhangwei: 'svg', zhaojie: 'svg', zhongshen: 'svg', zhou: 'svg', zombieking: 'svg' };
   // 事件里加入的人没有英文键，用名字对上
   const ALIAS = { // i18n-ok
     '赵姐': 'zhaojie', '朵朵': 'duoduo', '小周': 'xiaozhou', '小林': 'xiaolin', '小石头': 'xiaoshitou', '老许': 'laoxu', '阿琳': 'alin', '老高': 'laogao',

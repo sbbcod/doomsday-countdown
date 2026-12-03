@@ -15,6 +15,5 @@ fs.writeFileSync(path.join(__dirname, '..', '..', 'design', 'portraits-sheet.htm
 // 把头像清单写进 js/portraits.js，游戏才知道谁有图
 const pj = path.join(__dirname, '..', '..', 'js', 'portraits.js');
 const ext = k => (fs.existsSync(path.join(out, k + '.svg')) ? 'svg' : 'png');
-// 默认不启用：游戏里用表情符号。想启用就运行 node tools/portraits/gen.js --use
-if (process.argv.includes('--use')) fs.writeFileSync(pj, fs.readFileSync(pj, 'utf8').replace(/const LIST = \{[^}]*\};/, `const LIST = {${all.map(k => ` ${k}: '${ext(k)}'`).join(',')} };`));
+fs.writeFileSync(pj, fs.readFileSync(pj, 'utf8').replace(/const LIST = \{[^}]*\};/, `const LIST = {${all.map(k => ` ${k}: '${ext(k)}'`).join(',')} };`));
 console.log(`生成 ${keys.length} 张；文件夹里一共 ${all.length} 张`);

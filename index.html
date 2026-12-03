@@ -129,7 +129,7 @@
 <!-- 语言：网址 ?lang=en|zh > 上次在游戏里选的 > 已有存档就跟存档 > 浏览器语言。英文版读 js-en/（node tools/i18n.js build 生成） -->
 <script>
 (function () {
-  var V = '52', q = {}, ls = null;
+  var V = '53', q = {}, ls = null;
   try { ls = window.localStorage; } catch (e) { ls = null; }
   try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) { q = {}; }
   var get = function (k) { try { return ls ? ls.getItem(k) : null; } catch (e) { return null; } };
