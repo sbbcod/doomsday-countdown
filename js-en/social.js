@@ -153,7 +153,7 @@
         let d = fed ? 1 : -4;
         if (s.morale >= 60) d += 1; else if (s.morale < 30) d -= 2;
         if (s.perks.leader) d += 2;
-        if (s.ration === 'half') d -= 1; else if (s.ration === 'feast') d += 1;
+        d += this.rationOf().loyal || 0;
         if (m.nature === 'selfish' || m.nature === 'thief' || m.nature === 'spy') d -= 1;
         this.loyal(m, d);
       });
@@ -628,8 +628,8 @@
           break;
         case 'table':
           if (surv) {
-            const label = { normal: 'Normal', half: 'Half', feast: 'Feast' }[s.ration || 'normal'];
-            o('ration', `Rationing (now: ${label})`, 'Half saves 40% food but hurts morale; feast is the opposite', { run: () => this.chooseRation() });
+            const R = this.rationOf();
+            o('ration', `Meal standard (now: ${R.name})`, 'All you can eat, full, economize, tight, starvation', { run: () => this.chooseRation() });
             o('meeting', 'Hold a family meeting', team ? 'Morale +2, team loyalty +1; if someone\'s hiding something, they might slip up' : 'It\'s just you', { daily: true, used: day('meeting'), why: team ? null : 'It\'s just you', run: () => {
               this.morale(2); this.loyalAllSoft(1);
               const sus = s.team.filter(m => m.nature !== 'good' && m.knownAs !== m.nature && D.NATURE_TELLS[m.nature]);
@@ -747,15 +747,12 @@
       const sites = Object.keys(SCAV).filter(k => s.sDay >= SCAV[k].unlock && (!SCAV[k].needFlag || s.flags[SCAV[k].needFlag]) && SCAV[k].ap <= 1);
       if (sites.length) s.today.life = this.pick(sites);
     },
+    // 伙食标准：厨房桌子上也能改（界面上的「🍽️ 伙食」按钮打开的是同一套选项）
     async chooseRation() {
-      const s = this.s;
-      const i = await this.choose('Rationing', `Right now you eat ${1 + s.team.length} food a day. Food lasts ${Math.floor(this.foodTotal() / Math.max(1, 1 + s.team.length))} ${(Math.floor(this.foodTotal() / Math.max(1, 1 + s.team.length))) == 1 ? 'day' : 'days'}.`, [
-        { label: 'Normal', desc: 'One portion per person per day' },
-        { label: 'Half', desc: 'Saves 40% food; morale -4 and team loyalty -1 per day, but no one starves' },
-        { label: 'Feast', desc: 'Eat 30% more; morale +3 a day, team loyalty +1' },
-      ], '🍽️');
-      s.ration = ['normal', 'half', 'feast'][i] || 'normal';
-      this.log(`🍽️ Rationing set to: ${['Normal', 'Half', 'Feast'][i] || 'Normal'}.`, s.ration === 'half' ? 'bad' : 'good');
+      const s = this.s; const ppl = 1 + s.team.filter(m => !m.away).length; const f = this.foodTotal();
+      const L = D.RATION_ORDER.map(k => { const R = D.RATIONS[k]; const per = Math.max(1, Math.round(ppl * R.rate * 10) / 10); return { k, label: `${R.icon} ${R.name}${s.ration === k || (!s.ration && k === 'normal') ? ' (current)' : ''}`, desc: `About ${per} ${(per) == 1 ? 'portion' : 'portions'} a day, enough for ${Math.floor(f / per)} ${(Math.floor(f / per)) == 1 ? 'day' : 'days'}. ${R.desc}` }; });
+      const i = await this.choose('Meal standard', `You have ${f} food, ${ppl} ${(ppl) == 1 ? 'person' : 'people'} eating at home.`, L.concat([{ label: 'Leave it' }]), '🍽️');
+      if (i >= 0 && i < L.length) this.setRation(L[i].k);
     },
     planAdvice() {
       const s = this.s; const ppl = 1 + s.team.length + Object.keys(s.npcs).filter(k => s.npcs[k].believed && NPCS[k].member && !NPCS[k].mocker).length;

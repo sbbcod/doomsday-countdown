@@ -253,7 +253,7 @@
       const calm = (this.bondRank('tangtang') >= 8 && this.bondMember('tangtang') ? 3 : 0) + (this.bondRank('family') >= 6 && this.bondMember('family') ? 5 : 0);
       s.team.forEach(m => {
         let d = Math.random() < 0.6 ? 1 : 0;
-        if (over > 0) d += 2; if (s.ration === 'half') d += 3; if ((m.tired || 0) >= 60) d += 2;
+        if (over > 0) d += 2; d += this.rationOf().stress || 0; if ((m.tired || 0) >= 60) d += 2;
         if (s.morale < 30) d += 3; if (s.morale >= 70) d -= 1; if (m.hp < m.hpMax * 0.4) d += 2;
         m.stress = clamp((m.stress || 0) + d - calm, 0, 100);
         if (m.stress >= 85 && !m.stressWarn) { m.stressWarn = 1; this.log(`😰 ${m.name} hasn't been right lately: barely talking, sitting up alone at night. (Stress ${Math.round(m.stress)}; talking with them or spending time together helps)`, 'bad'); }

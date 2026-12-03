@@ -250,7 +250,8 @@
     },
     addFresh(n) {
       const s = this.s; n = Math.round(n || 0); if (n <= 0) return;
-      if (s.phase !== 'survival') { this.addFood(n); return; }
+      // 准备期买的新鲜食物放冰箱：第 5 天买的撑到末日第 4 天，越早买坏得越早
+      if (s.phase !== 'survival') { s.fresh = s.fresh || []; s.fresh.push([n, Math.max(0, (s.day || 1) - 1)]); return; }
       s.fresh = s.fresh || []; s.fresh.push([n, s.sDay + this.shelfLife()]);
       this._lg('in', 'food', n);
     },
@@ -258,6 +259,7 @@
     eatFresh(n) {
       const s = this.s; let got = 0; const F = (s.fresh || []).sort((a, b) => a[1] - b[1]);
       while (got < n && F.length) { const t = Math.min(n - got, F[0][0]); F[0][0] -= t; got += t; if (!F[0][0]) F.shift(); }
+      if (s.today) s.today.freshAte = (s.today.freshAte || 0) + got;
       return got;
     },
     iceCool() { const s = this.s; if (built(s, 'icecellar') && (s.ice || 0) > 0) { s.ice--; this.log('🧊 从冰窖里拿冰镇水，酷暑里也不用多喝水。', 'dim'); return true; } return false; },
@@ -388,7 +390,7 @@
       return base;
     },
     supplyOverview() {
-      const s = this.s; const ppl = 1 + s.team.length; const r = s.ration === 'half' ? 0.6 : s.ration === 'feast' ? 1.3 : 1;
+      const s = this.s; const ppl = 1 + s.team.length; const r = this.rationOf().rate;
       const dis = this.disaster ? this.disaster() : null;
       const foodNeed = Math.round(ppl * r * 10) / 10 + (s.prisoners || []).length;
       const waterNeed = dis === 'heat' ? ppl + Math.ceil(ppl / 2) : ppl;
@@ -441,6 +443,13 @@
         s.fresh = s.fresh.filter(f => f[1] >= s.sDay);
         if (bad) { this._lg('lost', 'food', bad); this.log(`🤢 ${bad} 份新鲜食物放坏了。（熏肉房、腌菜缸、冰窖能保存）`, 'bad'); }
       }
+      // 免疫血清要冷藏：断电 3 天就失效
+      if (this.count('serum') && s.phase === 'survival') {
+        if (s.dark) { s.serumWarm = (s.serumWarm || 0) + 1; if (s.serumWarm >= 3) { const n = this.count('serum'); this.take('serum', n); s.serumWarm = 0; this.log(`🧪 断电太久，${n} 支免疫血清变质了。`, 'bad'); } else this.log(`🧪 没电了，免疫血清在回温（再断 ${3 - s.serumWarm} 天就会失效）。`, 'dim'); }
+        else s.serumWarm = 0;
+      }
+      // 用水标准影响卫生
+      if (this.waterRuleOf) { const WR = this.waterRuleOf(); if (WR.hyg) s.hyg = Math.max(0, Math.min(100, s.hyg + WR.hyg)); }
       // 冰窖：冬天存冰
       if (b.icecellar && ((s.sDay >= A3 && s.sDay < A4) || dis === 'cold')) s.ice = Math.min(15, (s.ice || 0) + 2);
       // 生产
@@ -608,8 +617,18 @@
   wrap('consume', function (o, a) {
     const s = this.s; const iso = this.isoList().filter(m => m.infected); const saved = iso.map(m => m.infected);
     iso.forEach(m => { m.infected = 0; });
+    s.today = s.today || {}; s.today.freshAte = 0;
     let r;
     try { r = o.apply(this, a); } finally { iso.forEach((m, i) => { m.infected = saved[i]; }); }
+    // 新鲜食物：吃到一半以上，全队健康 +1、士气 +1；连着十天只吃速食和干粮，大家吃到想吐
+    if (s.phase === 'survival') {
+      const ppl = 1 + s.team.filter(m => !m.away).length;
+      if ((s.today.freshAte || 0) >= ppl * 0.5) { s.noFresh = 0; this.healAll(1); this.morale(1); }
+      else {
+        s.noFresh = (s.noFresh || 0) + 1;
+        if (s.noFresh >= 10 && !this.count('vitamin') && s.noFresh % 2 === 0) { this.morale(-1); if (s.noFresh % 6 === 0) this.log(`🍜 连着 ${s.noFresh} 天没吃上新鲜东西了，大家看见泡面就想吐（士气 -1）。种菜、养鸡、吃维生素都能缓解。`, 'dim'); }
+      }
+    }
     iso.forEach(m => {
       if (m.infected && this.spare('antibiotic') > 0) { this.take('antibiotic', 1); m.infected = 0; this.log(`💊 给隔离室里的${m.name}用了一盒抗生素，烧退了。`, 'good'); return; }
       const p = 0.25 + (built(s, 'infirmary') ? 0.2 : 0) + Math.min(0.3, (s.cure || 0) / 250);

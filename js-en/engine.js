@@ -142,6 +142,7 @@
       n = Math.max(0, Math.round(n || 0));
       if (!n) return 0;
       const it = ITEMS[id];
+      if (it.fresh && this.addFresh) { this.addFresh(n * it.fresh); return n; }   // 新鲜食物进冰箱，不进仓库
       const room = this.free() + (this.yardRoom ? this.yardRoom(id) : 0);
       const k = Math.min(n, Math.floor(room / it.space));
       if (k > 0) { this.s.inv[id] = (this.s.inv[id] || 0) + k; this.io.pop(id); }
@@ -675,15 +676,15 @@
       const eta = s.day + 2;
       const cart = await this.io.shop({ storeId: id, store: st, items, carry, free: this.free(), reserved: this.orderSpace(), money: s.money, online: !!st.online, eta, day: s.day });
       if (!cart) return false;
-      let total = 0, space = 0; const lines = [];
+      let total = 0, space = 0, stored = 0; const lines = [];
       for (const k in cart) {
         const q = cart[k]; if (!q) continue;
         const it = items.find(x => x.id === k); if (!it) continue;
-        total += it.price * q; space += ITEMS[k].space * q;
+        total += it.price * q; space += ITEMS[k].space * q; if (!ITEMS[k].fresh) stored += ITEMS[k].space * q;   // 新鲜食物放冰箱，不占仓库
         lines.push(`${ITEMS[k].icon}${ITEMS[k].name}×${q}`);
       }
       if (!lines.length) return false;
-      if (total > s.money || space > carry || space > this.free()) { this.io.toast('Over budget or too much to carry'); return false; }
+      if (total > s.money || space > carry || stored > this.free()) { this.io.toast('Over budget or too much to carry'); return false; }
       this.money(-total);
       if (st.online) {
         const o = { day: eta, items: Object.assign({}, cart), safe: false, risk: s.day >= 3 ? 0.35 : 0.1 };
@@ -700,6 +701,7 @@
     orderSpace() { let n = 0; (this.s.orders || []).forEach(o => { for (const k in o.items) n += (o.items[k] || 0) * ITEMS[k].space; }); return n; }
     receive(k, q) {
       const s = this.s; const it = ITEMS[k];
+      if (it.fresh && this.addFresh) { this.addFresh(q * it.fresh); s.ds.food += q * it.fresh; return q; }
       const got = this.add(k, q);
       s.stats.hoard += got * it.space;
       if (it.food) s.ds.food += got * it.food;
@@ -973,18 +975,35 @@
       await this.checkDeath();
     }
 
+    rationOf() { return D.RATIONS[this.s.ration] || D.RATIONS.normal; }
+    waterRuleOf() { return D.WATER_RULES[this.s.waterRule] || D.WATER_RULES.normal; }
+    // 换伙食标准：敞开吃了好几天再降下来，大家心里有落差
+    setRation(k) {
+      const s = this.s; if (!D.RATIONS[k] || s.ration === k) return;
+      if ((s.ration === 'feast') && (s.feastDays || 0) >= 3) { this.morale(-5); this.log('🍽️ After days of eating freely, tightening belts again stings (morale -5).', 'bad'); }
+      s.ration = k; s.feastDays = 0;
+      this.log(`🍽️ Meal standard changed to: ${D.RATIONS[k].icon}${D.RATIONS[k].name}.`, D.RATIONS[k].morale < 0 ? 'bad' : 'good');
+      this.refresh(); this.save();
+    }
+    setWaterRule(k) {
+      const s = this.s; if (!D.WATER_RULES[k]) return; s.waterRule = k;
+      this.log(`💧 Water standard changed to: ${D.WATER_RULES[k].icon}${D.WATER_RULES[k].name}.`, k === 'save' ? 'bad' : 'good');
+      this.refresh(); this.save();
+    }
     consume() {
       const s = this.s; const home = s.team.filter(m => !m.away).length; const n = 1 + home;
       const dis = this.disaster ? this.disaster() : null;
-      // 定量配给：减半省口粮但伤士气，加餐反之
-      const rf = s.ration === 'half' ? 0.6 : s.ration === 'feast' ? 1.3 : 1;
+      // 伙食标准（D.RATIONS）和用水标准（D.WATER_RULES）
+      const R = this.rationOf(); const rf = R.rate; const WR = this.waterRuleOf();
+      s.feastDays = s.ration === 'feast' ? (s.feastDays || 0) + 1 : 0;
       s.foodAcc = (s.foodAcc || 0) + (1 - this.mod('foodSave'));
       const self = Math.floor(s.foodAcc); s.foodAcc -= self;
       const nf = home + self;
       const want = Math.max(0, Math.round(nf * rf));
       const f0 = this.useFood(want, true);
       const short = want - f0;
-      const wNeed = dis === 'heat' && !(this.iceCool && this.iceCool()) ? n + Math.ceil(n / 2) : n;
+      const wBase = dis === 'heat' && !(this.iceCool && this.iceCool()) ? n + Math.ceil(n / 2) : n;
+      const wNeed = Math.max(1, Math.round(wBase * WR.rate));
       const w = this.useWater(wNeed);
       let fed = true;
       if (short > 0) {
@@ -992,14 +1011,20 @@
         const dmg = Math.round(18 * miss / n) + 4;
         this.hurt('all', dmg, 'starve'); this.morale(-6 - miss * 2);
         this.log(`🍞 Not enough food! ${miss} ${(miss) == 1 ? 'person' : 'people'} short on rations; everyone goes hungry (health -${dmg}).`, 'bad');
-      } else if (s.ration === 'half' && want < nf) { this.morale(-4); this.log('🍞 Rationing: everyone gets most of a portion; stomachs keep growling.', 'dim'); }
-      else if (s.ration === 'feast' && want > nf) this.morale(3);
+      } else if (want < nf && R.morale < 0) {
+        this.morale(R.morale);
+        if (R.hurt) { this.hurt('all', R.hurt, 'starve'); this.log(`💀 Starvation rations: a few mouthfuls a day each, and everyone is wasting away (health -${R.hurt}).`, 'bad'); }
+        else if (rf <= 0.5) this.log('🍞 Tight rations: everyone gets half a portion, and stomachs won\'t stop growling.', 'dim');
+        if (R.sick && this.sick) s.team.forEach(m => { if (!m.away && Math.random() < R.sick) this.sick(m, 'flu'); });
+      }
+      else if (want > nf && R.morale > 0) { this.morale(R.morale); if (R.heal) this.healAll(R.heal); }
       if (w < wNeed) {
         fed = false; const miss = Math.min(n, wNeed - w);
         const dmg = Math.round(24 * miss / n) + 5;
         this.hurt('all', dmg, 'thirst'); this.morale(-8 - miss * 2);
         this.log(`💧 Not enough water! Cracked lips, throats on fire (health -${dmg}). ${dis === 'heat' ? 'In the heatwave, everyone needs half a portion more water.' : ''}`, 'bad');
       }
+      if (w >= wNeed && WR.morale) this.morale(WR.morale);
       s._fed = fed;
       // 电力 & 取暖（极寒/寒潮：木炭 > 额外 1 份电 > 人手一个睡袋）
       const cold = !!s.flags.coldTonight;
@@ -1056,6 +1081,7 @@
           this.log(`${how} held back ${p.name}'s infection.`, 'good'); return;
         }
         if (this.count('antibiotic')) { this.take('antibiotic', 1); p.ref.infected = 0; if (p.ref === s) s.pInfected = 0; this.log(`💉 ${p.name} took antibiotics; the infection is under control.`, 'good'); return; }
+        if (this.count('serum')) { this.take('serum', 1); p.ref.infected = 0; if (p.ref === s) s.pInfected = 0; this.healPerson(p, 40); this.log(`🧪 ${p.name} took a shot of immune serum; the infection is under control (health +40).`, 'good'); return; }
         if (p.ref === s) { s.pInfected++; this.hurt('player', 12, 'infect'); }
         else { p.ref.infected++; p.ref.hp -= 12; }
         this.log(`🩸 ${p.name}'s wound infection is getting worse (health -12). Needs antibiotics!`, 'bad');
@@ -1145,8 +1171,8 @@
         const soft = s.builds && s.builds.tunnel ? 0.5 : 1;
         if (soft < 1) this.log('🕳️ Everyone fell back into the escape tunnel; losses were halved.', 'dim');
         const lo = Math.round(diff * 0.3 * soft), hi = Math.round(diff * 0.6 * soft);
-        // 平时一晚最多掉 50 血；最后一夜尸王总攻，守不住就没有上限
-        const capH = s.sDay >= CONFIG.surviveDays ? 999 : 50;
+        // 平时一晚最多掉 50 血；最后一夜尸王总攻，最多掉 80：带伤迎战的人会死
+        const capH = s.sDay >= CONFIG.surviveDays ? 80 : 50;
         this.hurt('player', Math.min(capH, this.rint(lo, hi)), 'zombie');
         s.team.forEach(m => { if (!m.away) m.hp -= Math.min(capH, this.rint(lo, hi)); });
         if (diff > 12 && this.chance(0.3)) {
@@ -1351,6 +1377,7 @@
       const done = [];
       list.slice(0, 2).forEach(p => {
         if (p.infected && this.take('antibiotic', 1)) { p.ref.infected = 0; if (p.isPlayer) s.pInfected = 0; done.push(`${p.name}: antibiotics stopped the infection`); }
+        else if (p.infected && this.take('serum', 1)) { p.ref.infected = 0; if (p.isPlayer) s.pInfected = 0; this.healPerson(p, 40); done.push(`${p.name}: immune serum cured the infection`); }
         const lack = p.hpMax - p.ref.hp;
         if (lack <= 0) return;
         if (lack >= 25 && this.take('firstaid', 1)) { this.healPerson(p, 35 * fa); done.push(`${p.name}: first-aid kit +${Math.round(35 * fa)}`); }

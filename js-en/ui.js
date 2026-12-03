@@ -116,12 +116,13 @@
   // 头像：有图显示图，没图显示原来的表情符号
   const PORT = window.GamePortraits || { has: () => false, html: (x, e) => e || '' };
   const FACE = (x, emoji, cls) => PORT.html(x, emoji, cls);
-  // 对话的说话人：标题以某个有头像的队员（或亲友）的名字开头，例如「沈夜 · Rank 3」「大壮的训练营」
+  // 对话的说话人：标题或正文以某个有头像的队员（或亲友）的名字开头，例如「沈夜 · Rank 3」「大壮的训练营」
   function speakerOf(o) {
     const s = engine.s; const t = o.title || ''; if (!s || !t) return null;
     const L = (s.team || []).concat(s.reserve || []).filter(m => m.name && m.name.length >= 2 && PORT.has(m));
     Object.keys(NPCS).forEach(k => { if (PORT.has(k)) L.push({ key: k, name: NPCS[k].name }); });
-    return L.sort((a, b) => b.name.length - a.name.length).find(m => t.indexOf(m.name) === 0) || null;
+    const x = String(o.text || '').replace(/^[\s「“]+/, '');
+    return L.sort((a, b) => b.name.length - a.name.length).find(m => t.indexOf(m.name) === 0 || x.indexOf(m.name) === 0) || null;   // 标题或正文以 TA 的名字开头
   }
   const CANCEL_RE = /^(算了|不去了|返回|取消|Never mind|Forget it|Back|Cancel)/; // i18n-ok
   function showChoice(o) {
@@ -139,14 +140,25 @@
   }
 
   // ---------------- 弹窗：商店 ----------------
+  // 吃的、喝的、药按大类买（＋10 格 / 买满，系统按价格搭配具体商品），点「明细」可以逐件挑；其他东西照旧逐件买
   function showShop(o) {
     return new Promise(res => {
       const cart = {};
       const st = o.store;
-      const rows = o.items.map(it => {
+      const itemOf = id => o.items.find(x => x.id === id);
+      const rowHTML = it => {
         const I = ITEMS[it.id];
-        return `<div class="shop-row" data-id="${it.id}"><div class="ic" style="color:${CAT_COLOR[I.cat]}">${ic(I.gi)}</div><div class="info"><div class="nm">${esc(I.name)} <span class="pr">${fmt(it.price)}/${I.unit}</span> <span class="ds">· ${I.space} ${(I.space) == 1 ? 'slot' : 'slots'} ${it.max < 99 ? ` · limit ${it.max}` : ''}${engine.count(it.id) ? ` · have ${engine.count(it.id)}` : ''}</span></div><div class="ds">${esc(I.desc)}</div></div><div class="stepper"><button data-d="-1">−</button><span>0</span><button data-d="1">＋</button></div></div>`;
-      }).join('');
+        return `<div class="shop-row" data-id="${it.id}"><div class="ic" style="color:${CAT_COLOR[I.cat]}">${ic(I.gi)}</div><div class="info"><div class="nm">${esc(I.name)} <span class="pr">${fmt(it.price)}/${I.unit}</span> <span class="ds">· ${I.fresh ? 'no storage space' : `${I.space} slot(s)`}${it.max < 99 ? ` · limit ${it.max}` : ''}${engine.count(it.id) ? ` · have ${engine.count(it.id)}` : ''}</span></div><div class="ds">${esc(I.desc)}</div></div><div class="stepper"><button data-d="-1">−</button><span>0</span><button data-d="1">＋</button></div></div>`;
+      };
+      // 这家店卖的大类
+      const classes = (D.SUPPLY || []).map(c => Object.assign({}, c, { have: c.items.map(itemOf).filter(Boolean) })).filter(c => c.have.length);
+      const inClass = {}; classes.forEach(c => c.have.forEach(it => { inClass[it.id] = c.id; }));
+      const others = o.items.filter(it => !inClass[it.id]);
+      const unitCost = c => { // 这一类最便宜的「每份」价格
+        const v = c.have.map(it => { const I = ITEMS[it.id]; const n = c.per ? (I[c.per] || 0) : 1; return n ? it.price / n : Infinity; });
+        return Math.min.apply(null, v);
+      };
+      const clsHTML = c => `<div class="sup-row" data-cls="${c.id}"><div class="sup-ic">${c.icon}</div><div class="info"><div class="nm">${esc(c.name)} <span class="pr">about ${fmt(Math.round(unitCost(c)))}/${c.per === 'food' ? 'food portions' : c.per === 'water' ? 'water portions' : 'unit'}</span></div><div class="ds">${esc(c.tip)}</div><div class="sup-got" data-got="${c.id}"></div></div><div class="sup-btns"><button class="btn btn-sm" data-cd="-10">−10 slots</button><button class="btn btn-sm" data-cd="10">+10 slots</button><button class="btn btn-sm" data-cd="max">Fill up</button><button class="btn btn-sm sup-more" data-more="${c.id}">Details ▾</button></div></div><div class="sup-detail" data-detail="${c.id}" hidden>${c.have.map(rowHTML).join('')}</div>`;
       const head = o.online
         ? `Arrives: day ${o.eta} ${o.eta > 5 ? ' (after the end!)' : ''}${o.day >= 3 ? ' · deliveries are backed up, may be late' : ''} · room for ${o.carry} ${(o.carry) == 1 ? 'slot' : 'slots'} ${o.reserved ? ` ( ${o.reserved} ${(o.reserved) == 1 ? 'slot' : 'slots'} already on the way)` : ''}`
         : `You can carry up to ${o.carry} ${(o.carry) == 1 ? 'slot' : 'slots'} this trip · warehouse space left ${o.free} ${(o.free) == 1 ? 'slot' : 'slots'} ${o.reserved ? ` (deliveries on the way still need ${o.reserved} ${(o.reserved) == 1 ? 'slot' : 'slots'} — leave room, or they won't fit when they arrive)` : ''}`;
@@ -154,31 +166,57 @@
         ? `<div class="modal-text bad">⚠️ Your storage is full: there is nowhere to put anything you buy. Build "Storage shelving" or "Expand the storeroom", or move somewhere bigger (the factory and the bunker have the most storage).</div>`
         : o.online && o.carry <= 0
           ? `<div class="modal-text bad">⚠️ You can't order right now: earlier online orders are still on the way and need ${o.reserved} ${(o.reserved) == 1 ? 'slot' : 'slots'}, so the warehouse is holding room for them (free space: ${o.free} ${(o.free) == 1 ? 'slot' : 'slots'}, all taken). Wait for the delivery, or expand your storage first.</div>` : '';
-      const b = openModal(`<div class="modal-title">${st.icon} ${esc(st.name)}</div><div class="modal-text">${esc(head)}</div>${full}<div class="shop-list">${rows}</div><div class="shop-foot"><div class="shop-sum" id="shop-sum"></div><div class="shop-btns"><button class="btn" id="shop-cancel">Never mind</button><button class="btn btn-primary" id="shop-ok">Check out (takes ${st.slots} h)</button></div></div>`, 'wide');
+      const body = (classes.length ? `<div class="shop-sec">Stock up by type</div>${classes.map(clsHTML).join('')}` : '') + (others.length ? `${classes.length ? '<div class="shop-sec">Other goods</div>' : ''}${others.map(rowHTML).join('')}` : '');
+      const b = openModal(`<div class="modal-title">${st.icon} ${esc(st.name)}</div><div class="modal-text">${esc(head)}</div>${full}<div class="shop-list">${body}</div><div class="shop-foot"><div class="shop-sum" id="shop-sum"></div><div class="shop-btns"><button class="btn" id="shop-cancel">Never mind</button><button class="btn btn-primary" id="shop-ok">Check out (takes ${st.slots} h)</button></div></div>`, 'wide');
       const calc = () => {
-        let total = 0, space = 0;
-        for (const k in cart) { const it = o.items.find(x => x.id === k); total += it.price * cart[k]; space += ITEMS[k].space * cart[k]; }
-        return { total, space };
+        let total = 0, space = 0, stored = 0;
+        for (const k in cart) { const it = itemOf(k); total += it.price * cart[k]; space += ITEMS[k].space * cart[k]; if (!ITEMS[k].fresh) stored += ITEMS[k].space * cart[k]; }
+        return { total, space, stored };
       };
-      const limitSpace = o.online ? o.carry : Math.min(o.carry, o.free);
+      const carryCap = o.carry, storeCap = o.online ? o.carry : o.free;
+      const canAdd = id => { const it = itemOf(id); const c = calc(); const I = ITEMS[id]; return (cart[id] || 0) < it.max && c.space + I.space <= carryCap && (I.fresh || c.stored + I.space <= storeCap) && c.total + it.price <= o.money; };
+      // 往一个大类里加 n 格：按每份的价格从便宜到贵轮流放，保证有搭配
+      const addClass = (cid, n) => {
+        const c = classes.find(x => x.id === cid); if (!c) return 0;
+        const L = c.have.slice().sort((a, b) => { const A = ITEMS[a.id], B = ITEMS[b.id]; const pa = c.per ? a.price / (A[c.per] || 1) : a.price, pb = c.per ? b.price / (B[c.per] || 1) : b.price; return pa - pb; });
+        let got = 0, stuck = 0, i = 0;
+        while (got < n && stuck < L.length) { const it = L[i % L.length]; i++; if (canAdd(it.id) && got + ITEMS[it.id].space <= n) { cart[it.id] = (cart[it.id] || 0) + 1; got += ITEMS[it.id].space; stuck = 0; } else stuck++; }
+        return got;
+      };
+      const removeClass = (cid, n) => {
+        const c = classes.find(x => x.id === cid); if (!c) return;
+        let left = n; const L = c.have.slice().sort((a, b) => b.price - a.price);
+        while (left > 0 && L.some(it => cart[it.id])) { for (const it of L) { if (left <= 0) break; if (cart[it.id]) { cart[it.id]--; if (!cart[it.id]) delete cart[it.id]; left -= ITEMS[it.id].space; } } }
+      };
       const render = () => {
-        const { total, space } = calc();
-        const bad1 = total > o.money, bad2 = space > limitSpace;
-        $('shop-sum').innerHTML = `<span class="${bad1 ? 'bad' : ''}">Total ${fmt(total)} / balance ${fmt(o.money)}</span><span class="${bad2 ? 'bad' : ''}">Space ${space} / ${limitSpace} ${(limitSpace) == 1 ? 'slot' : 'slots'}</span>`;
+        const { total, space, stored } = calc();
+        const bad1 = total > o.money, bad2 = space > carryCap || stored > storeCap;
+        $('shop-sum').innerHTML = `<span class="${bad1 ? 'bad' : ''}">Total ${fmt(total)} / balance ${fmt(o.money)}</span><span class="${bad2 ? 'bad' : ''}">Carry ${space} / ${carryCap} ${(carryCap) == 1 ? 'slot' : 'slots'} ${storeCap !== carryCap ? ` · into storage ${stored} / ${storeCap} ${(storeCap) == 1 ? 'slot' : 'slots'}` : ''}</span>`;
         $('shop-ok').disabled = !space || bad1 || bad2;
         b.querySelectorAll('.shop-row').forEach(r => {
-          const id = r.dataset.id; const it = o.items.find(x => x.id === id); const q = cart[id] || 0;
-          r.querySelector('span:not(.pr):not(.ds)') && null;
+          const id = r.dataset.id; const it = itemOf(id); const q = cart[id] || 0;
           r.querySelector('.stepper span').textContent = q;
           r.querySelector('[data-d="-1"]').disabled = q <= 0;
-          r.querySelector('[data-d="1"]').disabled = q >= it.max || space + ITEMS[id].space > limitSpace || total + it.price > o.money;
+          r.querySelector('[data-d="1"]').disabled = !canAdd(id);
+        });
+        classes.forEach(c => {
+          let slots = 0, portions = 0; c.have.forEach(it => { const q = cart[it.id] || 0; slots += q * ITEMS[it.id].space; portions += q * (c.per ? ITEMS[it.id][c.per] || 0 : 1); });
+          const g = b.querySelector(`[data-got="${c.id}"]`); if (g) g.textContent = slots ? `Chosen: ${slots} ${(slots) == 1 ? 'slot' : 'slots'} · ${portions} ${c.per === 'food' ? 'food portions' : c.per === 'water' ? 'water portions' : 'unit'}` : '';
+          const row = b.querySelector(`[data-cls="${c.id}"]`); if (!row) return;
+          const any = c.have.some(it => canAdd(it.id));
+          row.querySelector('[data-cd="-10"]').disabled = !slots;
+          row.querySelector('[data-cd="10"]').disabled = !any;
+          row.querySelector('[data-cd="max"]').disabled = !any;
         });
       };
-      b.querySelectorAll('.stepper button').forEach(btn => btn.addEventListener('click', () => {
-        const id = btn.closest('.shop-row').dataset.id; const d = +btn.dataset.d;
-        cart[id] = Math.max(0, (cart[id] || 0) + d); if (!cart[id]) delete cart[id];
-        A.play('click'); render();
-      }));
+      b.addEventListener('click', e => {
+        const st1 = e.target.closest('.stepper button');
+        if (st1) { const id = st1.closest('.shop-row').dataset.id; const d = +st1.dataset.d; if (d > 0 && !canAdd(id)) return; cart[id] = Math.max(0, (cart[id] || 0) + d); if (!cart[id]) delete cart[id]; A.play('click'); render(); return; }
+        const cd = e.target.closest('[data-cd]');
+        if (cd) { const cid = cd.closest('[data-cls]').dataset.cls; const v = cd.dataset.cd; if (v === 'max') addClass(cid, 9999); else if (+v > 0) addClass(cid, +v); else removeClass(cid, -v); A.play('click'); render(); return; }
+        const more = e.target.closest('[data-more]');
+        if (more) { const d = b.querySelector(`[data-detail="${more.dataset.more}"]`); d.hidden = !d.hidden; more.textContent = d.hidden ? 'Details ▾' : 'Hide ▴'; A.play('click'); }
+      });
       $('shop-cancel').onclick = () => { closeModal(); res(null); };
       $('shop-ok').onclick = () => { closeModal(); fast = false; res(cart); };
       render();
@@ -300,7 +338,7 @@
     const d = engine.stockData(); const by = {};
     d.rows.forEach(r => { (by[r.I.cat] = by[r.I.cat] || []).push(r); });
     const days = v => Math.floor(v / Math.max(1, d.ppl));
-    openModal(`<div class="modal-title">📦 Take stock</div><div class="modal-text">${d.ppl} ${(d.ppl) == 1 ? 'person' : 'people'} · warehouse ${d.used}/${d.cap} ${(d.cap) == 1 ? 'slot' : 'slots'} ${d.ration !== 'normal' ? ` · Rationing: ${d.ration === 'half' ? 'Half' : 'Feast'}` : ''}</div>\n <div class="stk-sum"><div>🍞 Food <b>${d.food}</b><small>Lasts ${days(d.food)} ${(days(d.food)) == 1 ? 'day' : 'days'}</small></div><div>💧 Water <b>${d.water}</b><small>Lasts ${days(d.water)} ${(days(d.water)) == 1 ? 'day' : 'days'}</small></div><div>⚡ Power <b>${d.solar ? '☀️' : ''}${d.power}</b><small>${d.solar ? 'Solar + ' : ''}${d.power} ${(d.power) == 1 ? 'day' : 'days'}</small></div><div>🏹 Bolts <b>${d.bolts}</b><small>🔫 Ammo ${d.ammo} · 💎 ${d.cores}</small></div></div>\n ${CAT_ORDER.filter(c => by[c]).map(c => `<div class="stk-cat"><div class="stk-h" style="color:${CAT_COLOR[c]}">${CAT_NAMES[c]}</div><div class="stk-items">${by[c].map(r => `<span class="stk-i" title="${esc(r.I.desc)}">${ic(r.I.gi)}${esc(r.I.name)} ×${r.n}<small>${r.n * r.I.space} ${(r.n * r.I.space) == 1 ? 'slot' : 'slots'}</small></span>`).join('')}</div></div>`).join('') || '<div class="modal-text">The warehouse is empty.</div>'}\n <div class="shop-btns"><button class="btn" id="stk-close">Close</button></div>`, 'wide');
+    openModal(`<div class="modal-title">📦 Take stock</div><div class="modal-text">${d.ppl} ${(d.ppl) == 1 ? 'person' : 'people'} · warehouse ${d.used}/${d.cap} ${(d.cap) == 1 ? 'slot' : 'slots'} ${d.ration !== 'normal' ? ` · meals: ${engine.rationOf().name}` : ''}</div>\n <div class="stk-sum"><div>🍞 Food <b>${d.food}</b><small>Lasts ${days(d.food)} ${(days(d.food)) == 1 ? 'day' : 'days'}</small></div><div>💧 Water <b>${d.water}</b><small>Lasts ${days(d.water)} ${(days(d.water)) == 1 ? 'day' : 'days'}</small></div><div>⚡ Power <b>${d.solar ? '☀️' : ''}${d.power}</b><small>${d.solar ? 'Solar + ' : ''}${d.power} ${(d.power) == 1 ? 'day' : 'days'}</small></div><div>🏹 Bolts <b>${d.bolts}</b><small>🔫 Ammo ${d.ammo} · 💎 ${d.cores}</small></div></div>\n ${CAT_ORDER.filter(c => by[c]).map(c => `<div class="stk-cat"><div class="stk-h" style="color:${CAT_COLOR[c]}">${CAT_NAMES[c]}</div><div class="stk-items">${by[c].map(r => `<span class="stk-i" title="${esc(r.I.desc)}">${ic(r.I.gi)}${esc(r.I.name)} ×${r.n}<small>${r.n * r.I.space} ${(r.n * r.I.space) == 1 ? 'slot' : 'slots'}</small></span>`).join('')}</div></div>`).join('') || '<div class="modal-text">The warehouse is empty.</div>'}\n <div class="shop-btns"><button class="btn" id="stk-close">Close</button></div>`, 'wide');
     $('stk-close').onclick = closeModal;
   }
   function openCalendar() {
@@ -417,7 +455,7 @@
       const act = D.actOf ? D.actOf(Math.min(s.sDay, CONFIG.surviveDays)) : null;
       $('tb-day').textContent = `Day ${Math.min(s.sDay, CONFIG.surviveDays)} ${act ? ` · ${act.name}` : ''}`;
       $('tb-day').title = act ? `Act ${'1234'[act.n - 1]} "${act.name}"` : '';
-      $('tb-clock').textContent = `Daytime · AP ${s.ap}/${Math.max(s.ap, s.apMax || (CONFIG.survivalAP + (engine.abilityLv('spd') >= 3 ? 1 : 0)))}${s.today.weather ? ' · ' + s.today.weather : ''}${s.ration && s.ration !== 'normal' ? ` · ${s.ration === 'half' ? 'Half rations' : 'Feast'}` : ''}`;
+      $('tb-clock').textContent = `Daytime · AP ${s.ap}/${Math.max(s.ap, s.apMax || (CONFIG.survivalAP + (engine.abilityLv('spd') >= 3 ? 1 : 0)))}${s.today.weather ? ' · ' + s.today.weather : ''}${s.ration && s.ration !== 'normal' ? ` · ${engine.rationOf().name}` : ''}`;
       const left = Math.max(0, CONFIG.surviveDays - s.sDay);
       $('tb-countdown').textContent = left ? (s.sDay < CONFIG.evacDay ? `First evacuation in ${CONFIG.evacDay - s.sDay} ${(CONFIG.evacDay - s.sDay) == 1 ? 'day' : 'days'}` : `Last evacuation in: ${left} ${(left) == 1 ? 'day' : 'days'}`) : 'Tonight is the final night';
       $('tb-countdown').classList.add('calm');
@@ -536,7 +574,7 @@
     const stashOn = engine.stashCap && engine.stashCap();
     const cats = [['all', 'All']].concat(CAT_ORDER.filter(c => Object.keys(s.inv).some(k => ITEMS[k].cat === c)).map(c => [c, CAT_NAMES[c]]));
     if (!cats.some(c => c[0] === invCat)) invCat = 'all';
-    $('inv-tools').innerHTML = `<div class="inv-btns">${s.phase === 'survival' ? `<button data-inv="ledger">📒 Ledger</button><button data-inv="rules">⚙️ Rules</button>` : ''}${stashOn ? `<button data-inv="stash">🗝️ Stash ${engine.stashUsed()}/${stashOn}</button>` : ''}${broken ? `<button data-inv="broken" class="hot">🔧 Broken ${broken}</button>` : ''}<button data-inv="sort">↕ ${SORT_NAME[invSort]}</button></div>
+    $('inv-tools').innerHTML = `<div class="inv-btns">${s.phase === 'survival' ? `<button data-inv="meals" class="inv-meal">${engine.rationOf().icon} Meals: ${esc(engine.rationOf().name)}${(s.waterRule || 'normal') !== 'normal' ? ` · ${esc(engine.waterRuleOf().name)}` : ''}</button><button data-inv="ledger">📒 Ledger</button><button data-inv="rules">⚙️ Rules</button>` : ''}${stashOn ? `<button data-inv="stash">🗝️ Stash ${engine.stashUsed()}/${stashOn}</button>` : ''}${broken ? `<button data-inv="broken" class="hot">🔧 Broken ${broken}</button>` : ''}<button data-inv="sort">↕ ${SORT_NAME[invSort]}</button></div>
       <div class="inv-cats">${cats.map(([k, n]) => `<button data-icat="${k}" class="${invCat === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
     let keys = Object.keys(s.inv).filter(k => invCat === 'all' || ITEMS[k].cat === invCat);
     const cmp = { cat: (a, b) => CAT_ORDER.indexOf(ITEMS[a].cat) - CAT_ORDER.indexOf(ITEMS[b].cat), count: (a, b) => s.inv[b] - s.inv[a], space: (a, b) => s.inv[b] * ITEMS[b].space - s.inv[a] * ITEMS[a].space, dur: (a, b) => (minDur(a) == null ? 999 : minDur(a)) - (minDur(b) == null ? 999 : minDur(b)) };
@@ -551,7 +589,7 @@
     const b = e.target.closest('[data-inv]'); if (!b) return; A.play('click');
     const k = b.dataset.inv;
     if (k === 'sort') { const order = Object.keys(SORT_NAME); invSort = order[(order.indexOf(invSort) + 1) % order.length]; renderInventory(); }
-    else if (k === 'ledger') openLedger(); else if (k === 'rules') openRules(); else if (k === 'stash') openStash(); else if (k === 'broken') openBroken();
+    else if (k === 'ledger') openLedger(); else if (k === 'rules') openRules(); else if (k === 'meals') openMeals(); else if (k === 'stash') openStash(); else if (k === 'broken') openBroken();
   });
   $('inventory').addEventListener('click', e => { const c = e.target.closest('[data-item]'); if (c) { A.play('click'); openItem(c.dataset.item); } });
   const goods = (o, sign) => Object.keys(o).map(k => k === 'food' ? `🍚Food ${sign}${o[k]}` : k === 'water' ? `💧Water ${sign}${o[k]}` : ITEMS[k] ? `${ITEMS[k].icon}${ITEMS[k].name} ${sign}${o[k]}` : '').filter(Boolean);
@@ -571,7 +609,7 @@
     const stashOn = engine.stashCap && engine.stashCap();
     const why = engine.repairWhy ? engine.repairWhy() : '';
     const uses = itemUses(id);
-    const html = `<div class="sheet-h"><span class="sh-ic" style="--cc:${CAT_COLOR[I.cat]}">${ic(I.gi)}</span><div><b>${esc(I.name)} ×${have}</b><small>${CAT_NAMES[I.cat]} · each ${I.unit} takes ${I.space} ${(I.space) == 1 ? 'slot' : 'slots'} ${(D.MATERIALS || []).indexOf(id) >= 0 ? ' · kept in the materials yard' : ` · total ${have * I.space} ${(have * I.space) == 1 ? 'slot' : 'slots'}`}</small></div></div>\n <div class="sheet-ds">${esc(I.desc)}</div>\n ${dur ? `<div class="sheet-sec">Durability</div><div class="dur-list">${dur.map((d, i) => `<div class="dur-row"><span>#${i + 1}</span><span class="dur big ${durCls(d)}"><i style="width:${Math.max(3, d)}%"></i></span><b>${Math.round(d)}%</b></div>`).join('')}</div>\n <div class="sheet-tip">Below 50% it loses efficiency, below 20% it can break any time, at 0 it's completely broken.</div>\n ${surv ? (dur[dur.length - 1] >= 100 ? '<div class="sheet-tip">✅ Everything is at full durability.</div>' : `<button class="btn btn-sys sheet-btn" data-it="repair" ${why ? 'disabled' : ''}>🔧 Repair the most worn one (parts -1, stamina -10, +${engine.repairAmt()}%) ${why ? ` · ${why}` : ''}</button>`) : ''}` : ''}\n ${engine.whereToGet ? (w => w.length ? `<div class="sheet-sec">Where to find it</div><div class="sheet-uses">${w.map(u => `<div>${esc(u)}</div>`).join('')}</div>` : '')(engine.whereToGet(id)) : ''}\n ${id === 'scrap' && have ? `<div class="sheet-sec">Process ${s.builds && s.builds.workshop ? ' (with a workshop, cheaper)' : ' (cheaper once you build a workshop)'}</div><div class="keep-row">${Object.keys(D.SCRAP_RECIPES).map(k => `<button class="btn btn-sm btn-sys" data-it="mk:${k}" ${engine.spare('scrap') < engine.scrapRate(k) ? 'disabled' : ''}>${engine.scrapRate(k)} piles → → ${ITEMS[k].icon}${esc(ITEMS[k].name)}</button>`).join('')}</div>` : ''}\n ${surv && have && engine.canRecycle && engine.canRecycle(id) ? `<button class="btn sheet-btn" data-it="recycle">♻️ Break down 1 ${I.unit}: ${esc(engine.goodsText(engine.recycleGet(id)))}</button>` : ''}\n ${uses.length ? `<div class="sheet-sec">Uses</div><div class="sheet-uses">${uses.map(u => `<div>${esc(u)}</div>`).join('')}</div>` : ''}\n ${surv && have ? `<div class="sheet-sec">Reserve and lock</div>\n <div class="keep-row"><span>Keep</span><button class="btn btn-sm" data-it="keep-" ${keep <= 0 ? 'disabled' : ''}>－</button><b>${keep}</b><button class="btn btn-sm" data-it="keep+">＋</button><button class="btn btn-sm ${lock ? 'btn-danger' : ''}" data-it="lock">${lock ? '🔒 Locked' : '🔓 Lock'}</button></div>\n <div class="sheet-tip">Anything below its reserve, or locked, won't be touched by building, the workshop or the market (meals and treatment still use it).</div>` : ''}\n ${stashOn && have ? `<div class="sheet-sec">Stash (${engine.stashUsed()}/${stashOn} ${(stashOn) == 1 ? 'slot' : 'slots'})</div><div class="keep-row"><button class="btn btn-sm" data-it="st1">Hide 1 ${I.unit}</button><button class="btn btn-sm" data-it="stall">Hide all of it</button></div>` : ''}\n <div class="shop-btns"><button class="btn" data-it="close">Close</button></div>`;
+    const html = `<div class="sheet-h"><span class="sh-ic" style="--cc:${CAT_COLOR[I.cat]}">${ic(I.gi)}</span><div><b>${esc(I.name)} ×${have}</b><small>${D.SUPPLY_OF && D.SUPPLY_OF[id] ? esc(D.SUPPLY.find(c => c.id === D.SUPPLY_OF[id]).name) : CAT_NAMES[I.cat]} · each ${I.unit} takes ${I.space} ${(I.space) == 1 ? 'slot' : 'slots'} ${(D.MATERIALS || []).indexOf(id) >= 0 ? ' · kept in the materials yard' : ` · total ${have * I.space} ${(have * I.space) == 1 ? 'slot' : 'slots'}`}</small></div></div>\n <div class="sheet-ds">${esc(I.desc)}</div>\n ${dur ? `<div class="sheet-sec">Durability</div><div class="dur-list">${dur.map((d, i) => `<div class="dur-row"><span>#${i + 1}</span><span class="dur big ${durCls(d)}"><i style="width:${Math.max(3, d)}%"></i></span><b>${Math.round(d)}%</b></div>`).join('')}</div>\n <div class="sheet-tip">Below 50% it loses efficiency, below 20% it can break any time, at 0 it's completely broken.</div>\n ${surv ? (dur[dur.length - 1] >= 100 ? '<div class="sheet-tip">✅ Everything is at full durability.</div>' : `<button class="btn btn-sys sheet-btn" data-it="repair" ${why ? 'disabled' : ''}>🔧 Repair the most worn one (parts -1, stamina -10, +${engine.repairAmt()}%) ${why ? ` · ${why}` : ''}</button>`) : ''}` : ''}\n ${engine.whereToGet ? (w => w.length ? `<div class="sheet-sec">Where to find it</div><div class="sheet-uses">${w.map(u => `<div>${esc(u)}</div>`).join('')}</div>` : '')(engine.whereToGet(id)) : ''}\n ${id === 'scrap' && have ? `<div class="sheet-sec">Process ${s.builds && s.builds.workshop ? ' (with a workshop, cheaper)' : ' (cheaper once you build a workshop)'}</div><div class="keep-row">${Object.keys(D.SCRAP_RECIPES).map(k => `<button class="btn btn-sm btn-sys" data-it="mk:${k}" ${engine.spare('scrap') < engine.scrapRate(k) ? 'disabled' : ''}>${engine.scrapRate(k)} piles → → ${ITEMS[k].icon}${esc(ITEMS[k].name)}</button>`).join('')}</div>` : ''}\n ${surv && have && engine.canRecycle && engine.canRecycle(id) ? `<button class="btn sheet-btn" data-it="recycle">♻️ Break down 1 ${I.unit}: ${esc(engine.goodsText(engine.recycleGet(id)))}</button>` : ''}\n ${uses.length ? `<div class="sheet-sec">Uses</div><div class="sheet-uses">${uses.map(u => `<div>${esc(u)}</div>`).join('')}</div>` : ''}\n ${surv && have ? `<div class="sheet-sec">Reserve and lock</div>\n <div class="keep-row"><span>Keep</span><button class="btn btn-sm" data-it="keep-" ${keep <= 0 ? 'disabled' : ''}>－</button><b>${keep}</b><button class="btn btn-sm" data-it="keep+">＋</button><button class="btn btn-sm ${lock ? 'btn-danger' : ''}" data-it="lock">${lock ? '🔒 Locked' : '🔓 Lock'}</button></div>\n <div class="sheet-tip">Anything below its reserve, or locked, won't be touched by building, the workshop or the market (meals and treatment still use it).</div>` : ''}\n ${stashOn && have ? `<div class="sheet-sec">Stash (${engine.stashUsed()}/${stashOn} ${(stashOn) == 1 ? 'slot' : 'slots'})</div><div class="keep-row"><button class="btn btn-sm" data-it="st1">Hide 1 ${I.unit}</button><button class="btn btn-sm" data-it="stall">Hide all of it</button></div>` : ''}\n <div class="shop-btns"><button class="btn" data-it="close">Close</button></div>`;
     const b = openModal(html, 'sheet');
     b.onclick = e => {
       const t = e.target.closest('[data-it]'); if (!t || t.disabled) return; A.play('click');
@@ -598,16 +636,32 @@
     const b = openModal(`<div class="modal-title">📒 Supply ledger</div><div class="modal-text">What came in, what got used and what was lost over the last few days.</div>${rows}<div class="shop-btns"><button class="btn" id="lg-close">Close</button></div>`, 'sheet');
     b.querySelector('#lg-close').onclick = closeModal;
   }
+  // 伙食标准：五档吃饭、三档用水，每一档都直接显示还能撑几天
+  function openMeals() {
+    const s = engine.s; const ppl = 1 + s.team.filter(m => !m.away).length; const f = engine.foodTotal(), w = engine.waterTotal();
+    const cur = s.ration || 'normal', wcur = s.waterRule || 'normal';
+    const rows = D.RATION_ORDER.map(k => { const R = D.RATIONS[k]; const per = ppl * R.rate; return `<button class="meal-opt ${cur === k ? 'on' : ''}" data-ration="${k}"><b>${R.icon} ${esc(R.name)}</b><span class="meal-days"> ${Math.round(per * 10) / 10} /day · lasts ${Math.floor(f / Math.max(0.1, per))} ${(Math.floor(f / Math.max(0.1, per))) == 1 ? 'day' : 'days'}</span><small>${esc(R.desc)}</small></button>`; }).join('');
+    const wrows = Object.keys(D.WATER_RULES).map(k => { const W = D.WATER_RULES[k]; const per = Math.max(1, Math.round(ppl * W.rate)); return `<button class="meal-opt ${wcur === k ? 'on' : ''}" data-water="${k}"><b>${W.icon} ${esc(W.name)}</b><span class="meal-days"> ${per} /day · lasts ${Math.floor(w / per)} ${(Math.floor(w / per)) == 1 ? 'day' : 'days'}</span><small>${esc(W.desc)}</small></button>`; }).join('');
+    const R0 = engine.rules();
+    const b = openModal(`<div class="modal-title">🍽️ Meal standard</div><div class="modal-text">You have ${f} food ( ${engine.freshTotal ? engine.freshTotal() : 0} fresh), ${w} water, ${ppl} ${(ppl) == 1 ? 'person' : 'people'} eating at home.</div>\n <div class="sheet-sec">Food</div><div class="meal-list">${rows}</div>\n <div class="sheet-sec">Water</div><div class="meal-list">${wrows}</div>\n <div class="sheet-sec">Eat first</div><div class="rule-row"><button class="btn btn-sm ${R0.freshFirst !== false ? 'btn-sys' : ''}" data-ff="1">Fresh food first (spoils soon)</button><button class="btn btn-sm ${R0.freshFirst === false ? 'btn-sys' : ''}" data-ff="0">Stored food first</button></div>\n <div class="sheet-tip">If at least half of what you eat in a day is fresh: whole team health +1, morale +1. Ten days in a row of only instant food and staples and morale slowly drops (unless you have vitamins).</div>\n <div class="shop-btns"><button class="btn" id="ml-close">Close</button></div>`, 'sheet');
+    b.onclick = e => {
+      if (e.target.id === 'ml-close') return closeModal();
+      const r = e.target.closest('[data-ration]'), wt = e.target.closest('[data-water]'), ff = e.target.closest('[data-ff]');
+      if (r) engine.setRation(r.dataset.ration); else if (wt) engine.setWaterRule(wt.dataset.water); else if (ff) engine.setRule('freshFirst', ff.dataset.ff === '1'); else return;
+      A.play('click'); render(); openMeals();
+    };
+  }
   function openRules() {
     const s = engine.s; const R = engine.rules();
     const opt = (k, v, label) => `<button class="btn btn-sm ${R[k] === v ? 'btn-sys' : ''}" data-rule="${k}" data-v="${v}">${label}</button>`;
     const ration = s.ration || 'normal';
-    const b = openModal(`<div class="modal-title">⚙️ Consumption rules</div>\n <div class="sheet-sec">Eating order</div><div class="rule-row">${opt('order', 'cheap', 'Cheapest first')}${opt('order', 'morale', 'Tastiest first')}${opt('order', 'space', 'Bulkiest first')}</div>\n <div class="sheet-tip">"Bulkiest first" frees up warehouse space; "Tastiest first" keeps morale higher, but your cans and hotpots run out first.</div>\n <div class="sheet-sec">Fresh food</div><div class="rule-row">${opt('freshFirst', true, 'Fresh food first')}${opt('freshFirst', false, 'Stored food first')}</div>\n <div class="sheet-sec">Hand out treats automatically when morale is low (chocolate, coffee, liquor & cigarettes...)</div><div class="rule-row">${opt('autoMorale', false, 'Off')}${[50, 70, 90].map(v => `<button class="btn btn-sm ${R.autoMorale && R.moraleAt === v ? 'btn-sys' : ''}" data-rule="moraleAt" data-v="${v}">Morale &lt; ${v}</button>`).join('')}</div>\n <div class="sheet-sec">Rationing</div><div class="rule-row">${[['normal', 'Normal'], ['half', 'Half'], ['feast', 'Feast']].map(([v, n]) => `<button class="btn btn-sm ${ration === v ? 'btn-sys' : ''}" data-ration="${v}">${n}</button>`).join('')}</div>\n <div class="sheet-tip">Half rations save 40% food but cost 4 morale a day; feasting gives +3 morale a day.</div>\n <div class="shop-btns"><button class="btn" id="ru-close">Close</button></div>`, 'sheet');
+    const b = openModal(`<div class="modal-title">⚙️ Consumption rules</div>\n <div class="sheet-sec">Eating order</div><div class="rule-row">${opt('order', 'cheap', 'Cheapest first')}${opt('order', 'morale', 'Tastiest first')}${opt('order', 'space', 'Bulkiest first')}</div>\n <div class="sheet-tip">"Bulkiest first" frees up warehouse space; "Tastiest first" keeps morale higher, but your cans and hotpots run out first.</div>\n <div class="sheet-sec">Fresh food</div><div class="rule-row">${opt('freshFirst', true, 'Fresh food first')}${opt('freshFirst', false, 'Stored food first')}</div>\n <div class="sheet-sec">Hand out treats automatically when morale is low (chocolate, coffee, liquor & cigarettes...)</div><div class="rule-row">${opt('autoMorale', false, 'Off')}${[50, 70, 90].map(v => `<button class="btn btn-sm ${R.autoMorale && R.moraleAt === v ? 'btn-sys' : ''}" data-rule="moraleAt" data-v="${v}">Morale &lt; ${v}</button>`).join('')}</div>\n <div class="sheet-sec">Meals and water</div><div class="rule-row"><button class="btn btn-sm btn-sys" data-meals="1">${engine.rationOf().icon} ${esc(engine.rationOf().name)} · ${engine.waterRuleOf().icon} ${esc(engine.waterRuleOf().name)}: adjust</button></div>\n <div class="shop-btns"><button class="btn" id="ru-close">Close</button></div>`, 'sheet');
     b.onclick = e => {
       if (e.target.id === 'ru-close') return closeModal();
       const r = e.target.closest('[data-rule]'); const ra = e.target.closest('[data-ration]');
       if (r) { A.play('click'); let v = r.dataset.v; v = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; if (r.dataset.rule === 'moraleAt') engine.setRule('autoMorale', true); engine.setRule(r.dataset.rule, v); }
       else if (ra) { A.play('click'); s.ration = ra.dataset.ration; engine.save(); }
+      else if (e.target.closest('[data-meals]')) { A.play('click'); closeModal(); openMeals(); return; }
       else return;
       render(); openRules();
     };

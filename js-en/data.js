@@ -58,6 +58,8 @@
     instant_rice: { gi: 'rice-cooker', name: 'Self-heating rice', unit: 'box', icon: '🍛', cat: 'food', price: 220, space: 1, food: 6, desc: '6 food portions: hot rice without a fire.' },
     honey:     { gi: 'honey-jar', name: 'Honey', unit: 'jar', icon: '🍯', cat: 'food', price: 110, space: 1, food: 4, morale: 1, desc: 'Never spoils. 4 food portions, morale +1 when opened.' },
     coffee:    { gi: 'coffee-mug', name: 'Instant coffee', unit: 'box', icon: '☕', cat: 'misc', price: 70, space: 1, moraleUse: 5, desc: 'Brewed automatically when morale is low: morale +5.' },
+    veg:       { gi: 'egg-clutch', name: 'Fresh vegetables, meat and eggs', unit: 'pack', icon: '🥬', cat: 'food', price: 80, space: 1, fresh: 6, food: 6, desc: 'One pack feeds 6 person-days. Eating it raises health and morale; it goes in the fridge and takes no storage space, but spoils within days (best bought on prep day 4 or 5).' },
+    serum:     { gi: 'vial', name: 'Immune serum', unit: 'unit', icon: '🧪', cat: 'med', price: 800, space: 1, desc: 'The best medicine: cures infection and restores 40 health. Needs refrigeration; ruined after 3 days without power.' },
     vitamin:   { gi: 'pill', name: 'Multivitamins', unit: 'bottle', icon: '💊', cat: 'med', price: 90, space: 1, desc: 'While you have them, the whole team gains +2 health a day (one bottle lasts 6 days).' },
     painkiller:{ gi: 'pill-drop', name: 'Painkillers', unit: 'box', icon: '💊', cat: 'med', price: 100, space: 1, heal: 20, desc: 'Used when treating: restores 20 health.' },
     gasmask:   { gi: 'gas-mask', name: 'Gas mask', unit: 'unit', icon: '😷', cat: 'tool', price: 600, space: 1, desc: 'Scavenging hospitals and labs is 20% less dangerous; halves the infection chance when hurt outside.' },
@@ -96,19 +98,19 @@
   // ---------- 商店 ----------
   const STORES = {
     market:   { name: 'Huimin Supermarket', icon: '🛒', slots: 2, stamina: 10, desc: 'Food, water, toiletries',
-      items: ['noodle', 'rice', 'instant_rice', 'can', 'hotpot', 'meat', 'honey', 'candy', 'coffee', 'water', 'bucket', 'tissue', 'cigarette', 'raincoat', 'stove', 'lantern', 'battery'] },
-    pharmacy: { name: 'Renxin Pharmacy', icon: '💊', slots: 1, stamina: 5, desc: 'Medicine, purification tablets', limits: { antibiotic: 2 },
-      items: ['firstaid', 'antibiotic', 'painkiller', 'coldmed', 'vitamin', 'tablet'] },
+      items: ['noodle', 'rice', 'instant_rice', 'can', 'hotpot', 'meat', 'honey', 'veg', 'candy', 'coffee', 'water', 'bucket', 'tissue', 'cigarette', 'raincoat', 'stove', 'lantern', 'battery'] },
+    pharmacy: { name: 'Renxin Pharmacy', icon: '💊', slots: 1, stamina: 5, desc: 'Medicine, purification tablets', limits: { antibiotic: 2, serum: 2 },
+      items: ['firstaid', 'antibiotic', 'serum', 'painkiller', 'coldmed', 'vitamin', 'tablet'] },
     hardware: { name: 'Xinda Hardware & Building Supplies', icon: '🔨', slots: 2, stamina: 15, desc: 'Building materials, tools, weapons',
       items: ['board', 'steel', 'wire', 'nailtrap', 'barricade', 'firetrap', 'bat', 'spear', 'machete', 'axe', 'fireext', 'raincollector', 'firewood', 'flashlight', 'battery', 'parts'] },
     outdoor:  { name: 'Wild Trail Outdoor Store', icon: '🏕️', slots: 2, stamina: 10, desc: 'Generators, purifiers, crossbows',
       items: ['biscuit', 'tablet', 'purifier', 'crossbow', 'bolts', 'flashlight', 'gasmask', 'raincoat', 'sleepbag', 'firewood', 'stove', 'lantern', 'radio', 'generator', 'diesel', 'solar', 'seeds'] },
     wholesale:{ name: 'Suburban Wholesale Market', icon: '🚚', slots: 3, stamina: 20, mult: 0.7, big: true, desc: '30% off bulk buys; needs a truck or pickup',
-      items: ['noodle', 'rice', 'instant_rice', 'can', 'meat', 'biscuit', 'water', 'bucket', 'tissue', 'cigarette', 'board', 'seeds'] },
+      items: ['noodle', 'rice', 'instant_rice', 'can', 'meat', 'biscuit', 'veg', 'water', 'bucket', 'tissue', 'cigarette', 'board', 'seeds'] },
     military: { name: 'Veteran\'s Surplus', icon: '🪖', slots: 2, stamina: 10, desc: 'A shop with no sign upstairs: armor, walkie-talkies, blades',
       items: ['gasmask', 'armor', 'walkie', 'machete', 'spear', 'crossbow', 'bolts', 'sleepbag', 'flashlight'] },
     farm:     { name: 'Suburban Farm Supply', icon: '🐔', slots: 2, stamina: 15, desc: 'Seeds, hens, rain barrels, grain',
-      items: ['seeds', 'chicken', 'raincollector', 'firewood', 'honey', 'rice', 'meat'] },
+      items: ['seeds', 'chicken', 'raincollector', 'firewood', 'honey', 'rice', 'meat', 'veg'] },
     digital:  { name: 'Huaqiang Electronics Mall', icon: '📡', slots: 2, stamina: 5, desc: 'Drones, walkie-talkies, radios, solar',
       items: ['drone', 'walkie', 'radio', 'battery', 'lantern', 'solar'] },
     gold:     { name: 'Lao Feng Xiang Jewelers', icon: '💍', slots: 1, stamina: 0, desc: 'Gold bars: the clerk looks at you like you\'re crazy',
@@ -585,8 +587,36 @@
       desc: 'Skip remaining actions and go to night', run: (s, G) => G.endSurvivalDay() },
   ];
 
+  // ===== 物资大类：商店按类买、仓库按类看 =====
+  // per：显示「约 ¥X / 份」时用的字段（food 口粮 / water 饮水 / 空 = 按件）
+  const SUPPLY = [
+    { id: 'fast', name: 'Instant food', icon: '🍜', per: 'food', tip: 'Instant noodles, canned meat, compressed biscuits, self-heating rice: never spoils, saves space. Eat nothing else and after ten days everyone\'s sick of it', items: ['noodle', 'can', 'biscuit', 'hotpot', 'instant_rice'] },
+    { id: 'staple', name: 'Staples', icon: '🍚', per: 'food', tip: 'Rice, cured meat, pickles, honey: the cheapest, keeps for ages, but bulky', items: ['rice', 'meat', 'pickle', 'honey'] },
+    { id: 'fresh', name: 'Fresh food', icon: '🥬', per: 'food', tip: 'Vegetables, meat and eggs: raise health and morale. Kept in the fridge, no storage space, but spoils within days', items: ['veg'] },
+    { id: 'drink', name: 'Water', icon: '💧', per: 'water', tip: 'Bottled water, water barrels, purification tablets', items: ['water', 'bucket', 'tablet'] },
+    { id: 'med_basic', name: 'Everyday medicine', icon: '💊', per: '', tip: 'Cold medicine, painkillers, first-aid kits, vitamins: for minor illness and injury; keeps for a long time', items: ['coldmed', 'painkiller', 'firstaid', 'vitamin'] },
+    { id: 'med_rx', name: 'Prescription drugs', icon: '💉', per: '', tip: 'Antibiotics: cure infection; the pharmacy limits each purchase', items: ['antibiotic'] },
+    { id: 'med_cold', name: 'Refrigerated medicine', icon: '🧪', per: '', tip: 'Immune serum: the strongest, but ruined after 3 days without power', items: ['serum'] },
+  ];
+  const SUPPLY_OF = {}; SUPPLY.forEach(c => c.items.forEach(k => { SUPPLY_OF[k] = c.id; }));
+
+  // ===== 伙食标准：每人每天吃多少（rate），和每天的影响 =====
+  const RATIONS = {
+    feast:   { name: 'All you can eat', icon: '🍖', rate: 1.5, morale: 3, loyal: 1, stress: -2, heal: 1, desc: 'Morale and loyalty rise, injuries heal faster. Cut back after getting used to it and morale takes a hit' },
+    normal:  { name: 'Full meals', icon: '🍚', rate: 1, morale: 0, loyal: 0, stress: 0, desc: 'One portion per person per day; no other effect' },
+    save:    { name: 'Economize', icon: '🥣', rate: 0.75, morale: -1, loyal: 0, stress: 1, desc: 'Saves a quarter of the food; morale dips slightly' },
+    half:    { name: 'Tight rations', icon: '🍞', rate: 0.5, morale: -4, loyal: -1, stress: 3, sick: 0.05, desc: 'Saves half the food; morale and loyalty drop noticeably, stress rises, people get sick more easily' },
+    survive: { name: 'Starvation rations', icon: '💀', rate: 0.25, morale: -6, loyal: -2, stress: 5, hurt: 4, desc: 'Lasts the longest; everyone loses health every day and morale collapses fast. Short-term only' },
+  };
+  const RATION_ORDER = ['feast', 'normal', 'save', 'half', 'survive'];
+  const WATER_RULES = {
+    plenty: { name: 'Use freely', icon: '🚿', rate: 1.3, hyg: 3, morale: 1, desc: 'Everyone can wash up; hygiene improves, morale rises a little' },
+    normal: { name: 'Normal', icon: '💧', rate: 1, hyg: 0, morale: 0, desc: 'One portion per person per day' },
+    save:   { name: 'Save water', icon: '🏜️', rate: 0.7, hyg: -4, morale: -1, desc: 'Saves 30% of the water; hygiene drops, people get sick more easily' },
+  };
+
   root.GameData = {
     CONFIG, ITEMS, CAT_NAMES, CAT_ORDER, STORES, SHELTERS, UPGRADES, NPCS, SKILLS, SURVIVORS,
-    PAY, SHOP, SHOP_CATS, TASKS, FIXED_TASKS, STASKS, SCAV, DAY_STORIES, OPENING, OUTBREAK, ENDINGS, ACTION_GROUPS, ACTIONS,
+    PAY, SUPPLY, SUPPLY_OF, RATIONS, RATION_ORDER, WATER_RULES, SHOP, SHOP_CATS, TASKS, FIXED_TASKS, STASKS, SCAV, DAY_STORIES, OPENING, OUTBREAK, ENDINGS, ACTION_GROUPS, ACTIONS,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

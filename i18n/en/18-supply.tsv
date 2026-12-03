@@ -1,0 +1,87 @@
+9fd8a668e6	The power was out too long; 
+5c8ea93b7e	 vials of immune serum have spoiled.
+861bfa19ee	No power: the immune serum is warming up (another 
+b0c2e6f7a3	 days without power and it's ruined).
+1e28a910c6	It's been 
+e06c7ad5f8	 days without anything fresh; everyone gags at the sight of instant noodles (morale -1). Growing vegetables, keeping hens or taking vitamins all help.
+954927f304	Fresh vegetables, meat and eggs
+80630fa2a2	pack
+5b645c725b	One pack feeds 6 person-days. Eating it raises health and morale; it goes in the fridge and takes no storage space, but spoils within days (best bought on prep day 4 or 5).
+dfb67ae680	Immune serum
+656211d284	The best medicine: cures infection and restores 40 health. Needs refrigeration; ruined after 3 days without power.
+556f367a1e	Instant food
+86d0e608cb	Instant noodles, canned meat, compressed biscuits, self-heating rice: never spoils, saves space. Eat nothing else and after ten days everyone's sick of it
+1da288f7d1	Staples
+667d0aa8dc	Rice, cured meat, pickles, honey: the cheapest, keeps for ages, but bulky
+3691bc153e	Vegetables, meat and eggs: raise health and morale. Kept in the fridge, no storage space, but spoils within days
+74d260c87f	Bottled water, water barrels, purification tablets
+3c8da826aa	Everyday medicine
+7579177e58	Cold medicine, painkillers, first-aid kits, vitamins: for minor illness and injury; keeps for a long time
+10d0d8e9a9	Prescription drugs
+3d3e0e9c53	Antibiotics: cure infection; the pharmacy limits each purchase
+315682edd5	Refrigerated medicine
+217784a1fd	Immune serum: the strongest, but ruined after 3 days without power
+5824081442	All you can eat
+d40d96a31b	Morale and loyalty rise, injuries heal faster. Cut back after getting used to it and morale takes a hit
+cf0152314f	Full meals
+0db190f221	One portion per person per day; no other effect
+6293fc68f9	Economize
+f661c3512a	Saves a quarter of the food; morale dips slightly
+1d206407e9	Tight rations
+be0592d2b5	Saves half the food; morale and loyalty drop noticeably, stress rises, people get sick more easily
+51dd1b42f9	Starvation rations
+50eb0d6250	Lasts the longest; everyone loses health every day and morale collapses fast. Short-term only
+9169542693	Use freely
+1ebdbf7a78	Everyone can wash up; hygiene improves, morale rises a little
+897bba1d99	Save water
+af065cb927	Saves 30% of the water; hygiene drops, people get sick more easily
+4c23c98741	After days of eating freely, tightening belts again stings (morale -5).
+2740ab21b8	Meal standard changed to: 
+a7b3410ec9	.
+4972ab11fe	Water standard changed to: 
+b0a6778063	Starvation rations: a few mouthfuls a day each, and everyone is wasting away (health 
+05f59cfa46	Tight rations: everyone gets half a portion, and stomachs won't stop growling.
+575f62c063	 took a shot of immune serum; the infection is under control (health +40).
+25d339a05e	: immune serum cured the infection
+ef1e259a6e	Meal standard (now: 
+169f701623	All you can eat, full, economize, tight, starvation
+5cf31febd7	 (current)
+10291757c5	About 
+0c3ca61c67	 portions a day, enough for 
+3440bd98d1	 days. 
+5dcbf28f59	Meal standard
+30fd091e30	You have 
+1a9f47d896	 food, 
+4ea70f0f2c	 people eating at home.
+8c484b553c	Leave it
+3d8a258cc2	no storage space
+32fdb958f3	 slot(s)
+d8c8f20dc8	food portions
+ade5ef75c3	water portions
+5effa76096	about 
+f40a3e04d9	 slots
+9c61dbf3ce	+10 slots
+c61a07ef84	Fill up
+a51c76312f	Details
+efe2e65e4f	Stock up by type
+808c808368	Other goods
+ec95f6409b	 · into storage
+63069dc15d	Carry
+bbfa9b582c	 slots
+e1e2e2dcd9	Chosen: 
+491f52a93d	 slots ·
+08086aa418	Details
+0b0c1c2696	Meals: 
+4465e4e9f0	
+f871f19206	/day · lasts
+7e2a0603d4	 food (
+53963dd80c	 fresh), 
+88adabbc5e	 water, 
+1558191569	Food
+ce80d19b17	Water
+f1b167c39c	Eat first
+45191a79b0	Fresh food first (spoils soon)
+ecfa90c8e6	If at least half of what you eat in a day is fresh: whole team health +1, morale +1. Ten days in a row of only instant food and staples and morale slowly drops (unless you have vitamins).
+b6456fa2e8	Meals and water
+fae8056237	: adjust
+b60a722f16	 · meals: 

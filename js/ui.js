@@ -140,14 +140,25 @@
   }
 
   // ---------------- 弹窗：商店 ----------------
+  // 吃的、喝的、药按大类买（＋10 格 / 买满，系统按价格搭配具体商品），点「明细」可以逐件挑；其他东西照旧逐件买
   function showShop(o) {
     return new Promise(res => {
       const cart = {};
       const st = o.store;
-      const rows = o.items.map(it => {
+      const itemOf = id => o.items.find(x => x.id === id);
+      const rowHTML = it => {
         const I = ITEMS[it.id];
-        return `<div class="shop-row" data-id="${it.id}"><div class="ic" style="color:${CAT_COLOR[I.cat]}">${ic(I.gi)}</div><div class="info"><div class="nm">${esc(I.name)} <span class="pr">${fmt(it.price)}/${I.unit}</span> <span class="ds">· ${I.space} 格${it.max < 99 ? ` · 限购 ${it.max}` : ''}${engine.count(it.id) ? ` · 已有 ${engine.count(it.id)}` : ''}</span></div><div class="ds">${esc(I.desc)}</div></div><div class="stepper"><button data-d="-1">−</button><span>0</span><button data-d="1">＋</button></div></div>`;
-      }).join('');
+        return `<div class="shop-row" data-id="${it.id}"><div class="ic" style="color:${CAT_COLOR[I.cat]}">${ic(I.gi)}</div><div class="info"><div class="nm">${esc(I.name)} <span class="pr">${fmt(it.price)}/${I.unit}</span> <span class="ds">· ${I.fresh ? '不占仓库' : `${I.space} 格`}${it.max < 99 ? ` · 限购 ${it.max}` : ''}${engine.count(it.id) ? ` · 已有 ${engine.count(it.id)}` : ''}</span></div><div class="ds">${esc(I.desc)}</div></div><div class="stepper"><button data-d="-1">−</button><span>0</span><button data-d="1">＋</button></div></div>`;
+      };
+      // 这家店卖的大类
+      const classes = (D.SUPPLY || []).map(c => Object.assign({}, c, { have: c.items.map(itemOf).filter(Boolean) })).filter(c => c.have.length);
+      const inClass = {}; classes.forEach(c => c.have.forEach(it => { inClass[it.id] = c.id; }));
+      const others = o.items.filter(it => !inClass[it.id]);
+      const unitCost = c => { // 这一类最便宜的「每份」价格
+        const v = c.have.map(it => { const I = ITEMS[it.id]; const n = c.per ? (I[c.per] || 0) : 1; return n ? it.price / n : Infinity; });
+        return Math.min.apply(null, v);
+      };
+      const clsHTML = c => `<div class="sup-row" data-cls="${c.id}"><div class="sup-ic">${c.icon}</div><div class="info"><div class="nm">${esc(c.name)} <span class="pr">约 ${fmt(Math.round(unitCost(c)))}/${c.per === 'food' ? '份口粮' : c.per === 'water' ? '份水' : '件'}</span></div><div class="ds">${esc(c.tip)}</div><div class="sup-got" data-got="${c.id}"></div></div><div class="sup-btns"><button class="btn btn-sm" data-cd="-10">−10 格</button><button class="btn btn-sm" data-cd="10">＋10 格</button><button class="btn btn-sm" data-cd="max">买满</button><button class="btn btn-sm sup-more" data-more="${c.id}">明细 ▾</button></div></div><div class="sup-detail" data-detail="${c.id}" hidden>${c.have.map(rowHTML).join('')}</div>`;
       const head = o.online
         ? `送达：第 ${o.eta} 天${o.eta > 5 ? '（末日之后！）' : ''}${o.day >= 3 ? ' · 物流紧张，可能延误' : ''} · 仓库可下单 ${o.carry} 格${o.reserved ? `（已有 ${o.reserved} 格在路上）` : ''}`
         : `本次最多搬运 ${o.carry} 格 · 仓库剩余 ${o.free} 格${o.reserved ? `（路上的快递还要占 ${o.reserved} 格，记得留位置，不然到货时放不下）` : ''}`;
@@ -155,31 +166,57 @@
         ? `<div class="modal-text bad">⚠️ 仓库已经满了，买了也没地方放。可以做「储物架改造」「扩建储藏室」，或者搬去更大的住处（工厂、地下室仓库最大）。</div>`
         : o.online && o.carry <= 0
           ? `<div class="modal-text bad">⚠️ 现在下不了单：之前网购的货还在路上，要占 ${o.reserved} 格，仓库得给它们留着位置（空位 ${o.free} 格，已经全被占了）。等快递送到，或者先扩大仓库再来。</div>` : '';
-      const b = openModal(`<div class="modal-title">${st.icon} ${esc(st.name)}</div><div class="modal-text">${esc(head)}</div>${full}<div class="shop-list">${rows}</div><div class="shop-foot"><div class="shop-sum" id="shop-sum"></div><div class="shop-btns"><button class="btn" id="shop-cancel">不买了</button><button class="btn btn-primary" id="shop-ok">结账（耗时 ${st.slots} 小时）</button></div></div>`, 'wide');
+      const body = (classes.length ? `<div class="shop-sec">按类囤货</div>${classes.map(clsHTML).join('')}` : '') + (others.length ? `${classes.length ? '<div class="shop-sec">其他商品</div>' : ''}${others.map(rowHTML).join('')}` : '');
+      const b = openModal(`<div class="modal-title">${st.icon} ${esc(st.name)}</div><div class="modal-text">${esc(head)}</div>${full}<div class="shop-list">${body}</div><div class="shop-foot"><div class="shop-sum" id="shop-sum"></div><div class="shop-btns"><button class="btn" id="shop-cancel">不买了</button><button class="btn btn-primary" id="shop-ok">结账（耗时 ${st.slots} 小时）</button></div></div>`, 'wide');
       const calc = () => {
-        let total = 0, space = 0;
-        for (const k in cart) { const it = o.items.find(x => x.id === k); total += it.price * cart[k]; space += ITEMS[k].space * cart[k]; }
-        return { total, space };
+        let total = 0, space = 0, stored = 0;
+        for (const k in cart) { const it = itemOf(k); total += it.price * cart[k]; space += ITEMS[k].space * cart[k]; if (!ITEMS[k].fresh) stored += ITEMS[k].space * cart[k]; }
+        return { total, space, stored };
       };
-      const limitSpace = o.online ? o.carry : Math.min(o.carry, o.free);
+      const carryCap = o.carry, storeCap = o.online ? o.carry : o.free;
+      const canAdd = id => { const it = itemOf(id); const c = calc(); const I = ITEMS[id]; return (cart[id] || 0) < it.max && c.space + I.space <= carryCap && (I.fresh || c.stored + I.space <= storeCap) && c.total + it.price <= o.money; };
+      // 往一个大类里加 n 格：按每份的价格从便宜到贵轮流放，保证有搭配
+      const addClass = (cid, n) => {
+        const c = classes.find(x => x.id === cid); if (!c) return 0;
+        const L = c.have.slice().sort((a, b) => { const A = ITEMS[a.id], B = ITEMS[b.id]; const pa = c.per ? a.price / (A[c.per] || 1) : a.price, pb = c.per ? b.price / (B[c.per] || 1) : b.price; return pa - pb; });
+        let got = 0, stuck = 0, i = 0;
+        while (got < n && stuck < L.length) { const it = L[i % L.length]; i++; if (canAdd(it.id) && got + ITEMS[it.id].space <= n) { cart[it.id] = (cart[it.id] || 0) + 1; got += ITEMS[it.id].space; stuck = 0; } else stuck++; }
+        return got;
+      };
+      const removeClass = (cid, n) => {
+        const c = classes.find(x => x.id === cid); if (!c) return;
+        let left = n; const L = c.have.slice().sort((a, b) => b.price - a.price);
+        while (left > 0 && L.some(it => cart[it.id])) { for (const it of L) { if (left <= 0) break; if (cart[it.id]) { cart[it.id]--; if (!cart[it.id]) delete cart[it.id]; left -= ITEMS[it.id].space; } } }
+      };
       const render = () => {
-        const { total, space } = calc();
-        const bad1 = total > o.money, bad2 = space > limitSpace;
-        $('shop-sum').innerHTML = `<span class="${bad1 ? 'bad' : ''}">合计 ${fmt(total)} / 余额 ${fmt(o.money)}</span><span class="${bad2 ? 'bad' : ''}">占用 ${space} / ${limitSpace} 格</span>`;
+        const { total, space, stored } = calc();
+        const bad1 = total > o.money, bad2 = space > carryCap || stored > storeCap;
+        $('shop-sum').innerHTML = `<span class="${bad1 ? 'bad' : ''}">合计 ${fmt(total)} / 余额 ${fmt(o.money)}</span><span class="${bad2 ? 'bad' : ''}">搬运 ${space} / ${carryCap} 格${storeCap !== carryCap ? ` · 进仓库 ${stored} / ${storeCap} 格` : ''}</span>`;
         $('shop-ok').disabled = !space || bad1 || bad2;
         b.querySelectorAll('.shop-row').forEach(r => {
-          const id = r.dataset.id; const it = o.items.find(x => x.id === id); const q = cart[id] || 0;
-          r.querySelector('span:not(.pr):not(.ds)') && null;
+          const id = r.dataset.id; const it = itemOf(id); const q = cart[id] || 0;
           r.querySelector('.stepper span').textContent = q;
           r.querySelector('[data-d="-1"]').disabled = q <= 0;
-          r.querySelector('[data-d="1"]').disabled = q >= it.max || space + ITEMS[id].space > limitSpace || total + it.price > o.money;
+          r.querySelector('[data-d="1"]').disabled = !canAdd(id);
+        });
+        classes.forEach(c => {
+          let slots = 0, portions = 0; c.have.forEach(it => { const q = cart[it.id] || 0; slots += q * ITEMS[it.id].space; portions += q * (c.per ? ITEMS[it.id][c.per] || 0 : 1); });
+          const g = b.querySelector(`[data-got="${c.id}"]`); if (g) g.textContent = slots ? `已选 ${slots} 格 · ${portions} ${c.per === 'food' ? '份口粮' : c.per === 'water' ? '份水' : '件'}` : '';
+          const row = b.querySelector(`[data-cls="${c.id}"]`); if (!row) return;
+          const any = c.have.some(it => canAdd(it.id));
+          row.querySelector('[data-cd="-10"]').disabled = !slots;
+          row.querySelector('[data-cd="10"]').disabled = !any;
+          row.querySelector('[data-cd="max"]').disabled = !any;
         });
       };
-      b.querySelectorAll('.stepper button').forEach(btn => btn.addEventListener('click', () => {
-        const id = btn.closest('.shop-row').dataset.id; const d = +btn.dataset.d;
-        cart[id] = Math.max(0, (cart[id] || 0) + d); if (!cart[id]) delete cart[id];
-        A.play('click'); render();
-      }));
+      b.addEventListener('click', e => {
+        const st1 = e.target.closest('.stepper button');
+        if (st1) { const id = st1.closest('.shop-row').dataset.id; const d = +st1.dataset.d; if (d > 0 && !canAdd(id)) return; cart[id] = Math.max(0, (cart[id] || 0) + d); if (!cart[id]) delete cart[id]; A.play('click'); render(); return; }
+        const cd = e.target.closest('[data-cd]');
+        if (cd) { const cid = cd.closest('[data-cls]').dataset.cls; const v = cd.dataset.cd; if (v === 'max') addClass(cid, 9999); else if (+v > 0) addClass(cid, +v); else removeClass(cid, -v); A.play('click'); render(); return; }
+        const more = e.target.closest('[data-more]');
+        if (more) { const d = b.querySelector(`[data-detail="${more.dataset.more}"]`); d.hidden = !d.hidden; more.textContent = d.hidden ? '明细 ▾' : '收起 ▴'; A.play('click'); }
+      });
       $('shop-cancel').onclick = () => { closeModal(); res(null); };
       $('shop-ok').onclick = () => { closeModal(); fast = false; res(cart); };
       render();
@@ -323,7 +360,7 @@
     const d = engine.stockData(); const by = {};
     d.rows.forEach(r => { (by[r.I.cat] = by[r.I.cat] || []).push(r); });
     const days = v => Math.floor(v / Math.max(1, d.ppl));
-    openModal(`<div class="modal-title">📦 盘点仓库</div><div class="modal-text">${d.ppl} 个人 · 仓库 ${d.used}/${d.cap} 格${d.ration !== 'normal' ? ` · 配给：${d.ration === 'half' ? '减半' : '加餐'}` : ''}</div>
+    openModal(`<div class="modal-title">📦 盘点仓库</div><div class="modal-text">${d.ppl} 个人 · 仓库 ${d.used}/${d.cap} 格${d.ration !== 'normal' ? ` · 伙食：${engine.rationOf().name}` : ''}</div>
       <div class="stk-sum"><div>🍞 食物 <b>${d.food}</b><small>够 ${days(d.food)} 天</small></div><div>💧 饮水 <b>${d.water}</b><small>够 ${days(d.water)} 天</small></div><div>⚡ 电力 <b>${d.solar ? '☀️' : ''}${d.power}</b><small>${d.solar ? '太阳能 + ' : ''}${d.power} 天</small></div><div>🏹 弩箭 <b>${d.bolts}</b><small>🔫 子弹 ${d.ammo} · 💎 ${d.cores}</small></div></div>
       ${CAT_ORDER.filter(c => by[c]).map(c => `<div class="stk-cat"><div class="stk-h" style="color:${CAT_COLOR[c]}">${CAT_NAMES[c]}</div><div class="stk-items">${by[c].map(r => `<span class="stk-i" title="${esc(r.I.desc)}">${ic(r.I.gi)}${esc(r.I.name)} ×${r.n}<small>${r.n * r.I.space} 格</small></span>`).join('')}</div></div>`).join('') || '<div class="modal-text">仓库空空如也。</div>'}
       <div class="shop-btns"><button class="btn" id="stk-close">关闭</button></div>`, 'wide');
@@ -443,7 +480,7 @@
       const act = D.actOf ? D.actOf(Math.min(s.sDay, CONFIG.surviveDays)) : null;
       $('tb-day').textContent = `末日第 ${Math.min(s.sDay, CONFIG.surviveDays)} 天${act ? ` · ${act.name}` : ''}`;
       $('tb-day').title = act ? `第${'一二三四'[act.n - 1]}幕「${act.name}」` : '';
-      $('tb-clock').textContent = `白天 · 行动 ${s.ap}/${Math.max(s.ap, s.apMax || (CONFIG.survivalAP + (engine.abilityLv('spd') >= 3 ? 1 : 0)))}${s.today.weather ? ' · ' + s.today.weather : ''}${s.ration && s.ration !== 'normal' ? ` · ${s.ration === 'half' ? '减半配给' : '加餐'}` : ''}`;
+      $('tb-clock').textContent = `白天 · 行动 ${s.ap}/${Math.max(s.ap, s.apMax || (CONFIG.survivalAP + (engine.abilityLv('spd') >= 3 ? 1 : 0)))}${s.today.weather ? ' · ' + s.today.weather : ''}${s.ration && s.ration !== 'normal' ? ` · ${engine.rationOf().name}` : ''}`;
       const left = Math.max(0, CONFIG.surviveDays - s.sDay);
       $('tb-countdown').textContent = left ? (s.sDay < CONFIG.evacDay ? `第一批撤离还有 ${CONFIG.evacDay - s.sDay} 天` : `距离最后一班撤离：${left} 天`) : '今夜是最后一夜';
       $('tb-countdown').classList.add('calm');
@@ -562,7 +599,7 @@
     const stashOn = engine.stashCap && engine.stashCap();
     const cats = [['all', '全部']].concat(CAT_ORDER.filter(c => Object.keys(s.inv).some(k => ITEMS[k].cat === c)).map(c => [c, CAT_NAMES[c]]));
     if (!cats.some(c => c[0] === invCat)) invCat = 'all';
-    $('inv-tools').innerHTML = `<div class="inv-btns">${s.phase === 'survival' ? `<button data-inv="ledger">📒 账本</button><button data-inv="rules">⚙️ 规则</button>` : ''}${stashOn ? `<button data-inv="stash">🗝️ 密室 ${engine.stashUsed()}/${stashOn}</button>` : ''}${broken ? `<button data-inv="broken" class="hot">🔧 坏了 ${broken}</button>` : ''}<button data-inv="sort">↕ ${SORT_NAME[invSort]}</button></div>
+    $('inv-tools').innerHTML = `<div class="inv-btns">${s.phase === 'survival' ? `<button data-inv="meals" class="inv-meal">${engine.rationOf().icon} 伙食：${esc(engine.rationOf().name)}${(s.waterRule || 'normal') !== 'normal' ? ` · ${esc(engine.waterRuleOf().name)}` : ''}</button><button data-inv="ledger">📒 账本</button><button data-inv="rules">⚙️ 规则</button>` : ''}${stashOn ? `<button data-inv="stash">🗝️ 密室 ${engine.stashUsed()}/${stashOn}</button>` : ''}${broken ? `<button data-inv="broken" class="hot">🔧 坏了 ${broken}</button>` : ''}<button data-inv="sort">↕ ${SORT_NAME[invSort]}</button></div>
       <div class="inv-cats">${cats.map(([k, n]) => `<button data-icat="${k}" class="${invCat === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
     let keys = Object.keys(s.inv).filter(k => invCat === 'all' || ITEMS[k].cat === invCat);
     const cmp = { cat: (a, b) => CAT_ORDER.indexOf(ITEMS[a].cat) - CAT_ORDER.indexOf(ITEMS[b].cat), count: (a, b) => s.inv[b] - s.inv[a], space: (a, b) => s.inv[b] * ITEMS[b].space - s.inv[a] * ITEMS[a].space, dur: (a, b) => (minDur(a) == null ? 999 : minDur(a)) - (minDur(b) == null ? 999 : minDur(b)) };
@@ -577,7 +614,7 @@
     const b = e.target.closest('[data-inv]'); if (!b) return; A.play('click');
     const k = b.dataset.inv;
     if (k === 'sort') { const order = Object.keys(SORT_NAME); invSort = order[(order.indexOf(invSort) + 1) % order.length]; renderInventory(); }
-    else if (k === 'ledger') openLedger(); else if (k === 'rules') openRules(); else if (k === 'stash') openStash(); else if (k === 'broken') openBroken();
+    else if (k === 'ledger') openLedger(); else if (k === 'rules') openRules(); else if (k === 'meals') openMeals(); else if (k === 'stash') openStash(); else if (k === 'broken') openBroken();
   });
   $('inventory').addEventListener('click', e => { const c = e.target.closest('[data-item]'); if (c) { A.play('click'); openItem(c.dataset.item); } });
   const goods = (o, sign) => Object.keys(o).map(k => k === 'food' ? `🍚食物 ${sign}${o[k]}` : k === 'water' ? `💧饮水 ${sign}${o[k]}` : ITEMS[k] ? `${ITEMS[k].icon}${ITEMS[k].name} ${sign}${o[k]}` : '').filter(Boolean);
@@ -597,7 +634,7 @@
     const stashOn = engine.stashCap && engine.stashCap();
     const why = engine.repairWhy ? engine.repairWhy() : '';
     const uses = itemUses(id);
-    const html = `<div class="sheet-h"><span class="sh-ic" style="--cc:${CAT_COLOR[I.cat]}">${ic(I.gi)}</span><div><b>${esc(I.name)} ×${have}</b><small>${CAT_NAMES[I.cat]} · 每${I.unit}占 ${I.space} 格${(D.MATERIALS || []).indexOf(id) >= 0 ? ' · 放建材堆放区' : ` · 共 ${have * I.space} 格`}</small></div></div>
+    const html = `<div class="sheet-h"><span class="sh-ic" style="--cc:${CAT_COLOR[I.cat]}">${ic(I.gi)}</span><div><b>${esc(I.name)} ×${have}</b><small>${D.SUPPLY_OF && D.SUPPLY_OF[id] ? esc(D.SUPPLY.find(c => c.id === D.SUPPLY_OF[id]).name) : CAT_NAMES[I.cat]} · 每${I.unit}占 ${I.space} 格${(D.MATERIALS || []).indexOf(id) >= 0 ? ' · 放建材堆放区' : ` · 共 ${have * I.space} 格`}</small></div></div>
       <div class="sheet-ds">${esc(I.desc)}</div>
       ${dur ? `<div class="sheet-sec">耐久</div><div class="dur-list">${dur.map((d, i) => `<div class="dur-row"><span>#${i + 1}</span><span class="dur big ${durCls(d)}"><i style="width:${Math.max(3, d)}%"></i></span><b>${Math.round(d)}%</b></div>`).join('')}</div>
         <div class="sheet-tip">低于 50% 效率下降，低于 20% 随时会坏，到 0 就彻底坏了。</div>
@@ -639,6 +676,26 @@
     const b = openModal(`<div class="modal-title">📒 出入库账本</div><div class="modal-text">最近几天收到什么、用掉什么、丢了什么。</div>${rows}<div class="shop-btns"><button class="btn" id="lg-close">关闭</button></div>`, 'sheet');
     b.querySelector('#lg-close').onclick = closeModal;
   }
+  // 伙食标准：五档吃饭、三档用水，每一档都直接显示还能撑几天
+  function openMeals() {
+    const s = engine.s; const ppl = 1 + s.team.filter(m => !m.away).length; const f = engine.foodTotal(), w = engine.waterTotal();
+    const cur = s.ration || 'normal', wcur = s.waterRule || 'normal';
+    const rows = D.RATION_ORDER.map(k => { const R = D.RATIONS[k]; const per = ppl * R.rate; return `<button class="meal-opt ${cur === k ? 'on' : ''}" data-ration="${k}"><b>${R.icon} ${esc(R.name)}</b><span class="meal-days">每天 ${Math.round(per * 10) / 10} 份 · 够 ${Math.floor(f / Math.max(0.1, per))} 天</span><small>${esc(R.desc)}</small></button>`; }).join('');
+    const wrows = Object.keys(D.WATER_RULES).map(k => { const W = D.WATER_RULES[k]; const per = Math.max(1, Math.round(ppl * W.rate)); return `<button class="meal-opt ${wcur === k ? 'on' : ''}" data-water="${k}"><b>${W.icon} ${esc(W.name)}</b><span class="meal-days">每天 ${per} 份 · 够 ${Math.floor(w / per)} 天</span><small>${esc(W.desc)}</small></button>`; }).join('');
+    const R0 = engine.rules();
+    const b = openModal(`<div class="modal-title">🍽️ 伙食标准</div><div class="modal-text">现在有 ${f} 份食物（其中新鲜 ${engine.freshTotal ? engine.freshTotal() : 0} 份）、${w} 份水，${ppl} 个人在家吃饭。</div>
+      <div class="sheet-sec">吃饭</div><div class="meal-list">${rows}</div>
+      <div class="sheet-sec">用水</div><div class="meal-list">${wrows}</div>
+      <div class="sheet-sec">先吃什么</div><div class="rule-row"><button class="btn btn-sm ${R0.freshFirst !== false ? 'btn-sys' : ''}" data-ff="1">先吃新鲜的（快坏了）</button><button class="btn btn-sm ${R0.freshFirst === false ? 'btn-sys' : ''}" data-ff="0">先吃库存</button></div>
+      <div class="sheet-tip">每天吃到一半以上的新鲜食物：全队健康 +1、士气 +1。连着十天只吃速食和干粮，士气会慢慢往下掉（有维生素就不会）。</div>
+      <div class="shop-btns"><button class="btn" id="ml-close">关闭</button></div>`, 'sheet');
+    b.onclick = e => {
+      if (e.target.id === 'ml-close') return closeModal();
+      const r = e.target.closest('[data-ration]'), wt = e.target.closest('[data-water]'), ff = e.target.closest('[data-ff]');
+      if (r) engine.setRation(r.dataset.ration); else if (wt) engine.setWaterRule(wt.dataset.water); else if (ff) engine.setRule('freshFirst', ff.dataset.ff === '1'); else return;
+      A.play('click'); render(); openMeals();
+    };
+  }
   function openRules() {
     const s = engine.s; const R = engine.rules();
     const opt = (k, v, label) => `<button class="btn btn-sm ${R[k] === v ? 'btn-sys' : ''}" data-rule="${k}" data-v="${v}">${label}</button>`;
@@ -648,14 +705,14 @@
       <div class="sheet-tip">「占地方的先吃」能腾出仓库；「好吃的先吃」士气更高，但罐头、火锅会先没。</div>
       <div class="sheet-sec">新鲜食物</div><div class="rule-row">${opt('freshFirst', true, '先吃新鲜的')}${opt('freshFirst', false, '先吃库存')}</div>
       <div class="sheet-sec">士气低时自动发零食（巧克力、咖啡、烟酒……）</div><div class="rule-row">${opt('autoMorale', false, '关')}${[50, 70, 90].map(v => `<button class="btn btn-sm ${R.autoMorale && R.moraleAt === v ? 'btn-sys' : ''}" data-rule="moraleAt" data-v="${v}">士气 &lt; ${v}</button>`).join('')}</div>
-      <div class="sheet-sec">配给</div><div class="rule-row">${[['normal', '正常'], ['half', '减半'], ['feast', '加餐']].map(([v, n]) => `<button class="btn btn-sm ${ration === v ? 'btn-sys' : ''}" data-ration="${v}">${n}</button>`).join('')}</div>
-      <div class="sheet-tip">减半省 40% 口粮但每天士气 -4；加餐每天士气 +3。</div>
+      <div class="sheet-sec">伙食和用水</div><div class="rule-row"><button class="btn btn-sm btn-sys" data-meals="1">${engine.rationOf().icon} ${esc(engine.rationOf().name)} · ${engine.waterRuleOf().icon} ${esc(engine.waterRuleOf().name)}：去调整</button></div>
       <div class="shop-btns"><button class="btn" id="ru-close">关闭</button></div>`, 'sheet');
     b.onclick = e => {
       if (e.target.id === 'ru-close') return closeModal();
       const r = e.target.closest('[data-rule]'); const ra = e.target.closest('[data-ration]');
       if (r) { A.play('click'); let v = r.dataset.v; v = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; if (r.dataset.rule === 'moraleAt') engine.setRule('autoMorale', true); engine.setRule(r.dataset.rule, v); }
       else if (ra) { A.play('click'); s.ration = ra.dataset.ration; engine.save(); }
+      else if (e.target.closest('[data-meals]')) { A.play('click'); closeModal(); openMeals(); return; }
       else return;
       render(); openRules();
     };

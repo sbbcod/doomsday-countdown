@@ -153,7 +153,7 @@
         let d = fed ? 1 : -4;
         if (s.morale >= 60) d += 1; else if (s.morale < 30) d -= 2;
         if (s.perks.leader) d += 2;
-        if (s.ration === 'half') d -= 1; else if (s.ration === 'feast') d += 1;
+        d += this.rationOf().loyal || 0;
         if (m.nature === 'selfish' || m.nature === 'thief' || m.nature === 'spy') d -= 1;
         this.loyal(m, d);
       });
@@ -628,8 +628,8 @@
           break;
         case 'table':
           if (surv) {
-            const label = { normal: '正常', half: '减半', feast: '加餐' }[s.ration || 'normal'];
-            o('ration', `定量配给（现在：${label}）`, '减半省 40% 口粮但伤士气；加餐反之', { run: () => this.chooseRation() });
+            const R = this.rationOf();
+            o('ration', `伙食标准（现在：${R.name}）`, '敞开吃、吃饱、节省、紧缩、断粮保命', { run: () => this.chooseRation() });
             o('meeting', '召开家庭会议', team ? '士气 +2、全队忠诚 +1；有人心里有鬼的话，也许会露出马脚' : '只有你一个人', { daily: true, used: day('meeting'), why: team ? null : '只有你一个人', run: () => {
               this.morale(2); this.loyalAllSoft(1);
               const sus = s.team.filter(m => m.nature !== 'good' && m.knownAs !== m.nature && D.NATURE_TELLS[m.nature]);
@@ -747,15 +747,12 @@
       const sites = Object.keys(SCAV).filter(k => s.sDay >= SCAV[k].unlock && (!SCAV[k].needFlag || s.flags[SCAV[k].needFlag]) && SCAV[k].ap <= 1);
       if (sites.length) s.today.life = this.pick(sites);
     },
+    // 伙食标准：厨房桌子上也能改（界面上的「🍽️ 伙食」按钮打开的是同一套选项）
     async chooseRation() {
-      const s = this.s;
-      const i = await this.choose('定量配给', `现在每天要吃 ${1 + s.team.length} 份口粮。食物还够 ${Math.floor(this.foodTotal() / Math.max(1, 1 + s.team.length))} 天。`, [
-        { label: '正常', desc: '每人每天一份' },
-        { label: '减半', desc: '口粮省 40%；每天士气 -4、全队忠诚 -1，但不会饿伤' },
-        { label: '加餐', desc: '多吃 30%；每天士气 +3、全队忠诚 +1' },
-      ], '🍽️');
-      s.ration = ['normal', 'half', 'feast'][i] || 'normal';
-      this.log(`🍽️ 配给改为：${['正常', '减半', '加餐'][i] || '正常'}。`, s.ration === 'half' ? 'bad' : 'good');
+      const s = this.s; const ppl = 1 + s.team.filter(m => !m.away).length; const f = this.foodTotal();
+      const L = D.RATION_ORDER.map(k => { const R = D.RATIONS[k]; const per = Math.max(1, Math.round(ppl * R.rate * 10) / 10); return { k, label: `${R.icon} ${R.name}${s.ration === k || (!s.ration && k === 'normal') ? '（现在）' : ''}`, desc: `每天约 ${per} 份，够 ${Math.floor(f / per)} 天。${R.desc}` }; });
+      const i = await this.choose('伙食标准', `现在有 ${f} 份食物，${ppl} 个人在家吃饭。`, L.concat([{ label: '不改了' }]), '🍽️');
+      if (i >= 0 && i < L.length) this.setRation(L[i].k);
     },
     planAdvice() {
       const s = this.s; const ppl = 1 + s.team.length + Object.keys(s.npcs).filter(k => s.npcs[k].believed && NPCS[k].member && !NPCS[k].mocker).length;

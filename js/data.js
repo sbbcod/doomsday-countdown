@@ -58,6 +58,8 @@
     instant_rice: { gi: 'rice-cooker', name: '自热米饭', unit: '箱', icon: '🍛', cat: 'food', price: 220, space: 1, food: 6, desc: '6 份口粮，不用火就能吃上米饭。' },
     honey:     { gi: 'honey-jar', name: '蜂蜜', unit: '罐', icon: '🍯', cat: 'food', price: 110, space: 1, food: 4, morale: 1, desc: '永不变质的食物，4 份口粮，开罐士气 +1。' },
     coffee:    { gi: 'coffee-mug', name: '速溶咖啡', unit: '盒', icon: '☕', cat: 'misc', price: 70, space: 1, moraleUse: 5, desc: '士气低落时自动冲一杯，士气 +5。' },
+    veg:       { gi: 'egg-clutch', name: '新鲜蔬果肉蛋', unit: '份', icon: '🥬', cat: 'food', price: 80, space: 1, fresh: 6, food: 6, desc: '一份够 6 人·天。吃了加健康和士气；放冰箱不占仓库，但几天就坏（准备期第 4、5 天买最划算）。' },
+    serum:     { gi: 'vial', name: '免疫血清', unit: '支', icon: '🧪', cat: 'med', price: 800, space: 1, desc: '最好的药：治好感染并恢复 40 健康。要冷藏，断电 3 天就失效。' },
     vitamin:   { gi: 'pill', name: '复合维生素', unit: '瓶', icon: '💊', cat: 'med', price: 90, space: 1, desc: '持有时全队每天健康 +2（每 6 天吃完一瓶）。' },
     painkiller:{ gi: 'pill-drop', name: '止痛药', unit: '盒', icon: '💊', cat: 'med', price: 100, space: 1, heal: 20, desc: '治疗时使用，恢复 20 健康。' },
     gasmask:   { gi: 'gas-mask', name: '防毒面具', unit: '个', icon: '😷', cat: 'tool', price: 600, space: 1, desc: '搜刮医院、研究所危险 -20%；外出受伤时感染几率减半。' },
@@ -96,19 +98,19 @@
   // ---------- 商店 ----------
   const STORES = {
     market:   { name: '惠民超市', icon: '🛒', slots: 2, stamina: 10, desc: '食物、饮水、日用品',
-      items: ['noodle', 'rice', 'instant_rice', 'can', 'hotpot', 'meat', 'honey', 'candy', 'coffee', 'water', 'bucket', 'tissue', 'cigarette', 'raincoat', 'stove', 'lantern', 'battery'] },
-    pharmacy: { name: '仁心大药房', icon: '💊', slots: 1, stamina: 5, desc: '药品、净水片', limits: { antibiotic: 2 },
-      items: ['firstaid', 'antibiotic', 'painkiller', 'coldmed', 'vitamin', 'tablet'] },
+      items: ['noodle', 'rice', 'instant_rice', 'can', 'hotpot', 'meat', 'honey', 'veg', 'candy', 'coffee', 'water', 'bucket', 'tissue', 'cigarette', 'raincoat', 'stove', 'lantern', 'battery'] },
+    pharmacy: { name: '仁心大药房', icon: '💊', slots: 1, stamina: 5, desc: '药品、净水片', limits: { antibiotic: 2, serum: 2 },
+      items: ['firstaid', 'antibiotic', 'serum', 'painkiller', 'coldmed', 'vitamin', 'tablet'] },
     hardware: { name: '鑫达五金建材城', icon: '🔨', slots: 2, stamina: 15, desc: '建材、工具、武器',
       items: ['board', 'steel', 'wire', 'nailtrap', 'barricade', 'firetrap', 'bat', 'spear', 'machete', 'axe', 'fireext', 'raincollector', 'firewood', 'flashlight', 'battery', 'parts'] },
     outdoor:  { name: '野行户外用品店', icon: '🏕️', slots: 2, stamina: 10, desc: '发电机、净水器、复合弩',
       items: ['biscuit', 'tablet', 'purifier', 'crossbow', 'bolts', 'flashlight', 'gasmask', 'raincoat', 'sleepbag', 'firewood', 'stove', 'lantern', 'radio', 'generator', 'diesel', 'solar', 'seeds'] },
     wholesale:{ name: '城郊批发市场', icon: '🚚', slots: 3, stamina: 20, mult: 0.7, big: true, desc: '大宗采购打七折，需要货车或皮卡',
-      items: ['noodle', 'rice', 'instant_rice', 'can', 'meat', 'biscuit', 'water', 'bucket', 'tissue', 'cigarette', 'board', 'seeds'] },
+      items: ['noodle', 'rice', 'instant_rice', 'can', 'meat', 'biscuit', 'veg', 'water', 'bucket', 'tissue', 'cigarette', 'board', 'seeds'] },
     military: { name: '老兵军品店', icon: '🪖', slots: 2, stamina: 10, desc: '二楼没招牌的小店：防具、对讲机、冷兵器',
       items: ['gasmask', 'armor', 'walkie', 'machete', 'spear', 'crossbow', 'bolts', 'sleepbag', 'flashlight'] },
     farm:     { name: '城郊农资市场', icon: '🐔', slots: 2, stamina: 15, desc: '种子、母鸡、雨水桶、粮食',
-      items: ['seeds', 'chicken', 'raincollector', 'firewood', 'honey', 'rice', 'meat'] },
+      items: ['seeds', 'chicken', 'raincollector', 'firewood', 'honey', 'rice', 'meat', 'veg'] },
     digital:  { name: '华强数码城', icon: '📡', slots: 2, stamina: 5, desc: '无人机、对讲机、电台、太阳能',
       items: ['drone', 'walkie', 'radio', 'battery', 'lantern', 'solar'] },
     gold:     { name: '老凤祥金店', icon: '💍', slots: 1, stamina: 0, desc: '金条：店员看你的眼神像在看疯子',
@@ -585,8 +587,36 @@
       desc: '跳过剩余行动，进入夜晚', run: (s, G) => G.endSurvivalDay() },
   ];
 
+  // ===== 物资大类：商店按类买、仓库按类看 =====
+  // per：显示「约 ¥X / 份」时用的字段（food 口粮 / water 饮水 / 空 = 按件）
+  const SUPPLY = [
+    { id: 'fast', name: '速食', icon: '🍜', per: 'food', tip: '泡面、罐头、压缩饼干、自热饭：不会坏，省地方。只吃这个，十天以后大家会吃到想吐', items: ['noodle', 'can', 'biscuit', 'hotpot', 'instant_rice'] },
+    { id: 'staple', name: '耐储主粮', icon: '🍚', per: 'food', tip: '大米、腊肉、咸菜、蜂蜜：最便宜，放很久不坏，就是占地方', items: ['rice', 'meat', 'pickle', 'honey'] },
+    { id: 'fresh', name: '新鲜食物', icon: '🥬', per: 'food', tip: '蔬果肉蛋：吃了加健康和士气。放冰箱不占仓库，但几天就坏', items: ['veg'] },
+    { id: 'drink', name: '饮水', icon: '💧', per: 'water', tip: '矿泉水、桶装水、净水片', items: ['water', 'bucket', 'tablet'] },
+    { id: 'med_basic', name: '常备药', icon: '💊', per: '', tip: '感冒药、止痛药、急救包、维生素：治小病小伤，放很久', items: ['coldmed', 'painkiller', 'firstaid', 'vitamin'] },
+    { id: 'med_rx', name: '处方药', icon: '💉', per: '', tip: '抗生素：治感染，药店每次限购', items: ['antibiotic'] },
+    { id: 'med_cold', name: '需冷藏的药', icon: '🧪', per: '', tip: '免疫血清：效果最强，但断电 3 天就失效', items: ['serum'] },
+  ];
+  const SUPPLY_OF = {}; SUPPLY.forEach(c => c.items.forEach(k => { SUPPLY_OF[k] = c.id; }));
+
+  // ===== 伙食标准：每人每天吃多少（rate），和每天的影响 =====
+  const RATIONS = {
+    feast:   { name: '敞开吃', icon: '🍖', rate: 1.5, morale: 3, loyal: 1, stress: -2, heal: 1, desc: '士气、忠诚上升，养伤更快。吃惯了再降档，士气会掉一截' },
+    normal:  { name: '吃饱', icon: '🍚', rate: 1, morale: 0, loyal: 0, stress: 0, desc: '每人每天一份，没有额外影响' },
+    save:    { name: '节省', icon: '🥣', rate: 0.75, morale: -1, loyal: 0, stress: 1, desc: '省四分之一的粮；士气小降' },
+    half:    { name: '紧缩', icon: '🍞', rate: 0.5, morale: -4, loyal: -1, stress: 3, sick: 0.05, desc: '省一半的粮；士气、忠诚明显下降，压力上升，容易生病' },
+    survive: { name: '断粮保命', icon: '💀', rate: 0.25, morale: -6, loyal: -2, stress: 5, hurt: 4, desc: '撑得最久；每天所有人掉健康，士气很快崩掉。只能短期用' },
+  };
+  const RATION_ORDER = ['feast', 'normal', 'save', 'half', 'survive'];
+  const WATER_RULES = {
+    plenty: { name: '敞开用', icon: '🚿', rate: 1.3, hyg: 3, morale: 1, desc: '能擦洗身子，卫生变好，士气小涨' },
+    normal: { name: '正常', icon: '💧', rate: 1, hyg: 0, morale: 0, desc: '每人每天一份' },
+    save:   { name: '节水', icon: '🏜️', rate: 0.7, hyg: -4, morale: -1, desc: '省三成的水；卫生下降，容易生病' },
+  };
+
   root.GameData = {
     CONFIG, ITEMS, CAT_NAMES, CAT_ORDER, STORES, SHELTERS, UPGRADES, NPCS, SKILLS, SURVIVORS,
-    PAY, SHOP, SHOP_CATS, TASKS, FIXED_TASKS, STASKS, SCAV, DAY_STORIES, OPENING, OUTBREAK, ENDINGS, ACTION_GROUPS, ACTIONS,
+    PAY, SUPPLY, SUPPLY_OF, RATIONS, RATION_ORDER, WATER_RULES, SHOP, SHOP_CATS, TASKS, FIXED_TASKS, STASKS, SCAV, DAY_STORIES, OPENING, OUTBREAK, ENDINGS, ACTION_GROUPS, ACTIONS,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
