@@ -71,6 +71,7 @@ The game saves to `localStorage` after every action (title screen shows 继续�
 | `js/bond3.js` | Six more bonds: Gu Yan (lawyer, romance), Kid K (parkour kid), Auntie Zhong (market stallholder), Old Zhou (physics teacher, Knowledge mentor), Lily (escaped awakened girl) and A-Biao (ex-gang, redemption) |
 | `js/lang.js` | Language switch (🌐 button on the title screen and in the menu), English page text, converting a save's names / weather / tasks when the language changes |
 | `js/ui.js` | Rendering, typewriter text, popups, shop / profile / stock / calendar dialogs, room menus, save/load |
+| `js/portraits.js` | Character portraits: the list of people who have a picture in `assets/portraits/`; everyone else keeps their emoji |
 | `js/radar.js` | The green sweeping radar (canvas): sites, hordes, life signals, airdrops, gang base, disaster fronts — click a blip to go there |
 | `js/audio.js` | Music, sound files (`assets/audio/`) with Web Audio synth as fallback |
 | `js/battle.js` | Night-attack rules (no DOM) — shared by the tower-defense screen, auto-resolve and the bots |
@@ -93,7 +94,7 @@ node doomsday/tools/sim.js 150 random   # random actions in prep
 node doomsday/tools/sim.js 150 lazy     # only works and buys some food
 ```
 
-Current results (100 days): the planner bot (plays like a careful human: uses room actions, talks to teammates, gives teammates jobs, clears map threats it can safely beat, upgrades the shelter, opens System spaces and works with factions) reaches day 100 in about 60% of runs on Normal (Story about 98%, Hard about 38%, Nightmare about 19%; run with `DIFF=story|hard|nightmare`); with `NOSHELTER=1` (no shelter levels, spaces or factions) noticeably less. Random play rarely gets past day 25; lazy play dies in the first week.
+Current results (100 days): the planner bot (plays like a careful human: uses room actions, talks to teammates, gives teammates jobs, clears map threats it can safely beat, upgrades the shelter, opens System spaces and works with factions) reaches day 100 in about half of runs on Normal (Story about 98%, Hard about 38%, Nightmare about 19%; run with `DIFF=story|hard|nightmare`); with `NOSHELTER=1` (no shelter levels, spaces or factions) noticeably less. Random play rarely gets past day 25; lazy play dies in the first week.
 
 Extra switches: `NOWORK=1` turns off teammate jobs in the bots; `NOCLEAR=1` stops the bots clearing map threats; `NOSHELTER=1` stops the planner using shelter levels, spaces and factions; `TRACEB=all` prints every night battle; `NOJOB=forage,trip` stops the planner using particular jobs (to see what each one is worth); `JSDIR=js-en` runs the English build; `SAVEAT=40 SAVEOUT=save.json` writes a mid-game save and stops; `LOADFROM=save.json` continues from a save (converting it to the current language first); `DUMPSTR=1` lists save fields that still hold Chinese text (`DUMPSTR=en` for English).
 

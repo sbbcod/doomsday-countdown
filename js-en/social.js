@@ -81,6 +81,9 @@
     memUid(uid) { return uid == null ? null : this.s.team.find(m => m.uid === uid) || null; },
     loyal(m, n) { if (m) m.loyal = clamp(Math.round((m.loyal || 0) + n), 0, 100); },
     loyalAll(n) { this.s.team.forEach(m => this.loyal(m, n)); },
+    // 谈心、聊天、做饭这些不花行动点的日常，最多把忠诚拉到 75；再往上要靠心愿、礼物和共度时光
+    loyalSoft(m, n) { if (m && n > 0 && (m.loyal || 0) < 75) this.loyal(m, Math.min(n, 75 - (m.loyal || 0))); else if (n < 0) this.loyal(m, n); },
+    loyalAllSoft(n) { this.s.team.forEach(m => this.loyalSoft(m, n)); },
     joinedDays(m) { return (this.s.sDay || 0) - (m.join || 0); },
     spy() { return this.s.team.find(m => m.nature === 'spy') || null; },
     dropMember(m) { this.s.team = this.s.team.filter(x => x !== m); },
@@ -201,7 +204,7 @@
       const today = s.today || {};
       const acts = [];
       const surv = s.phase === 'survival';
-      acts.push({ id: 'talk', label: 'Talk', gi: 'conversation', desc: 'Loyalty +4, maybe you\'ll hear their story', disabled: !surv || today['talk_' + uid], reason: !surv ? '' : 'Already talked today' });
+      acts.push({ id: 'talk', label: 'Talk', gi: 'conversation', desc: 'Loyalty +3 (up to 75); you might hear their story', disabled: !surv || today['talk_' + uid], reason: !surv ? '' : 'Already talked today' });
       const gift = ['candy', 'coffee', 'cigarette', 'tissue', 'honey', 'hotpot'].find(k => this.count(k));
       acts.push({ id: 'gift', label: gift ? `Gift (${ITEMS[gift].name})` : 'Gift', gi: 'present', desc: 'Loyalty +12', disabled: !surv || !gift || today['gift_' + uid], reason: !gift ? 'Nothing to give' : today['gift_' + uid] ? 'Already gave a gift today' : '' });
       if (m.knownAs !== m.nature || !m.knownAs) acts.push({ id: 'appraise', label: `Appraise ( ${s.appraiseCards || 0} left)`, gi: 'magnifying-glass', desc: 'Use a character appraisal card to see through them', disabled: !(s.appraiseCards > 0), reason: 'Get a "Character appraisal card" from the System Shop' });
@@ -222,7 +225,7 @@
       try {
         if (id === 'talk') {
           if (s.today['talk_' + uid] || s.phase !== 'survival') return;
-          s.today['talk_' + uid] = 1; m.talks++; this.loyal(m, 4 + (s.morale >= 60 ? 2 : 0));
+          s.today['talk_' + uid] = 1; m.talks++; this.loyalSoft(m, 3 + (s.morale >= 60 ? 1 : 0));
           const B = D.BIOS[m.key] || D.BIOS[m.name];
           const bad = m.nature !== 'good' && m.knownAs !== m.nature && D.NATURE_TELLS[m.nature];
           let line;
@@ -585,8 +588,8 @@
           }
           if (surv) {
             const why = this.foodTotal() < 3 ? 'Not enough food' : (s.dark && !this.count('stove')) ? 'No power and no camping stove' : null;
-            o('meal', 'Cook a hot meal', `Uses 3 food: morale +6, team health +4, loyalty +2${this.hasSkill('cook') ? ' (with a cook, morale +4 more)' : ''}`, { daily: true, used: day('meal'), why, run: () => {
-              this.useFood(3); this.morale(6 + (this.hasSkill('cook') ? 4 : 0) + (F.feastRecipe ? 2 : 0)); this.healAll(4); this.loyalAll(2);
+            o('meal', 'Cook a hot meal', `Uses 3 food: morale +6, team health +4, loyalty +1${this.hasSkill('cook') ? ' (with a cook, morale +4 more)' : ''}`, { daily: true, used: day('meal'), why, run: () => {
+              this.useFood(3); this.morale(6 + (this.hasSkill('cook') ? 4 : 0) + (F.feastRecipe ? 2 : 0)); this.healAll(4); this.loyalAllSoft(1);
               this.log(this.pick(['A steaming pot of stew. Everyone gathers around it; nobody talks, there\'s only the sound of slurping.', 'Fried rice with canned meat. The smell fills the whole flat.', 'You make a pot of spicy hotpot with the last of the seasoning. It\'s so hot everyone\'s eyes are streaming.']), 'good'); } });
           }
           break;
@@ -601,8 +604,8 @@
           break;
         case 'sofa':
           if (prep) o('phone', 'Scroll your phone', 'See what\'s going on in the world', { daily: true, used: day('phone'), run: () => { this.log(`📱 ${this.newsLine()}`); this.stam(3); } });
-          if (surv) o('chat', 'Sit down and talk', team ? 'Team loyalty +3, morale +3, you might hear someone\'s story' : 'You\'re alone; who would you talk to?', { daily: true, used: day('chat'), why: team ? null : 'It\'s just you', run: () => {
-            this.loyalAll(3); this.morale(3); const m = this.pick(s.team); m.talks++;
+          if (surv) o('chat', 'Sit down and talk', team ? 'Whole team loyalty +2 (up to 75), morale +3; you might hear someone\'s story' : 'You\'re alone; who would you talk to?', { daily: true, used: day('chat'), why: team ? null : 'It\'s just you', run: () => {
+            this.loyalAllSoft(2); this.morale(3); const m = this.pick(s.team); m.talks++;
             const B = D.BIOS[m.key] || D.BIOS[m.name];
             const page = B && B.pages[Math.min(B.pages.length - 1, m.talks >= 2 && (m.loyal >= 60 || m.talks >= 2) ? 1 : 0)];
             this.log(`🛋️ Everyone sits around together. ${m.name} tells their story:`, 'event'); if (page) this.log(page, 'dim'); } });
@@ -628,7 +631,7 @@
             const label = { normal: 'Normal', half: 'Half', feast: 'Feast' }[s.ration || 'normal'];
             o('ration', `Rationing (now: ${label})`, 'Half saves 40% food but hurts morale; feast is the opposite', { run: () => this.chooseRation() });
             o('meeting', 'Hold a family meeting', team ? 'Morale +2, team loyalty +1; if someone\'s hiding something, they might slip up' : 'It\'s just you', { daily: true, used: day('meeting'), why: team ? null : 'It\'s just you', run: () => {
-              this.morale(2); this.loyalAll(1);
+              this.morale(2); this.loyalAllSoft(1);
               const sus = s.team.filter(m => m.nature !== 'good' && m.knownAs !== m.nature && D.NATURE_TELLS[m.nature]);
               if (sus.length && Math.random() < 0.5) { const m = this.pick(sus); this.log(`🗒️ During the meeting, ${this.pick(D.NATURE_TELLS[m.nature]).replace(/TA/g, m.name)}`, 'event'); }
               else this.log('🗒️ You assign watch shifts and count the supplies. Everyone feels a little steadier.', 'good'); } });
@@ -708,7 +711,7 @@
           if (surv) o('haul', 'Haul in the net', 'Stamina -10', { cost: { stamina: 10 }, daily: true, used: day('haul'), run: () => { if (Math.random() < 0.6) { this.addFood(2); this.log('Two big carp in the net!', 'good'); } else this.log('Just weeds and a plastic bag in the net.', 'dim'); } });
           break;
         case 'helipad':
-          if (surv) o('sos', 'Paint a giant SOS', '1 action · rescuers will find you more easily', { cost: { ap: 1 }, once: 'game', used: once('sos'), run: () => { F.sosSign = true; this.morale(5); this.points(10, 'SOS'); this.log('You paint a ten-meter SOS on the helipad.', 'good'); } });
+          if (surv) o('sos', 'Paint a giant SOS', '1 action · rescuers will find you more easily', { cost: { ap: 1 }, once: 'game', used: once('sos'), run: () => { F.sosSign = s.sDay; this.morale(5); this.points(10, 'SOS'); this.log('You paint a ten-meter SOS on the helipad.', 'good'); } });
           break;
         default:
           break;

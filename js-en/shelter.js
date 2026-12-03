@@ -24,11 +24,11 @@
   // 升到第 L 级要什么
   D.SH_COST = [null, null,
     { mat: { board: 6, steel: 2, scrap: 6 }, core: [1, 2], pts: 100, days: 2, pre: null },
-    { mat: { board: 10, steel: 5, parts: 3, scrap: 10 }, core: [1, 4], pts: 200, days: 3, pre: 'clear2' },
-    { mat: { board: 12, steel: 8, cement: 4, parts: 4 }, core: [2, 2], pts: 350, days: 3, pre: 'friend' },
-    { mat: { board: 15, steel: 12, cement: 8, parts: 6 }, core: [3, 2], pts: 550, days: 4, pre: 'ally' },
-    { mat: { board: 20, steel: 16, cement: 14, parts: 10 }, core: [4, 1], pts: 800, days: 5, pre: 'day70' }];
-  D.SH_PRE = { clear2: 'Cleared 2 threats on the map', friend: '"Friendly" with at least one faction', ally: '"Allied" with at least one faction', day70: 'Survive to day 70' };
+    { mat: { board: 10, steel: 5, parts: 2, scrap: 8 }, core: [1, 4], pts: 200, days: 3, pre: 'clear2' },
+    { mat: { board: 10, steel: 6, cement: 3, parts: 3 }, core: [2, 1], pts: 300, days: 3, pre: 'friend' },
+    { mat: { board: 12, steel: 9, cement: 6, parts: 5 }, core: [2, 3], pts: 450, days: 4, pre: 'ally' },
+    { mat: { board: 16, steel: 12, cement: 10, parts: 8 }, core: [3, 2], pts: 650, days: 5, pre: 'day70' }];
+  D.SH_PRE = { clear2: 'Cleared 2 threats on the map', friend: '"Friendly" with at least one faction', ally: '"Allied" with at least one faction', day70: 'Survive to day 60' };
   D.BASE_LEVELS = [1, 2, 3, 4, 5, 6].map(n => [0, 'Level ' + n]);
   // 各种避难所的路线：2、4、6 级固定，3、5 级二选一。效果：def 防御 cap 仓库 beds 床位 food/water/power/scrap 每天产出 scav 搜刮战力 morale 每天士气
   D.SH_ROUTES = {
@@ -119,7 +119,7 @@
       if (C.pre === 'clear2' && (s.stats.cleared || 0) < 2) return `Requires: ${D.SH_PRE.clear2}`;
       if (C.pre === 'friend' && (!this.facRepMax || this.facRepMax() < 20)) return `Requires: ${D.SH_PRE.friend}`;
       if (C.pre === 'ally' && (!this.facRepMax || this.facRepMax() < 60)) return `Requires: ${D.SH_PRE.ally}`;
-      if (C.pre === 'day70' && s.sDay < 70) return `Requires: ${D.SH_PRE.day70}`;
+      if (C.pre === 'day70' && s.sDay < 60) return `Requires: ${D.SH_PRE.day70}`;
       const p = this.payWhy(C.mat); if (p) return p;
       if (this.coreCount(C.core[0]) < C.core[1]) return `Missing ${C.core[1] - this.coreCount(C.core[0])} ${D.CORE_TIERS[C.core[0]].name}`;
       if (s.points < C.pts) return `Not enough points (need ${C.pts})`;

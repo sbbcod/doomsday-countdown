@@ -559,7 +559,9 @@
   wrap('usePower', function (o, a) {
     const s = this.s; const need = a[0]; const dis = this.disaster ? this.disaster() : null;
     let free = (s.today && s.today.facPower) || 0;
-    if (built(s, 'bikegen') && s.bikePower && need > free) { const t = Math.min(s.bikePower, need - free); s.bikePower -= t; free += t; }
+    // 蹬车攒的电排在太阳能后面：太阳能够用就不动它
+    const sun = (this.effN ? this.effN('solar', 2) : Math.min(2, this.count('solar'))) * (1 + (D.SHELTERS[s.shelter.id].solarBonus || 0));
+    if (built(s, 'bikegen') && s.bikePower && need > free + sun) { const t = Math.min(s.bikePower, need - free - sun); s.bikePower -= t; free += t; }
     const d0 = this.count('diesel'), p0 = s.opened.power;
     const solarN = Math.min(2, this.count('solar'));
     const ok = need - free <= 0 ? true : o.call(this, need - free);

@@ -155,7 +155,7 @@
       this.log(`${d.icon} 你捡到了一份东西：「${d.title}」（收集品 ${s.docs.length}/${D.DOCS.length}，点自己的头像查看）`, 'event');
       if (s.docs.length === D.DOCS.length) { this.points(150, '收集齐了全部记录'); this.log('📚 你拼出了这座城沦陷的全部经过。', 'big'); }
     },
-    maybeDoc(p) { if (this.s.phase === 'survival' && Math.random() < p) this.foundDoc(); },
+    maybeDoc(p) { if (this.s.phase === 'survival' && Math.random() < p) { this.foundDoc(); if (this.socGain) this.socGain('knowledge', 3); } },   // 读文件也长学识
     // 剧情战斗：小队对势力
     async storyFight(fid, mult, place, onWin) {
       const s = this.s; const f = this.fac(fid); const F = D.FACTIONS[fid];
@@ -274,6 +274,19 @@
     (s.threats || []).forEach(t => { if (t.hit) t.hit = 0; });
     if (s.today.hordeBase) { s.tonight = s.today.hordeBase; delete s.today.hordeBase; }
   };
+  // 势力、营救的对话：答完之前不能做别的行动（以前可以趁文字还在打字时点「结束白天」）
+  ['factionMenu', 'facTrade', 'hostageMenu'].forEach(n => wrap(n, async function (o, a) { if (this._menu) return; this._menu = true; try { return await o.apply(this, a); } finally { this._menu = false; this.refresh(); } }));
+  // 屋顶的 SOS：画完后一周内，每天早上有机会引来一个幸存者
+  wrap('longMorning', function (o, a) {
+    const r = o.apply(this, a); const s = this.s;
+    if (s.phase === 'survival' && s.flags.sosSign > 0 && s.sDay - s.flags.sosSign <= 7 && s.sDay > s.flags.sosSign && Math.random() < 0.2) { s.flags.sosGuest = true; }
+    return r;
+  });
+  wrap('startSurvivalDay', async function (o, a) {
+    const r = await o.apply(this, a); const s = this.s;
+    if (s.flags.sosGuest && s.phase === 'survival') { s.flags.sosGuest = false; this.log('🆘 有人看到了屋顶上的 SOS，一路找了过来。', 'event'); await this.meetSurvivor({ direct: true }); }
+    return r;
+  });
   wrap('nightLabel', function (o, a) { const s = this.s; return s.today && s.today.night === 'human' ? `🔫 ${D.FACTIONS[s.today.raider].name}突袭` : o.apply(this, a); });
   wrap('nightAttack', async function (o, a) {
     const s = this.s;

@@ -155,7 +155,7 @@
       this.log(`${d.icon} You found something: "${d.title}" (collectibles ${s.docs.length}/${D.DOCS.length}; tap your own portrait to read)`, 'event');
       if (s.docs.length === D.DOCS.length) { this.points(150, 'Collected every record'); this.log('📚 You\'ve pieced together the whole story of how the city fell.', 'big'); }
     },
-    maybeDoc(p) { if (this.s.phase === 'survival' && Math.random() < p) this.foundDoc(); },
+    maybeDoc(p) { if (this.s.phase === 'survival' && Math.random() < p) { this.foundDoc(); if (this.socGain) this.socGain('knowledge', 3); } },   // 读文件也长学识
     // 剧情战斗：小队对势力
     async storyFight(fid, mult, place, onWin) {
       const s = this.s; const f = this.fac(fid); const F = D.FACTIONS[fid];
@@ -274,6 +274,19 @@
     (s.threats || []).forEach(t => { if (t.hit) t.hit = 0; });
     if (s.today.hordeBase) { s.tonight = s.today.hordeBase; delete s.today.hordeBase; }
   };
+  // 势力、营救的对话：答完之前不能做别的行动（以前可以趁文字还在打字时点「结束白天」）
+  ['factionMenu', 'facTrade', 'hostageMenu'].forEach(n => wrap(n, async function (o, a) { if (this._menu) return; this._menu = true; try { return await o.apply(this, a); } finally { this._menu = false; this.refresh(); } }));
+  // 屋顶的 SOS：画完后一周内，每天早上有机会引来一个幸存者
+  wrap('longMorning', function (o, a) {
+    const r = o.apply(this, a); const s = this.s;
+    if (s.phase === 'survival' && s.flags.sosSign > 0 && s.sDay - s.flags.sosSign <= 7 && s.sDay > s.flags.sosSign && Math.random() < 0.2) { s.flags.sosGuest = true; }
+    return r;
+  });
+  wrap('startSurvivalDay', async function (o, a) {
+    const r = await o.apply(this, a); const s = this.s;
+    if (s.flags.sosGuest && s.phase === 'survival') { s.flags.sosGuest = false; this.log('🆘 Someone saw the SOS on the roof and followed it here.', 'event'); await this.meetSurvivor({ direct: true }); }
+    return r;
+  });
   wrap('nightLabel', function (o, a) { const s = this.s; return s.today && s.today.night === 'human' ? `🔫 ${D.FACTIONS[s.today.raider].name} raid` : o.apply(this, a); });
   wrap('nightAttack', async function (o, a) {
     const s = this.s;

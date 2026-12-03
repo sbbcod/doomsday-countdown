@@ -81,6 +81,9 @@
     memUid(uid) { return uid == null ? null : this.s.team.find(m => m.uid === uid) || null; },
     loyal(m, n) { if (m) m.loyal = clamp(Math.round((m.loyal || 0) + n), 0, 100); },
     loyalAll(n) { this.s.team.forEach(m => this.loyal(m, n)); },
+    // 谈心、聊天、做饭这些不花行动点的日常，最多把忠诚拉到 75；再往上要靠心愿、礼物和共度时光
+    loyalSoft(m, n) { if (m && n > 0 && (m.loyal || 0) < 75) this.loyal(m, Math.min(n, 75 - (m.loyal || 0))); else if (n < 0) this.loyal(m, n); },
+    loyalAllSoft(n) { this.s.team.forEach(m => this.loyalSoft(m, n)); },
     joinedDays(m) { return (this.s.sDay || 0) - (m.join || 0); },
     spy() { return this.s.team.find(m => m.nature === 'spy') || null; },
     dropMember(m) { this.s.team = this.s.team.filter(x => x !== m); },
@@ -201,7 +204,7 @@
       const today = s.today || {};
       const acts = [];
       const surv = s.phase === 'survival';
-      acts.push({ id: 'talk', label: '谈心', gi: 'conversation', desc: '忠诚 +4，也许能听到 TA 的故事', disabled: !surv || today['talk_' + uid], reason: !surv ? '' : '今天已经聊过了' });
+      acts.push({ id: 'talk', label: '谈心', gi: 'conversation', desc: '忠诚 +3（最多到 75），也许能听到 TA 的故事', disabled: !surv || today['talk_' + uid], reason: !surv ? '' : '今天已经聊过了' });
       const gift = ['candy', 'coffee', 'cigarette', 'tissue', 'honey', 'hotpot'].find(k => this.count(k));
       acts.push({ id: 'gift', label: gift ? `送礼（${ITEMS[gift].name}）` : '送礼', gi: 'present', desc: '忠诚 +12', disabled: !surv || !gift || today['gift_' + uid], reason: !gift ? '没有能送的东西' : today['gift_' + uid] ? '今天已经送过了' : '' });
       if (m.knownAs !== m.nature || !m.knownAs) acts.push({ id: 'appraise', label: `鉴定（剩 ${s.appraiseCards || 0} 张）`, gi: 'magnifying-glass', desc: '用一张人物鉴定卡看穿 TA', disabled: !(s.appraiseCards > 0), reason: '去系统商城兑换「人物鉴定卡」' });
@@ -222,7 +225,7 @@
       try {
         if (id === 'talk') {
           if (s.today['talk_' + uid] || s.phase !== 'survival') return;
-          s.today['talk_' + uid] = 1; m.talks++; this.loyal(m, 4 + (s.morale >= 60 ? 2 : 0));
+          s.today['talk_' + uid] = 1; m.talks++; this.loyalSoft(m, 3 + (s.morale >= 60 ? 1 : 0));
           const B = D.BIOS[m.key] || D.BIOS[m.name];
           const bad = m.nature !== 'good' && m.knownAs !== m.nature && D.NATURE_TELLS[m.nature];
           let line;
@@ -585,8 +588,8 @@
           }
           if (surv) {
             const why = this.foodTotal() < 3 ? '食物不够' : (s.dark && !this.count('stove')) ? '停电了，又没有卡式炉' : null;
-            o('meal', '做一顿热饭', `消耗 3 份食物：士气 +6、全队健康 +4、忠诚 +2${this.hasSkill('cook') ? '（有厨师，士气再 +4）' : ''}`, { daily: true, used: day('meal'), why, run: () => {
-              this.useFood(3); this.morale(6 + (this.hasSkill('cook') ? 4 : 0) + (F.feastRecipe ? 2 : 0)); this.healAll(4); this.loyalAll(2);
+            o('meal', '做一顿热饭', `消耗 3 份食物：士气 +6、全队健康 +4、忠诚 +1${this.hasSkill('cook') ? '（有厨师，士气再 +4）' : ''}`, { daily: true, used: day('meal'), why, run: () => {
+              this.useFood(3); this.morale(6 + (this.hasSkill('cook') ? 4 : 0) + (F.feastRecipe ? 2 : 0)); this.healAll(4); this.loyalAllSoft(1);
               this.log(this.pick(['一锅热腾腾的杂烩汤。大家围着锅，谁也没说话，只听得见喝汤的声音。', '罐头肉炒米饭。香味飘满了整间屋子。', '你们用最后一点调料做了一锅麻辣烫。辣得所有人眼泪直流。']), 'good'); } });
           }
           break;
@@ -601,8 +604,8 @@
           break;
         case 'sofa':
           if (prep) o('phone', '刷刷手机', '看看外面的世界在发生什么', { daily: true, used: day('phone'), run: () => { this.log(`📱 ${this.newsLine()}`); this.stam(3); } });
-          if (surv) o('chat', '大家坐下聊聊', team ? '全队忠诚 +3，士气 +3，可能听到某个人的故事' : '你一个人，跟谁聊？', { daily: true, used: day('chat'), why: team ? null : '只有你一个人', run: () => {
-            this.loyalAll(3); this.morale(3); const m = this.pick(s.team); m.talks++;
+          if (surv) o('chat', '大家坐下聊聊', team ? '全队忠诚 +2（最多到 75），士气 +3，可能听到某个人的故事' : '你一个人，跟谁聊？', { daily: true, used: day('chat'), why: team ? null : '只有你一个人', run: () => {
+            this.loyalAllSoft(2); this.morale(3); const m = this.pick(s.team); m.talks++;
             const B = D.BIOS[m.key] || D.BIOS[m.name];
             const page = B && B.pages[Math.min(B.pages.length - 1, m.talks >= 2 && (m.loyal >= 60 || m.talks >= 2) ? 1 : 0)];
             this.log(`🛋️ 大家围坐在一起。${m.name}讲起了自己的事：`, 'event'); if (page) this.log(page, 'dim'); } });
@@ -628,7 +631,7 @@
             const label = { normal: '正常', half: '减半', feast: '加餐' }[s.ration || 'normal'];
             o('ration', `定量配给（现在：${label}）`, '减半省 40% 口粮但伤士气；加餐反之', { run: () => this.chooseRation() });
             o('meeting', '召开家庭会议', team ? '士气 +2、全队忠诚 +1；有人心里有鬼的话，也许会露出马脚' : '只有你一个人', { daily: true, used: day('meeting'), why: team ? null : '只有你一个人', run: () => {
-              this.morale(2); this.loyalAll(1);
+              this.morale(2); this.loyalAllSoft(1);
               const sus = s.team.filter(m => m.nature !== 'good' && m.knownAs !== m.nature && D.NATURE_TELLS[m.nature]);
               if (sus.length && Math.random() < 0.5) { const m = this.pick(sus); this.log(`🗒️ 开会时，${this.pick(D.NATURE_TELLS[m.nature]).replace(/TA/g, m.name)}`, 'event'); }
               else this.log('🗒️ 你们分配了守夜班次，清点了物资。大家心里踏实了一点。', 'good'); } });
@@ -708,7 +711,7 @@
           if (surv) o('haul', '收网', '体力 -10', { cost: { stamina: 10 }, daily: true, used: day('haul'), run: () => { if (Math.random() < 0.6) { this.addFood(2); this.log('网里有两条大鲤鱼！', 'good'); } else this.log('网里只有水草和一只塑料袋。', 'dim'); } });
           break;
         case 'helipad':
-          if (surv) o('sos', '画一个巨大的 SOS', '1 行动 · 救援更容易找到你们', { cost: { ap: 1 }, once: 'game', used: once('sos'), run: () => { F.sosSign = true; this.morale(5); this.points(10, 'SOS'); this.log('你们用油漆在停机坪上画了一个十米宽的 SOS。', 'good'); } });
+          if (surv) o('sos', '画一个巨大的 SOS', '1 行动 · 救援更容易找到你们', { cost: { ap: 1 }, once: 'game', used: once('sos'), run: () => { F.sosSign = s.sDay; this.morale(5); this.points(10, 'SOS'); this.log('你们用油漆在停机坪上画了一个十米宽的 SOS。', 'good'); } });
           break;
         default:
           break;

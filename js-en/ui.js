@@ -113,11 +113,23 @@
   function closeModal() { $('modal').hidden = true; $('modal-box').innerHTML = ''; }
 
   // 最后一个选项是「算了 / 不去了 / 返回」这类，或者只有一个「知道了」，就给 ✕
+  // 头像：有图显示图，没图显示原来的表情符号
+  const PORT = window.GamePortraits || { has: () => false, html: (x, e) => e || '' };
+  const FACE = (x, emoji, cls) => PORT.html(x, emoji, cls);
+  // 对话的说话人：标题以某个有头像的队员（或亲友）的名字开头，例如「沈夜 · Rank 3」「大壮的训练营」
+  function speakerOf(o) {
+    const s = engine.s; const t = o.title || ''; if (!s || !t) return null;
+    const L = (s.team || []).concat(s.reserve || []).filter(m => m.name && m.name.length >= 2 && PORT.has(m));
+    Object.keys(NPCS).forEach(k => { if (PORT.has(k)) L.push({ key: k, name: NPCS[k].name }); });
+    return L.sort((a, b) => b.name.length - a.name.length).find(m => t.indexOf(m.name) === 0) || null;
+  }
   const CANCEL_RE = /^(算了|不去了|返回|取消|Never mind|Forget it|Back|Cancel)/; // i18n-ok
   function showChoice(o) {
     return new Promise(res => {
       const btns = o.options.map((op, i) => `<button class="choice" data-i="${i}" ${op.disabled ? 'disabled' : ''}>${esc(op.label)}${op.desc || op.reason ? `<small>${op.desc ? esc(op.desc) : ''}${op.disabled && op.reason ? ` <span class="why">(${esc(op.reason)})</span>` : ''}</small>` : ''}</button>`).join('');
-      const b = openModal(`<div class="modal-title">${o.icon ? `<span>${o.icon}</span>` : ''}${esc(o.title || '')}</div>${o.text ? `<div class="modal-text">${esc(o.text)}</div>` : ''}${btns}`);
+      const sp = speakerOf(o);
+      const face = sp ? `<div class="talk-face">${FACE(sp, '', 'face-l')}<b>${esc(sp.name)}</b></div>` : '';
+      const b = openModal(`<div class="modal-title">${o.icon ? `<span>${o.icon}</span>` : ''}${esc(o.title || '')}</div>${face ? `<div class="talk">${face}<div class="talk-body">` : ''}${o.text ? `<div class="modal-text">${esc(o.text)}</div>` : ''}${face ? '</div></div>' : ''}${btns}`);
       b.querySelectorAll('.choice').forEach(btn => btn.addEventListener('click', () => {
         A.play('click'); closeModal(); fast = false; res(+btn.dataset.i);
       }));
@@ -267,7 +279,7 @@
     const m = P.m;
     const nat = P.nature ? `<span class="pf-nat" style="color:${P.nature.color}">${P.nature.icon} ${P.nature.name}</span><small>${esc(P.nature.desc)}</small>` : `<span class="pf-nat unk">???</span><small>${esc(P.hint)}</small>`;
     const lc = m.loyal >= 70 ? 'hi' : m.loyal >= 40 ? 'mid' : 'lo';
-    const b = openModal(`<div class="pf">\n <div class="pf-head"><div class="pf-ic">${m.icon}</div><div class="pf-hd"><div class="pf-name">${esc(m.name)}<span class="pf-tag">${esc(P.bio.tag || '')}</span></div><div class="pf-sub">Combat ${m.combat}${m.skill ? ' · ' + esc(SKILLS[m.skill]) : ''} · Health ${Math.max(0, m.hp)}/${m.hpMax}${m.infected ? ' · 🩸infected' : ''} · Together ${Math.max(0, engine.joinedDays(m))} ${(Math.max(0, engine.joinedDays(m))) == 1 ? 'day' : 'days'} ${s.phase === 'survival' ? ` · stress ${Math.round(m.stress || 0)}` : ''}${engine.bondRank && D.BONDS && Object.keys(D.BONDS).some(id => engine.bondMember(id) === m) ? ` · 💞 Rank ${engine.bondRank(Object.keys(D.BONDS).find(id => engine.bondMember(id) === m))}` : ''}</div></div></div>\n <div class="pf-row"><span class="k">Loyalty</span><div class="loyal ${lc}"><i style="width:${m.loyal}%"></i></div><b>${m.loyal}</b></div>\n <div class="pf-row nat"><span class="k">Nature</span><div>${nat}</div></div>\n <div class="pf-bio">${P.pages.map(t => `<p>${esc(t)}</p>`).join('')}${P.locked ? `<p class="locked">🔒 Still ${P.locked} profile pages locked (talk more, raise loyalty ${P.wish ? ', help with their wish' : ''})</p>` : ''}</div>\n ${P.wish ? `<div class="pf-wish ${P.quest ? 'done' : ''}">${P.quest ? '✅' : '💭'} Wish: ${esc(P.wish)}</div>` : ''}\n <div class="pf-acts">${P.acts.map(a => `<button class="btn btn-sm ${a.danger ? 'btn-danger' : 'btn-sys'}" data-pa="${a.id}" ${a.disabled ? 'disabled' : ''}>${ic(a.gi)} ${esc(a.label)}<small>${esc(a.disabled && a.reason ? a.reason : a.desc)}</small></button>`).join('')}</div>\n <div class="shop-btns"><button class="btn" id="pf-close">Close</button></div></div>`, 'wide');
+    const b = openModal(`<div class="pf">\n <div class="pf-head"><div class="pf-ic ${PORT.has(m) ? 'has-face' : ''}">${FACE(m, m.icon, 'face-m')}</div><div class="pf-hd"><div class="pf-name">${esc(m.name)}<span class="pf-tag">${esc(P.bio.tag || '')}</span></div><div class="pf-sub">Combat ${m.combat}${m.skill ? ' · ' + esc(SKILLS[m.skill]) : ''} · Health ${Math.max(0, m.hp)}/${m.hpMax}${m.infected ? ' · 🩸infected' : ''} · Together ${Math.max(0, engine.joinedDays(m))} ${(Math.max(0, engine.joinedDays(m))) == 1 ? 'day' : 'days'} ${s.phase === 'survival' ? ` · stress ${Math.round(m.stress || 0)}` : ''}${engine.bondRank && D.BONDS && Object.keys(D.BONDS).some(id => engine.bondMember(id) === m) ? ` · 💞 Rank ${engine.bondRank(Object.keys(D.BONDS).find(id => engine.bondMember(id) === m))}` : ''}</div></div></div>\n <div class="pf-row"><span class="k">Loyalty</span><div class="loyal ${lc}"><i style="width:${m.loyal}%"></i></div><b>${m.loyal}</b></div>\n <div class="pf-row nat"><span class="k">Nature</span><div>${nat}</div></div>\n <div class="pf-bio">${P.pages.map(t => `<p>${esc(t)}</p>`).join('')}${P.locked ? `<p class="locked">🔒 Still ${P.locked} profile pages locked (talk more, raise loyalty ${P.wish ? ', help with their wish' : ''})</p>` : ''}</div>\n ${P.wish ? `<div class="pf-wish ${P.quest ? 'done' : ''}">${P.quest ? '✅' : '💭'} Wish: ${esc(P.wish)}</div>` : ''}\n <div class="pf-acts">${P.acts.map(a => `<button class="btn btn-sm ${a.danger ? 'btn-danger' : 'btn-sys'}" data-pa="${a.id}" ${a.disabled ? 'disabled' : ''}>${ic(a.gi)} ${esc(a.label)}<small>${esc(a.disabled && a.reason ? a.reason : a.desc)}</small></button>`).join('')}</div>\n <div class="shop-btns"><button class="btn" id="pf-close">Close</button></div></div>`, 'wide');
     b.querySelectorAll('[data-pa]').forEach(btn => btn.addEventListener('click', async () => { A.play('click'); closeModal(); await engine.memberAct(uid, btn.dataset.pa); render(); if (engine.memUid(uid) && btn.dataset.pa !== 'expel') openProfile(uid); }));
     $('pf-close').onclick = closeModal;
   }
@@ -280,7 +292,7 @@
   }
   function openNpcBio(k) {
     const N = NPCS[k]; const B = D.BIOS[k]; if (!N || !B) return;
-    openModal(`<div class="pf"><div class="pf-head"><div class="pf-ic">${N.icon}</div><div class="pf-hd"><div class="pf-name">${esc(N.name)}<span class="pf-tag">${esc(B.tag)}</span></div><div class="pf-sub">${esc(N.rel)} · coming to meet you the night before the end</div></div></div><div class="pf-bio"><p>${esc(B.pages[0])}</p></div>${B.wish ? `<div class="pf-wish">💭 Wish: ${esc(B.wish)}</div>` : ''}<div class="shop-btns"><button class="btn" id="pf-close">Close</button></div></div>`, 'wide');
+    openModal(`<div class="pf"><div class="pf-head"><div class="pf-ic ${PORT.has(k) ? 'has-face' : ''}">${FACE(k, N.icon, 'face-m')}</div><div class="pf-hd"><div class="pf-name">${esc(N.name)}<span class="pf-tag">${esc(B.tag)}</span></div><div class="pf-sub">${esc(N.rel)} · coming to meet you the night before the end</div></div></div><div class="pf-bio"><p>${esc(B.pages[0])}</p></div>${B.wish ? `<div class="pf-wish">💭 Wish: ${esc(B.wish)}</div>` : ''}<div class="shop-btns"><button class="btn" id="pf-close">Close</button></div></div>`, 'wide');
     $('pf-close').onclick = closeModal;
   }
   // ---------------- 盘点 / 日程 ----------------
@@ -807,7 +819,7 @@
     html += s.team.map(m => {
       const N = m.knownAs ? D.NATURES[m.knownAs] : null;
       const lc = m.loyal >= 70 ? 'hi' : m.loyal >= 40 ? 'mid' : 'lo';
-      return `<div class="member click" data-uid="${m.uid}"><div class="m-icon">${m.icon}</div><div class="m-main"><div>${esc(m.name)}${m.infected ? ' 🩸Infected' : ''} <span class="m-nat" title="${N ? esc(N.name + ':' + N.desc) : 'Nature unknown'}" style="${N ? `color:${N.color}` : ''}">${N ? N.icon + N.name : '?'}</span> <span style="color:var(--dim);font-size:12px">${Math.max(0, m.hp)}/${m.hpMax}</span></div><div class="m-sub">Combat ${m.combat}${m.skill ? ' · ' + esc(SKILLS[m.skill]) : ''}${m.quest === 'done' ? ' · 💞' : ''}${m.ill && D.ILLS ? ` · ${D.ILLS[m.ill.k].icon}${esc(D.ILLS[m.ill.k].name)}` : ''}</div>${s.phase === 'survival' && engine.jobLabel ? `<div class="m-job">${esc(engine.jobLabel(m))}${engine.tired(m) >= 60 ? ` · 😩fatigue ${engine.tired(m)}` : ''}</div>` : ''}${hpbar(m.hp, m.hpMax)}<div class="m-loyal ${lc}" title=" Loyalty ${m.loyal}"><i style="width:${m.loyal}%"></i></div></div></div>`;
+      return `<div class="member click" data-uid="${m.uid}"><div class="m-icon">${FACE(m, m.icon, 'face-s')}</div><div class="m-main"><div>${esc(m.name)}${m.infected ? ' 🩸Infected' : ''} <span class="m-nat" title="${N ? esc(N.name + ':' + N.desc) : 'Nature unknown'}" style="${N ? `color:${N.color}` : ''}">${N ? N.icon + N.name : '?'}</span> <span style="color:var(--dim);font-size:12px">${Math.max(0, m.hp)}/${m.hpMax}</span></div><div class="m-sub">Combat ${m.combat}${m.skill ? ' · ' + esc(SKILLS[m.skill]) : ''}${m.quest === 'done' ? ' · 💞' : ''}${m.ill && D.ILLS ? ` · ${D.ILLS[m.ill.k].icon}${esc(D.ILLS[m.ill.k].name)}` : ''}</div>${s.phase === 'survival' && engine.jobLabel ? `<div class="m-job">${esc(engine.jobLabel(m))}${engine.tired(m) >= 60 ? ` · 😩fatigue ${engine.tired(m)}` : ''}</div>` : ''}${hpbar(m.hp, m.hpMax)}<div class="m-loyal ${lc}" title=" Loyalty ${m.loyal}"><i style="width:${m.loyal}%"></i></div></div></div>`;
     }).join('');
     if (s.phase === 'prep') {
       html += Object.keys(s.npcs).filter(k => s.npcs[k].believed && NPCS[k].member && !NPCS[k].mocker && !(s.flags.noFamily && (k === 'mom' || k === 'dad'))).map(k => `<div class="member pending click" data-npc="${k}"><div class="m-icon">${NPCS[k].icon}</div><div class="m-main"><div>${NPCS[k].name}</div><div class="m-sub">Believes you · coming to meet you the night before the end</div></div></div>`).join('');

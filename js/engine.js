@@ -431,7 +431,7 @@
 
     async act(id) {
       const s = this.s;
-      if (this.busy || !s) return;
+      if (this.busy || this._menu || !s) return;   // _menu：势力、营救之类的对话还没答完
       const a = ACT[id]; if (!a) return;
       const why = this.reason(a);
       if (why) { this.io.toast(why === 'hidden' ? '现在不能这样做' : why); return; }
@@ -561,6 +561,7 @@
       if (s.phase !== 'prep' && s.phase !== 'survival') return '现在不能兑换';
       if (item.need && !s.perks[item.need]) { const it = SHOP.find(x => x.id === item.need); return `需要先兑换「${it ? it.name : item.need}」`; }
       if (item.id === 'timecard' && s.today.timecard) return '今天已用过';
+      if (item.daily && (s.today['shop_' + item.id] || 0) >= item.daily) return '今天已兑换';
       if (item.id === 'stealth' && s.today.stealth) return '今天已用过';
       if (item.id === 'repair' && !Math.min(s.shelter.wear, this.structTotal())) return '没有破损';
       if (item.id === 'gift' && this.free() < 5) return '仓库空间不足';
@@ -576,7 +577,7 @@
       this.busy = true;
       try {
         this.s.points -= this.shopPrice(item);
-        this.s.shopBought[id] = (this.s.shopBought[id] || 0) + 1;
+        this.s.shopBought[id] = (this.s.shopBought[id] || 0) + 1; this.s.today['shop_' + id] = (this.s.today['shop_' + id] || 0) + 1;
         this.log(`✨ 兑换【${item.name}】（-${this.shopPrice(item)} 积分）`, 'sys');
         await this.grantPerk(id);
       } finally { this.busy = false; this.refresh(); this.save(); }
@@ -726,6 +727,17 @@
     async doMove(id) {
       const s = this.s; const S = SHELTERS[id];
       const veh = s.truck || s.pickup || s.hasCar;
+      // 新住处放不下：先说清楚，让玩家选丢掉多出来的东西，还是不搬
+      const old = s.shelter; s.shelter = { id, upgrades: {}, fort: 0, wear: 0, bonusCap: 0 };
+      const over = this.used() - this.cap(); s.shelter = old;
+      if (over > 0) {
+        const i = await this.choose(`搬去${S.name}`, `新住处的仓库只有 ${S.cap} 格，你现在的东西多出 ${over} 格，搬过去放不下。\n\n可以先把最不值钱的东西丢掉再搬，或者先不搬。`, [{ label: `丢掉多出来的 ${over} 格，搬家`, desc: '按单价从低到高丢' }, { label: '先不搬了', desc: '不花钱，不花时间' }], S.icon);
+        if (i !== 0) return false;
+        s.shelter = { id, upgrades: {}, fort: 0, wear: 0, bonusCap: 0 };
+        const L = Object.keys(s.inv).filter(k => ITEMS[k]).sort((a, b) => ITEMS[a].price / ITEMS[a].space - ITEMS[b].price / ITEMS[b].space); const lost = [];
+        for (const k of L) { let n = 0; while (this.used() > this.cap() && s.inv[k]) { this.take(k, 1); n++; } if (n) lost.push(`${ITEMS[k].icon}${ITEMS[k].name}×${n}`); if (this.used() <= this.cap()) break; }
+        if (lost.length) this.log(`🗑️ 搬不走，只能丢下：${lost.join('、')}。`, 'bad');
+      }
       s.shelter = { id, upgrades: {}, fort: 0, wear: 0, bonusCap: 0 };
       const MOVE_TEXT = {
         villa: '你在城郊找到一栋带院子的独栋小楼。房东看你一次付清一年租金，乐得合不拢嘴。',
@@ -1133,8 +1145,10 @@
         const soft = s.builds && s.builds.tunnel ? 0.5 : 1;
         if (soft < 1) this.log('🕳️ 大家退进了逃生地道，损失少了一半。', 'dim');
         const lo = Math.round(diff * 0.3 * soft), hi = Math.round(diff * 0.6 * soft);
-        this.hurt('player', Math.min(50, this.rint(lo, hi)), 'zombie');
-        s.team.forEach(m => { m.hp -= Math.min(50, this.rint(lo, hi)); });
+        // 平时一晚最多掉 50 血；最后一夜尸王总攻，最多掉 80：带伤迎战的人会死
+        const capH = s.sDay >= CONFIG.surviveDays ? 80 : 50;
+        this.hurt('player', Math.min(capH, this.rint(lo, hi)), 'zombie');
+        s.team.forEach(m => { if (!m.away) m.hp -= Math.min(capH, this.rint(lo, hi)); });
         if (diff > 12 && this.chance(0.3)) {
           const p = this.pick(this.people());
           if (p.isPlayer) s.pInfected = 1; else p.ref.infected = 1;

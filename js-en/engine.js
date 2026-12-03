@@ -431,7 +431,7 @@
 
     async act(id) {
       const s = this.s;
-      if (this.busy || !s) return;
+      if (this.busy || this._menu || !s) return;   // _menu：势力、营救之类的对话还没答完
       const a = ACT[id]; if (!a) return;
       const why = this.reason(a);
       if (why) { this.io.toast(why === 'hidden' ? 'You can\'t do that right now' : why); return; }
@@ -561,6 +561,7 @@
       if (s.phase !== 'prep' && s.phase !== 'survival') return 'Can\'t redeem right now';
       if (item.need && !s.perks[item.need]) { const it = SHOP.find(x => x.id === item.need); return `Redeem "${it ? it.name : item.need}" first`; }
       if (item.id === 'timecard' && s.today.timecard) return 'Already used today';
+      if (item.daily && (s.today['shop_' + item.id] || 0) >= item.daily) return 'Already redeemed today';
       if (item.id === 'stealth' && s.today.stealth) return 'Already used today';
       if (item.id === 'repair' && !Math.min(s.shelter.wear, this.structTotal())) return 'No damage';
       if (item.id === 'gift' && this.free() < 5) return 'Not enough warehouse space';
@@ -576,7 +577,7 @@
       this.busy = true;
       try {
         this.s.points -= this.shopPrice(item);
-        this.s.shopBought[id] = (this.s.shopBought[id] || 0) + 1;
+        this.s.shopBought[id] = (this.s.shopBought[id] || 0) + 1; this.s.today['shop_' + id] = (this.s.today['shop_' + id] || 0) + 1;
         this.log(`✨ Redeemed [${item.name}] (-${this.shopPrice(item)} ${(this.shopPrice(item)) == 1 ? 'point' : 'points'})`, 'sys');
         await this.grantPerk(id);
       } finally { this.busy = false; this.refresh(); this.save(); }
@@ -726,6 +727,17 @@
     async doMove(id) {
       const s = this.s; const S = SHELTERS[id];
       const veh = s.truck || s.pickup || s.hasCar;
+      // 新住处放不下：先说清楚，让玩家选丢掉多出来的东西，还是不搬
+      const old = s.shelter; s.shelter = { id, upgrades: {}, fort: 0, wear: 0, bonusCap: 0 };
+      const over = this.used() - this.cap(); s.shelter = old;
+      if (over > 0) {
+        const i = await this.choose(`Move to ${S.name}`, `The new place only has ${S.cap} storage slots; your things are ${over} ${(over) == 1 ? 'slot' : 'slots'} over and won't fit.\n\nYou can throw away the least valuable things first, or not move for now.`, [{ label: `Throw away the extra ${over} ${(over) == 1 ? 'slot' : 'slots'} and move`, desc: 'Cheapest per slot goes first' }, { label: 'Don\'t move for now', desc: 'Costs no money and no time' }], S.icon);
+        if (i !== 0) return false;
+        s.shelter = { id, upgrades: {}, fort: 0, wear: 0, bonusCap: 0 };
+        const L = Object.keys(s.inv).filter(k => ITEMS[k]).sort((a, b) => ITEMS[a].price / ITEMS[a].space - ITEMS[b].price / ITEMS[b].space); const lost = [];
+        for (const k of L) { let n = 0; while (this.used() > this.cap() && s.inv[k]) { this.take(k, 1); n++; } if (n) lost.push(`${ITEMS[k].icon}${ITEMS[k].name}×${n}`); if (this.used() <= this.cap()) break; }
+        if (lost.length) this.log(`🗑️ Couldn't take it all; left behind: ${lost.join(', ')}.`, 'bad');
+      }
       s.shelter = { id, upgrades: {}, fort: 0, wear: 0, bonusCap: 0 };
       const MOVE_TEXT = {
         villa: 'You find a detached house with a yard on the edge of town. The landlord can\'t stop grinning when you pay a full year up front.',
@@ -1133,8 +1145,10 @@
         const soft = s.builds && s.builds.tunnel ? 0.5 : 1;
         if (soft < 1) this.log('🕳️ Everyone fell back into the escape tunnel; losses were halved.', 'dim');
         const lo = Math.round(diff * 0.3 * soft), hi = Math.round(diff * 0.6 * soft);
-        this.hurt('player', Math.min(50, this.rint(lo, hi)), 'zombie');
-        s.team.forEach(m => { m.hp -= Math.min(50, this.rint(lo, hi)); });
+        // 平时一晚最多掉 50 血；最后一夜尸王总攻，守不住就没有上限
+        const capH = s.sDay >= CONFIG.surviveDays ? 999 : 50;
+        this.hurt('player', Math.min(capH, this.rint(lo, hi)), 'zombie');
+        s.team.forEach(m => { if (!m.away) m.hp -= Math.min(capH, this.rint(lo, hi)); });
         if (diff > 12 && this.chance(0.3)) {
           const p = this.pick(this.people());
           if (p.isPlayer) s.pInfected = 1; else p.ref.infected = 1;

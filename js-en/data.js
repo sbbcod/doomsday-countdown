@@ -194,8 +194,8 @@
   const SHOP = [
     // ---- 补给（消耗品，可以反复买） ----
     { id: 'gift',    cat: 'supply', name: 'Starter pack', icon: '🎁', price: 20, limit: 3, desc: 'Canned meat ×2, bottled water ×2, first-aid kit ×1 (needs 5 slots)' },
-    { id: 'ration',  cat: 'supply', name: 'System rations', icon: '🍱', price: 25, limit: 99, desc: '10 food portions straight into your reserves (no warehouse space)' },
-    { id: 'aqua',    cat: 'supply', name: 'System water', icon: '💧', price: 20, limit: 99, desc: '10 water portions straight into your reserves (no warehouse space)' },
+    { id: 'ration',  cat: 'supply', name: 'System rations', icon: '🍱', price: 25, limit: 99, daily: 1, desc: '10 portions of food straight into your reserves (no storage space). Once per day' },
+    { id: 'aqua',    cat: 'supply', name: 'System water', icon: '💧', price: 20, limit: 99, daily: 1, desc: '10 portions of water straight into your reserves (no storage space). Once per day' },
     { id: 'ammopack',cat: 'supply', name: 'Ammo resupply', icon: '🎯', price: 45, limit: 99, desc: '20 rounds + 12 bolts (loose, no warehouse space)' },
     { id: 'box',     cat: 'supply', name: 'Mystery box', icon: '📦', price: 35, limit: 20, desc: 'A random item: could be a box of noodles, could be a shotgun' },
     { id: 'repair',  cat: 'supply', name: 'Total repair', icon: '🔧', price: 40, limit: 6, survOnly: true, desc: 'Every bit of damage to your safehouse fixed instantly' },

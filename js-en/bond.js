@@ -319,7 +319,7 @@
     return r;
   });
   // 社交属性：做什么涨什么
-  const ACT_SOC = { scav: ['courage', 0.5], salvage: ['craft', 1], build: ['craft', 1], craft: ['craft', 1], sfort: ['craft', 1], radio: ['knowledge', 1], research: ['knowledge', 2], market: ['charm', 1], drill: ['courage', 1], heal: ['empathy', 1] };
+  const ACT_SOC = { scav: ['courage', 0.5], salvage: ['craft', 1], build: ['craft', 1], craft: ['craft', 1], sfort: ['craft', 1], radio: ['knowledge', 2], research: ['knowledge', 3], workshop: ['knowledge', 0.5], heal_: ['knowledge', 0], market: ['charm', 1], drill: ['courage', 1], heal: ['empathy', 1] };
   wrap('act', async function (o, a) {
     const s = this.s; const id = a[0]; const c0 = s && s.counts ? s.counts[id] || 0 : 0;
     const r = await o.apply(this, a);

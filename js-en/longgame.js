@@ -132,7 +132,7 @@
     dog: [2, -1], mother_daughter: [6, 3, -3], couple: [3, -1], child: [5, 3], aunt_beg: [3, -2], boss_beg: [-1, 2],
     doctor_survivor: [5, 2, -3], rooftop: [6, 1], school: [6, 3], saint_stranger: [1, 2, -1], owners_group: [4, -2, -1],
     cannibal_camp: [3, 0], ex_return: [3, 1, -1], station_arrival: [2, -1], acid_cry: [5, 3, -2], cold_neighbor: [-2, 1],
-    trader: [-1, 0, 1], robbers: [0, 2, 0],
+    trader: [0, 1, -1], robbers: [0, 2, 0],
   };
   const ALLY_OPT = { alliance: { 0: 'neighbor' }, school: { 1: 'school' }, ability_user: { 0: 'awakened' } };
   EV.forEach(e => {
@@ -481,7 +481,7 @@
     const s = this.s; s.sDay = LAST;
     const L = this.endingOptions();
     if (L.length === 1) return this.finish(L[0]);
-    const i = await this.choose('Day 100', `Dawn. The Zombie King lies dead beneath your walls.\n\nThe sound of rotor blades in the distance — the last evacuation is here.\n\nBut you know there are other paths open to you.`, L.map(id => ({ label: `${D.ENDINGS[id].icon} ${PICK[id] || D.ENDINGS[id].name}`, desc: `Ending: ${D.ENDINGS[id].name}` })), '🌅');
+    const i = await this.choose('Day 100', `${s.lastWin === false ? 'Dawn. The line broke, but you made it through. The Zombie King dragged itself back north, wounded.' : 'Dawn. The Zombie King lies dead beneath your walls.'}\n\nThe sound of rotor blades in the distance — the last evacuation is here.\n\nBut you know there are other paths open to you.`, L.map(id => ({ label: `${D.ENDINGS[id].icon} ${PICK[id] || D.ENDINGS[id].name}`, desc: `Ending: ${D.ENDINGS[id].name}` })), '🌅');
     return this.finish(L[i >= 0 && i < L.length ? i : 0]);
   };
   // 评级只有这一套标准（羁绊分、难度倍率加完以后也用它重算）
@@ -674,8 +674,14 @@
       { label: '"First Aid and Field Medicine"', desc: 'The infirmary works better, vaccine research is faster', run: (s, G) => { s.flags.medBook = true; G.log('📘 You learn how to clean and stitch wounds.', 'good'); } },
       { label: 'A bundle of novels and comics', desc: 'Morale +12', run: (s, G) => { G.morale(12); G.log('That night, for the first time, there\'s laughter in the house.', 'good'); } },
     ] });
-  S('wedding', { days: [30, LAST - 2], weight: 2, icon: '💒', title: 'An apocalypse wedding', cond: s => s.team.length >= 4,
-    text: (s, G) => { const t = s.team.slice().sort(() => Math.random() - 0.5); s._wed = [t[0].name, t[1].name]; return `${t[0].name} and ${t[1].name} come to you, blushing:\n\n"We... want to get married. Nothing big, we just want everyone to know."`; },
+  // 结婚的两个人：成年、不是一家人、不是谁的恋人
+  const wedPool = (s) => {
+    const lov = {}; Object.keys(s.bonds || {}).forEach(id => { const b = s.bonds[id], B = D.BONDS[id]; if (b && b.lover && B) lov[B.key || id] = 1; });
+    const age = m => { const B = D.BIOS[m.key] || D.BIOS[m.name]; const n = B && parseInt(B.tag, 10); return n > 0 ? n : 30; };
+    return s.team.filter(m => !lov[m.key] && age(m) >= 18 && ['mom', 'dad', 'cousin', 'uncle'].indexOf(m.key) < 0 && (m.loyal || 0) >= 50);
+  };
+  S('wedding', { days: [30, LAST - 2], weight: 2, icon: '💒', title: 'An apocalypse wedding', cond: (s, G) => wedPool(s, G).length >= 2,
+    text: (s, G) => { const t = wedPool(s, G).sort(() => Math.random() - 0.5); s._wed = [t[0].name, t[1].name]; return `${t[0].name} and ${t[1].name} come to you, blushing:\n\n"We... want to get married. Nothing big, we just want everyone to know."`; },
     options: [
       { label: 'Hold a wedding', desc: 'Uses 6 food, morale +18, team loyalty +8', req: (s, G) => (G.foodTotal() < 6 ? 'Not enough food' : null), run: (s, G) => { G.useFood(6); G.morale(18); if (G.loyalAll) G.loyalAll(8); G.log(`You officiated. ${s._wed.join(' and ')} used soda can tabs as rings. That night, nobody thought about zombies.`, 'good'); } },
       { label: '"Now\'s not the time."', desc: 'Morale -3', run: (s, G) => { G.morale(-3); G.log('They nod and say nothing more.'); } },

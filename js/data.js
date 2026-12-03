@@ -194,8 +194,8 @@
   const SHOP = [
     // ---- 补给（消耗品，可以反复买） ----
     { id: 'gift',    cat: 'supply', name: '新手物资包', icon: '🎁', price: 20, limit: 3, desc: '罐头×2、矿泉水×2、急救包×1（需 5 格空间）' },
-    { id: 'ration',  cat: 'supply', name: '系统口粮', icon: '🍱', price: 25, limit: 99, desc: '10 份食物直接放进储备（不占仓库）' },
-    { id: 'aqua',    cat: 'supply', name: '系统净水', icon: '💧', price: 20, limit: 99, desc: '10 份饮水直接放进储备（不占仓库）' },
+    { id: 'ration',  cat: 'supply', name: '系统口粮', icon: '🍱', price: 25, limit: 99, daily: 1, desc: '10 份食物直接放进储备（不占仓库）。每天限兑 1 次' },
+    { id: 'aqua',    cat: 'supply', name: '系统净水', icon: '💧', price: 20, limit: 99, daily: 1, desc: '10 份饮水直接放进储备（不占仓库）。每天限兑 1 次' },
     { id: 'ammopack',cat: 'supply', name: '弹药补给', icon: '🎯', price: 45, limit: 99, desc: '子弹 20 发 + 弩箭 12 支（散装，不占仓库）' },
     { id: 'box',     cat: 'supply', name: '物资盲盒', icon: '📦', price: 35, limit: 20, desc: '随机开出一份物资：可能是一箱泡面，也可能是一把霰弹枪' },
     { id: 'repair',  cat: 'supply', name: '万能修复', icon: '🔧', price: 40, limit: 6, survOnly: true, desc: '安全屋所有破损瞬间修复如新' },

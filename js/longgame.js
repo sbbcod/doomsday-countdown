@@ -132,7 +132,7 @@
     dog: [2, -1], mother_daughter: [6, 3, -3], couple: [3, -1], child: [5, 3], aunt_beg: [3, -2], boss_beg: [-1, 2],
     doctor_survivor: [5, 2, -3], rooftop: [6, 1], school: [6, 3], saint_stranger: [1, 2, -1], owners_group: [4, -2, -1],
     cannibal_camp: [3, 0], ex_return: [3, 1, -1], station_arrival: [2, -1], acid_cry: [5, 3, -2], cold_neighbor: [-2, 1],
-    trader: [-1, 0, 1], robbers: [0, 2, 0],
+    trader: [0, 1, -1], robbers: [0, 2, 0],
   };
   const ALLY_OPT = { alliance: { 0: 'neighbor' }, school: { 1: 'school' }, ability_user: { 0: 'awakened' } };
   EV.forEach(e => {
@@ -481,7 +481,7 @@
     const s = this.s; s.sDay = LAST;
     const L = this.endingOptions();
     if (L.length === 1) return this.finish(L[0]);
-    const i = await this.choose('第一百天', `天亮了。尸王倒在了你们的墙下。\n\n远处传来螺旋桨的声音——最后一班撤离来了。\n\n但你知道，自己还有别的路可以走。`, L.map(id => ({ label: `${D.ENDINGS[id].icon} ${PICK[id] || D.ENDINGS[id].name}`, desc: `结局：${D.ENDINGS[id].name}` })), '🌅');
+    const i = await this.choose('第一百天', `${s.lastWin === false ? '天亮了。防线破了，但你们活了下来。尸王拖着伤退回了城北。' : '天亮了。尸王倒在了你们的墙下。'}\n\n远处传来螺旋桨的声音——最后一班撤离来了。\n\n但你知道，自己还有别的路可以走。`, L.map(id => ({ label: `${D.ENDINGS[id].icon} ${PICK[id] || D.ENDINGS[id].name}`, desc: `结局：${D.ENDINGS[id].name}` })), '🌅');
     return this.finish(L[i >= 0 && i < L.length ? i : 0]);
   };
   // 评级只有这一套标准（羁绊分、难度倍率加完以后也用它重算）
@@ -674,8 +674,14 @@
       { label: '《急救与战地医学》', desc: '医务室效果更好，疫苗研究更快', run: (s, G) => { s.flags.medBook = true; G.log('📘 你们学会了清创和缝合。', 'good'); } },
       { label: '一捆小说和漫画', desc: '士气 +12', run: (s, G) => { G.morale(12); G.log('那天晚上，屋里第一次有了笑声。', 'good'); } },
     ] });
-  S('wedding', { days: [30, LAST - 2], weight: 2, icon: '💒', title: '末日婚礼', cond: s => s.team.length >= 4,
-    text: (s, G) => { const t = s.team.slice().sort(() => Math.random() - 0.5); s._wed = [t[0].name, t[1].name]; return `${t[0].name}和${t[1].name}红着脸来找你：\n\n「我们……想结婚。不用多隆重，就是想让大家知道。」`; },
+  // 结婚的两个人：成年、不是一家人、不是谁的恋人
+  const wedPool = (s) => {
+    const lov = {}; Object.keys(s.bonds || {}).forEach(id => { const b = s.bonds[id], B = D.BONDS[id]; if (b && b.lover && B) lov[B.key || id] = 1; });
+    const age = m => { const B = D.BIOS[m.key] || D.BIOS[m.name]; const n = B && parseInt(B.tag, 10); return n > 0 ? n : 30; };
+    return s.team.filter(m => !lov[m.key] && age(m) >= 18 && ['mom', 'dad', 'cousin', 'uncle'].indexOf(m.key) < 0 && (m.loyal || 0) >= 50);
+  };
+  S('wedding', { days: [30, LAST - 2], weight: 2, icon: '💒', title: '末日婚礼', cond: (s, G) => wedPool(s, G).length >= 2,
+    text: (s, G) => { const t = wedPool(s, G).sort(() => Math.random() - 0.5); s._wed = [t[0].name, t[1].name]; return `${t[0].name}和${t[1].name}红着脸来找你：\n\n「我们……想结婚。不用多隆重，就是想让大家知道。」`; },
     options: [
       { label: '办一场婚礼', desc: '消耗 6 份食物，士气 +18，全队忠诚 +8', req: (s, G) => (G.foodTotal() < 6 ? '食物不够' : null), run: (s, G) => { G.useFood(6); G.morale(18); if (G.loyalAll) G.loyalAll(8); G.log(`你当了证婚人。${s._wed.join('和')}用易拉罐拉环当了戒指。那天晚上没有人去想丧尸。`, 'good'); } },
       { label: '「现在不是时候。」', desc: '士气 -3', run: (s, G) => { G.morale(-3); G.log('他们点点头，没再说什么。'); } },

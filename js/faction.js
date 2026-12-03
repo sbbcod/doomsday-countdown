@@ -59,6 +59,8 @@
       Object.keys(D.FACTIONS).forEach(id => {
         const F = D.FACTIONS[id], f = s.fac[id]; if (f.dead) return;
         if (f.power <= 0) { this.facFall(id); return; }   // 实力打光了就垮
+        // 流窜劫匪是亡命徒：休战期一过，关系每天往回掉，进贡一次管不了一辈子
+        if (id === 'raiders' && (f.truce || 0) < n && f.rep > -45) f.rep = Math.max(-45, f.rep - 2);
         if (!f.known && n >= F.from) { f.known = true; this.log(`📻 你第一次听说了「${F.icon}${F.name}」：${F.desc}。（行动「势力往来」）`, 'event'); }
         if (id === 'cult' && f.known) f.power = Math.min(120, f.power + 0.8);
         else f.power = Math.min(F.power * 1.3, f.power + 0.6);
