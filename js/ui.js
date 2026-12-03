@@ -249,7 +249,7 @@
     return new Promise(res => {
       const st = r.stats; const sc = r.score;
       const rows = sc.parts.map(p => `<tr><td>${esc(p[0])}：${esc(p[1])}</td><td>+${p[2]}</td></tr>`).join('');
-      const b = openModal(`<div class="ending"><div class="e-icon">${r.ending.icon}</div><div class="e-name">结局 · ${esc(r.ending.name)}</div><div class="e-text">${esc(r.text)}</div>${engine.epilogue ? `<div class="e-epi"><b>尾声</b>${engine.epilogue().map(x => `<div>${esc(x)}</div>`).join('')}</div>` : ''}
+      const b = openModal(`<div class="ending"><div class="e-icon">${r.ending.icon}</div><div class="e-name">结局 · ${esc(r.ending.name)}</div><div class="e-text">${esc(r.text)}</div>${r.ending.kind === 'lose' && engine.review ? (L => L.length ? `<div class="e-review"><b>📋 这一局是怎么输的</b>${L.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : '')(engine.review(r.id)) : ''}${engine.epilogue ? `<div class="e-epi"><b>尾声</b>${engine.epilogue().map(x => `<div>${esc(x)}</div>`).join('')}</div>` : ''}
         <div class="grade ${sc.grade}">${sc.grade}</div><div style="color:var(--dim)">总评分 ${sc.total}</div>
         <table class="stats-table">${rows}
           <tr><td>击杀丧尸</td><td>${st.kills}</td></tr><tr><td>外出搜刮</td><td>${st.scavs} 次</td></tr>
@@ -540,6 +540,8 @@
     } else if (s.phase === 'survival' && s.sTask) {
       html = `<div class="tasks-title">【系统任务】</div><div class="task"><span>◆ ${esc(s.sTask.text)}（截止第 ${s.sTask.deadline} 天）</span><span class="rw">${s.sTask.reward} 分</span></div>`;
     }
+    const DG = engine.dangers ? engine.dangers() : [];
+    if (DG.length) html = `<div class="danger-box">${DG.map(d => `<div class="danger"><b>⚠️ ${esc(d.t)}</b><small>${esc(d.fix)}</small></div>`).join('')}</div>` + html;
     if (s.phase === 'survival' && engine.goalState) {
       const G = engine.goalState(); if (G.length) html += `<div class="tasks-title">【第 ${engine.actNum()} 幕目标】</div>` + G.map(g => `<div class="task ${g.done ? 'done' : ''}"><span>${g.done ? '✓' : '◆'} ${esc(g.t)}</span></div>`).join('');
     }
@@ -550,6 +552,7 @@
     // 手机上折叠成一行摘要，点开看全部
     if (html) {
       const sum = [];
+      if (DG.length) sum.push(`⚠️ ${DG[0].t}${DG.length > 1 ? ` 等 ${DG.length} 项` : ''}`);
       if (s.phase === 'prep' && s.tasks.length) sum.push(`任务 ${s.tasks.filter(x => x.done).length}/${s.tasks.length}`);
       if (s.phase === 'survival' && s.sTask) sum.push('系统任务 1 项');
       if (s.phase === 'survival' && engine.goalState) { const G = engine.goalState(); if (G.length) sum.push(`目标 ${G.filter(g => g.done).length}/${G.length}`); }
@@ -1035,6 +1038,9 @@
     const ok = sv && sv.phase && sv.phase !== 'ending' && sv.phase !== 'intro';
     $('btn-continue').hidden = !ok;
     $('continue-info').textContent = ok ? `存档：${sv.name} · ${sv.phase === 'prep' ? `准备期第 ${sv.day} 天` : `末日第 ${sv.sDay} 天`}` : '';
+    // 第一次玩（没存档、一个结局都没打出来过）：难度默认选「新手」
+    let played = !!sv; try { played = played || !!localStorage.getItem('doomsday_endings_v1'); } catch (e) { /* 忽略 */ }
+    if (!played && $('player-diff')) $('player-diff').value = 'story';
   }
   function enterGame() {
     $('title-screen').hidden = true; $('game-screen').hidden = false;

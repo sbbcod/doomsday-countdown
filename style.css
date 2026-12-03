@@ -1278,3 +1278,12 @@ html[lang=en] .gcard-front .cat { letter-spacing: .5px; }
 .meal-opt small { grid-column: 1 / -1; font-size: 12px; color: var(--dim); line-height: 1.4; }
 .meal-opt.on { border-color: #3fb6ff; background: #102536; box-shadow: inset 0 0 0 1px #3fb6ff55; }
 .inv-btns .inv-meal { border-color: #5a4a22; color: #f0c860; }
+
+/* ---------- v50 危险预警 / 复盘 ---------- */
+.danger-box { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+.danger { background: #2a1214; border: 1px solid #6b2a2a; border-left: 3px solid #e0503c; border-radius: 6px; padding: 5px 9px; }
+.danger b { display: block; color: #ff8a7a; font-size: 13.5px; }
+.danger small { color: #d9b7b0; font-size: 12px; }
+.e-review { text-align: left; background: #15191f; border: 1px solid #33404f; border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+.e-review b { color: #f0c860; }
+.e-review p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.6; color: #cfd3da; }

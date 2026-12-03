@@ -13,7 +13,7 @@
 
   // ======================= 难度 =======================
   D.DIFF = {
-    story:     { name: '剧情', icon: '🌱', night: 0.7, threat: 0.75, loot: 1.3, ill: 0.4, score: 0.8, desc: '资源充足、敌人弱，适合看剧情谈恋爱' },
+    story:     { name: '新手', icon: '🌱', night: 0.7, threat: 0.75, loot: 1.3, ill: 0.4, score: 0.8, desc: '资源充足、敌人弱，第一次玩推荐，也适合看剧情谈恋爱' },
     normal:    { name: '普通', icon: '⚖️', night: 1.45, threat: 1.2, loot: 0.75, ill: 1.5, score: 1, desc: '默认难度' },
     hard:      { name: '困难', icon: '🔥', night: 1.85, threat: 1.5, loot: 0.6, ill: 2.2, score: 1.25, desc: '物资更少、敌人更强、伤病更多' },
     nightmare: { name: '噩梦', icon: '💀', night: 3.1, threat: 2.2, loot: 0.35, ill: 4, score: 1.5, desc: '最狠的一档：死了存档就没了' },
@@ -164,5 +164,57 @@
     const lv = (this.lovers ? this.lovers() : []).filter(id => this.bondMember(id) || s.team.some(m => m.key === id));
     if (lv.length && this.shLv() >= 3) { s._loverName = this.bondName(lv[0]); L.unshift('together'); }
     return L;
+  });
+
+  // ======================= 新手：危险预警 + 死后复盘 =======================
+  // 末日前夜记下准备期的成果，复盘时用
+  wrap('outbreak', async function (o, a) {
+    const s = this.s; s.prepEnd = { food: this.foodTotal(), water: this.waterTotal(), def: this.defense(), team: s.team.length, money: s.money };
+    return o.apply(this, a);
+  });
+  Object.assign(P, {
+    // 现在最要紧的几件事：每条是 { t: 问题, fix: 怎么办 }
+    dangers() {
+      const s = this.s; const L = []; if (!s || s.phase !== 'survival') return L;
+      const ppl = 1 + s.team.filter(m => !m.away).length; const R = this.rationOf ? this.rationOf() : { rate: 1 };
+      const fd = this.foodTotal() / Math.max(0.5, ppl * R.rate), wd = this.waterTotal() / Math.max(1, ppl);
+      if (fd < 3) L.push({ t: `粮食只够 ${Math.floor(fd)} 天`, fix: '去搜刮、开菜地，或者把伙食标准调到「节省」' });
+      if (wd < 3) L.push({ t: `饮水只够 ${Math.floor(wd)} 天`, fix: '下雨天接水、搜刮，或者把用水调到「节水」' });
+      const nt = s.today && s.today.night;
+      if ((nt === 'raid' || nt === 'tide') && s.tonight > this.defense() && (s.perks.radar || nt === 'tide')) L.push({ t: `今晚可能守不住：丧尸约 ${s.tonight}，防御 ${this.defense()}`, fix: '加固防御、布置夜间防线、派人放哨' });
+      const inf = this.people().filter(p => p.infected && !(p.ref && p.ref.iso));
+      if (inf.length && !this.count('antibiotic') && !this.count('serum')) L.push({ t: `${inf.map(p => p.name).join('、')}被感染了，家里没有抗生素`, fix: '去药店、医院搜刮，或者关进隔离室观察' });
+      const br = s.team.filter(m => (m.stress || 0) >= 80 && !m.away);
+      if (br.length) L.push({ t: `${br.map(m => m.name).join('、')}快崩溃了`, fix: '谈心、共度时光，别让 TA 太累' });
+      if (s.morale < 25) L.push({ t: `士气只有 ${s.morale}，再低下去大家会散`, fix: '做一顿热饭、大家坐下聊聊、提高伙食标准' });
+      if (s.hp < s.hpMax * 0.3) L.push({ t: `你的健康只剩 ${s.hp}`, fix: '休整、用急救包，今天别出门' });
+      return L;
+    },
+    // 输了以后：这一局是怎么输的，下次可以怎么做
+    review(id) {
+      const s = this.s; const pe = s.prepEnd || {}; const n = (pe.team || 0) + 1; const out = [];
+      const day = s.sDay;
+      if (id === 'starve') {
+        out.push(`第 ${day} 天，食物或饮水吃完了。准备期结束时你有 ${pe.food || 0} 份食物、${pe.water || 0} 份水，${n} 个人撑一个月大约要 ${n * 30} 份食物。`);
+        out.push('下次可以：准备期多囤便宜的主粮和速食；末日后早点把伙食调到「节省」；开菜地、修雨水桶和净水器。');
+      } else if (id === 'frozen') {
+        out.push(`第 ${day} 天，寒冬里没有取暖，人冻坏了。`);
+        out.push('下次可以：准备期备木炭和睡袋（一个睡袋护两个人），或者保证寒潮夜里有多 1 份电。');
+      } else if (id === 'overrun') {
+        out.push(`第 ${day} 天，防线被突破。那天夜里丧尸约 ${s.tonight}，你的防御 ${this.defense()}。这一局一共失守了 ${s.stats.nightsLost || 0} 个夜晚。`);
+        out.push('下次可以：多加固（木板、钢板）、拉铁丝网；派人放哨；雷达上的尸群趁它们还小就去清掉；每个人都要有武器。');
+      } else if (id === 'betrayed') {
+        out.push('队伍里有内鬼，半夜给外人开了门。');
+        out.push('下次可以：多和每个人谈心，留意开会时谁说话不对劲；用鉴定卡；发现了就关进囚室。');
+      } else if (id === 'turned') {
+        out.push('感染没有及时处理，你变成了它们中的一员。');
+        out.push('下次可以：多备抗生素和免疫血清；外出戴防毒面具；被咬的人先关进隔离室。');
+      } else if (id === 'collapse') {
+        out.push(`士气连着三天跌到谷底，队伍散了。`);
+        out.push('下次可以：常做热饭、大家坐下聊聊；别长期「紧缩」伙食；床位要够，别让人打地铺；有新鲜食物就吃。');
+      }
+      if (pe.def != null && day <= 10) out.push(`你在第 ${day} 天就输了。末日前夜你的防御是 ${pe.def}，队友 ${pe.team || 0} 个——前五天多拉几个人、多加固，开局会稳很多。`);
+      return out;
+    },
   });
 })(typeof window !== 'undefined' ? window : globalThis);

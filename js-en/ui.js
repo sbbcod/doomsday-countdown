@@ -249,7 +249,7 @@
     return new Promise(res => {
       const st = r.stats; const sc = r.score;
       const rows = sc.parts.map(p => `<tr><td>${esc(p[0])}: ${esc(p[1])}</td><td>+${p[2]}</td></tr>`).join('');
-      const b = openModal(`<div class="ending"><div class="e-icon">${r.ending.icon}</div><div class="e-name">Ending · ${esc(r.ending.name)}</div><div class="e-text">${esc(r.text)}</div>${engine.epilogue ? `<div class="e-epi"><b>Epilogue</b>${engine.epilogue().map(x => `<div>${esc(x)}</div>`).join('')}</div>` : ''}\n <div class="grade ${sc.grade}">${sc.grade}</div><div style="color:var(--dim)">Total score ${sc.total}</div>\n <table class="stats-table">${rows}\n <tr><td>Zombies killed</td><td>${st.kills}</td></tr><tr><td>Go scavenging</td><td>${st.scavs} ${(st.scavs) == 1 ? 'time' : 'times'}</td></tr>\n <tr><td>System quests completed</td><td>${st.tasksDone} </td></tr><tr><td>Companions lost</td><td>${st.deaths} </td></tr>\n <tr><td>Money raised before the end</td><td>${fmt(st.raised)}</td></tr></table>\n ${r.gallery ? `<div class="e-gal">${r.gallery.isNew ? '<b>✨ New ending unlocked!</b> ' : ''} Ending Gallery ${r.gallery.got}/${r.gallery.total}</div>` : ''}\n <div class="shop-btns"><button class="btn" id="btn-gal">📖 Ending Gallery</button><button class="btn btn-danger" id="btn-again">Play again</button></div></div>`);
+      const b = openModal(`<div class="ending"><div class="e-icon">${r.ending.icon}</div><div class="e-name">Ending · ${esc(r.ending.name)}</div><div class="e-text">${esc(r.text)}</div>${r.ending.kind === 'lose' && engine.review ? (L => L.length ? `<div class="e-review"><b>📋 How this run was lost</b>${L.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : '')(engine.review(r.id)) : ''}${engine.epilogue ? `<div class="e-epi"><b>Epilogue</b>${engine.epilogue().map(x => `<div>${esc(x)}</div>`).join('')}</div>` : ''}\n <div class="grade ${sc.grade}">${sc.grade}</div><div style="color:var(--dim)">Total score ${sc.total}</div>\n <table class="stats-table">${rows}\n <tr><td>Zombies killed</td><td>${st.kills}</td></tr><tr><td>Go scavenging</td><td>${st.scavs} ${(st.scavs) == 1 ? 'time' : 'times'}</td></tr>\n <tr><td>System quests completed</td><td>${st.tasksDone} </td></tr><tr><td>Companions lost</td><td>${st.deaths} </td></tr>\n <tr><td>Money raised before the end</td><td>${fmt(st.raised)}</td></tr></table>\n ${r.gallery ? `<div class="e-gal">${r.gallery.isNew ? '<b>✨ New ending unlocked!</b> ' : ''} Ending Gallery ${r.gallery.got}/${r.gallery.total}</div>` : ''}\n <div class="shop-btns"><button class="btn" id="btn-gal">📖 Ending Gallery</button><button class="btn btn-danger" id="btn-again">Play again</button></div></div>`);
       b.querySelector('#btn-again').onclick = () => { closeModal(); showTitle(); };
       b.querySelector('#btn-gal').onclick = () => openGallery(() => showEnding(r));
       res(); // 结局画面留在屏幕上，但不阻塞后续队列
@@ -515,6 +515,8 @@
     } else if (s.phase === 'survival' && s.sTask) {
       html = `<div class="tasks-title">[System quest]</div><div class="task"><span>◆ ${esc(s.sTask.text)} (due day ${s.sTask.deadline})</span><span class="rw">${s.sTask.reward} pts</span></div>`;
     }
+    const DG = engine.dangers ? engine.dangers() : [];
+    if (DG.length) html = `<div class="danger-box">${DG.map(d => `<div class="danger"><b>⚠️ ${esc(d.t)}</b><small>${esc(d.fix)}</small></div>`).join('')}</div>` + html;
     if (s.phase === 'survival' && engine.goalState) {
       const G = engine.goalState(); if (G.length) html += `<div class="tasks-title">[Act ${engine.actNum()} goals]</div>` + G.map(g => `<div class="task ${g.done ? 'done' : ''}"><span>${g.done ? '✓' : '◆'} ${esc(g.t)}</span></div>`).join('');
     }
@@ -525,6 +527,7 @@
     // 手机上折叠成一行摘要，点开看全部
     if (html) {
       const sum = [];
+      if (DG.length) sum.push(`⚠️ ${DG[0].t}${DG.length > 1 ? ` and ${DG.length} more` : ''}`);
       if (s.phase === 'prep' && s.tasks.length) sum.push(`Tasks ${s.tasks.filter(x => x.done).length}/${s.tasks.length}`);
       if (s.phase === 'survival' && s.sTask) sum.push('1 System quest');
       if (s.phase === 'survival' && engine.goalState) { const G = engine.goalState(); if (G.length) sum.push(`Goals ${G.filter(g => g.done).length}/${G.length}`); }
@@ -981,6 +984,9 @@
     const ok = sv && sv.phase && sv.phase !== 'ending' && sv.phase !== 'intro';
     $('btn-continue').hidden = !ok;
     $('continue-info').textContent = ok ? `Save: ${sv.name} · ${sv.phase === 'prep' ? `Prep day ${sv.day} ` : `Day ${sv.sDay} `}` : '';
+    // 第一次玩（没存档、一个结局都没打出来过）：难度默认选「新手」
+    let played = !!sv; try { played = played || !!localStorage.getItem('doomsday_endings_v1'); } catch (e) { /* 忽略 */ }
+    if (!played && $('player-diff')) $('player-diff').value = 'story';
   }
   function enterGame() {
     $('title-screen').hidden = true; $('game-screen').hidden = false;

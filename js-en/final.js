@@ -13,7 +13,7 @@
 
   // ======================= 难度 =======================
   D.DIFF = {
-    story:     { name: 'Story', icon: '🌱', night: 0.7, threat: 0.75, loot: 1.3, ill: 0.4, score: 0.8, desc: 'Plenty of supplies and weak enemies; for players who want the story and the romance' },
+    story:     { name: 'Beginner', icon: '🌱', night: 0.7, threat: 0.75, loot: 1.3, ill: 0.4, score: 0.8, desc: 'Plenty of supplies, weak enemies. Recommended for your first game, and good for story and romance' },
     normal:    { name: 'Ordinary', icon: '⚖️', night: 1.45, threat: 1.2, loot: 0.75, ill: 1.5, score: 1, desc: 'The default difficulty' },
     hard:      { name: 'Hard', icon: '🔥', night: 1.85, threat: 1.5, loot: 0.6, ill: 2.2, score: 1.25, desc: 'Fewer supplies, stronger enemies, more illness and injury' },
     nightmare: { name: 'Nightmare', icon: '💀', night: 3.1, threat: 2.2, loot: 0.35, ill: 4, score: 1.5, desc: 'The harshest setting: die and your save is gone' },
@@ -164,5 +164,57 @@
     const lv = (this.lovers ? this.lovers() : []).filter(id => this.bondMember(id) || s.team.some(m => m.key === id));
     if (lv.length && this.shLv() >= 3) { s._loverName = this.bondName(lv[0]); L.unshift('together'); }
     return L;
+  });
+
+  // ======================= 新手：危险预警 + 死后复盘 =======================
+  // 末日前夜记下准备期的成果，复盘时用
+  wrap('outbreak', async function (o, a) {
+    const s = this.s; s.prepEnd = { food: this.foodTotal(), water: this.waterTotal(), def: this.defense(), team: s.team.length, money: s.money };
+    return o.apply(this, a);
+  });
+  Object.assign(P, {
+    // 现在最要紧的几件事：每条是 { t: 问题, fix: 怎么办 }
+    dangers() {
+      const s = this.s; const L = []; if (!s || s.phase !== 'survival') return L;
+      const ppl = 1 + s.team.filter(m => !m.away).length; const R = this.rationOf ? this.rationOf() : { rate: 1 };
+      const fd = this.foodTotal() / Math.max(0.5, ppl * R.rate), wd = this.waterTotal() / Math.max(1, ppl);
+      if (fd < 3) L.push({ t: `Food left for only ${Math.floor(fd)} ${(Math.floor(fd)) == 1 ? 'day' : 'days'}`, fix: 'Go scavenging, start a vegetable plot, or switch meals to "Economize"' });
+      if (wd < 3) L.push({ t: `Water left for only ${Math.floor(wd)} ${(Math.floor(wd)) == 1 ? 'day' : 'days'}`, fix: 'Collect rain, scavenge, or switch water to "Save water"' });
+      const nt = s.today && s.today.night;
+      if ((nt === 'raid' || nt === 'tide') && s.tonight > this.defense() && (s.perks.radar || nt === 'tide')) L.push({ t: `Tonight may break you: zombies about ${s.tonight}, defense ${this.defense()}`, fix: 'Fortify, set up the night defenses, put people on lookout' });
+      const inf = this.people().filter(p => p.infected && !(p.ref && p.ref.iso));
+      if (inf.length && !this.count('antibiotic') && !this.count('serum')) L.push({ t: `${inf.map(p => p.name).join(', ')} infected, and there are no antibiotics`, fix: 'Scavenge a pharmacy or hospital, or put them in the isolation room' });
+      const br = s.team.filter(m => (m.stress || 0) >= 80 && !m.away);
+      if (br.length) L.push({ t: `${br.map(m => m.name).join(', ')} close to breaking down`, fix: 'Talk to them, spend time together, don\'t overwork them' });
+      if (s.morale < 25) L.push({ t: `Morale is only ${s.morale}; any lower and the group falls apart`, fix: 'Cook a hot meal, sit everyone down to talk, raise the meal standard' });
+      if (s.hp < s.hpMax * 0.3) L.push({ t: `Your health is down to ${s.hp}`, fix: 'Rest, use a first-aid kit, stay in today' });
+      return L;
+    },
+    // 输了以后：这一局是怎么输的，下次可以怎么做
+    review(id) {
+      const s = this.s; const pe = s.prepEnd || {}; const n = (pe.team || 0) + 1; const out = [];
+      const day = s.sDay;
+      if (id === 'starve') {
+        out.push(`Day ${day}, you ran out of food or water. At the end of the prep phase you had ${pe.food || 0} food, ${pe.water || 0} water; ${n} ${(n) == 1 ? 'person' : 'people'} need about this much food for a month: ${n * 30} ${(n * 30) == 1 ? 'portion' : 'portions'} of food.`);
+        out.push('Next time: hoard cheap staples and instant food during prep; switch meals to "Economize" early after the outbreak; start a vegetable plot, fix up rain barrels and water purifiers.');
+      } else if (id === 'frozen') {
+        out.push(`Day ${day}, nobody could keep warm in the deep winter.`);
+        out.push('Next time: stock charcoal and sleeping bags in prep (one bag covers two people), or keep 1 extra unit of power for cold nights.');
+      } else if (id === 'overrun') {
+        out.push(`Day ${day}, the line broke. That night there were about ${s.tonight} ${(s.tonight) == 1 ? 'zombie' : 'zombies'} against your defense of ${this.defense()}. In this run you lost ${s.stats.nightsLost || 0} ${(s.stats.nightsLost || 0) == 1 ? 'night' : 'nights'} in all.`);
+        out.push('Next time: fortify more (boards, steel), string barbed wire, put people on lookout, clear hordes on the radar while they\'re small, and give everyone a weapon.');
+      } else if (id === 'betrayed') {
+        out.push('Someone on your team was a mole and opened the door to outsiders at night.');
+        out.push('Next time: talk to everyone often, watch who slips up at meetings, use ID cards, and lock up anyone you catch.');
+      } else if (id === 'turned') {
+        out.push('The infection went untreated, and you became one of them.');
+        out.push('Next time: stock more antibiotics and immune serum, wear a gas mask outside, and isolate anyone who\'s bitten.');
+      } else if (id === 'collapse') {
+        out.push(`Morale hit rock bottom three days in a row, and the group fell apart.`);
+        out.push('Next time: cook hot meals and sit everyone down to talk; don\'t stay on tight rations for long; have enough beds; eat fresh food when you can.');
+      }
+      if (pe.def != null && day <= 10) out.push(`You lost on day ${day}. On the eve of the outbreak your defense was ${pe.def} with ${pe.team || 0} ${(pe.team || 0) == 1 ? 'teammate' : 'teammates'}. Recruit more people and fortify more in the first five days and your start will be much steadier.`);
+      return out;
+    },
   });
 })(typeof window !== 'undefined' ? window : globalThis);
