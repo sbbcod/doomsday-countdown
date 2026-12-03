@@ -72,6 +72,7 @@ The game saves to `localStorage` after every action (title screen shows 继续�
 | `js/lang.js` | Language switch (🌐 button on the title screen and in the menu), English page text, converting a save's names / weather / tasks when the language changes |
 | `js/ui.js` | Rendering, typewriter text, popups, shop / profile / stock / calendar dialogs, room menus, save/load |
 | `js/portraits.js` | Character portraits: the list of people who have a picture in `assets/portraits/`; everyone else keeps their emoji |
+| `tools/portraits/` | Portrait generator: `node tools/portraits/gen.js` draws every character in `specs.js` from shared parts (`parts.js`) into `assets/portraits/`, updates the list in `js/portraits.js` and writes `design/portraits-sheet.html` to preview them all |
 | `js/radar.js` | The green sweeping radar (canvas): sites, hordes, life signals, airdrops, gang base, disaster fronts — click a blip to go there |
 | `js/audio.js` | Music, sound files (`assets/audio/`) with Web Audio synth as fallback |
 | `js/battle.js` | Night-attack rules (no DOM) — shared by the tower-defense screen, auto-resolve and the bots |
