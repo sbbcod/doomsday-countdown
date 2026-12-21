@@ -24,5 +24,6 @@
 | `assets/audio/music_prep.ogg` | yd — *EmptyCity: Background Music* | https://opengameart.org/content/emptycity-background-music | CC0 |
 | `assets/audio/music_survival.ogg` | haeldb — *Tragic ambient main menu* | https://opengameart.org/content/tragic-ambient-main-menu | CC0 / OGA-BY |
 | `assets/audio/music_end.mp3` | tad — *"The End" Dead Z. Pandemic* | https://opengameart.org/content/the-end-dead-z-pandemic | CC0 |
+| `assets/iso/**` | 自制：场景和人物都是 `tools/blender/` 下的脚本在 Blender 里用基本形体建模渲染的，没有用现成模型 | — | 本项目 |
 
 外部音频加载失败时（例如浏览器不支持 ogg），游戏会自动退回到 Web Audio 合成音效。

@@ -126,9 +126,9 @@
   const SHELTERS = {
     apartment: { name: '老小区两居室', icon: '🏢', beds: 3, def: 10, cap: 40, desc: '6 楼，老式防盗窗锈迹斑斑。', perk: '离商圈近，什么都方便' },
     villa:     { name: '郊区独栋小院', icon: '🏡', beds: 6, def: 18, cap: 100, yard: true, pay: 'rent', cost: 180000, slots: 6, desc: '带院子和围墙，能种菜。月租一万五，租一年 18 万。', perk: '有院子：能种菜、养鸡' },
-    bunker:    { name: '人防地下室', icon: '🛖', beds: 6, def: 32, cap: 150, pay: 'fix', cost: 450000, slots: 8, powerExtra: 1, desc: '租下一处人防工程，再请施工队连夜改造：一共 45 万。通风系统每天多耗 1 份电。', perk: '防御最高；每天多耗 1 份电' },
+    bunker:    { name: '人防地下室', icon: '🛖', beds: 6, def: 32, cap: 220, pay: 'fix', cost: 600000, slots: 8, powerExtra: 2, noFarm: true, desc: '租下一处上下两层的人防工程，再请施工队连夜改造：一共 60 万。通风和照明每天多耗 2 份电，地下不见光，种不了菜。', perk: '防御最高、仓库最大；每天多耗 2 份电，不能种菜' },
     farmhouse: { name: '山村老屋', icon: '🛖', beds: 5, def: 14, cap: 90, yard: true, pay: 'fix2', cost: 50000, slots: 8, zMult: 0.8, scavMult: 1.15, water: 2, desc: '离城八十公里的老家祖屋，有院子和一口井。修缮加搬家 5 万。', perk: '偏远：丧尸少 20%；水井每天 +2 水；但离城远，搜刮更危险' },
-    factory:   { name: '废弃工厂', icon: '🏭', beds: 6, def: 26, cap: 180, pay: 'rent', cost: 300000, slots: 6, zMult: 1.1, fortMult: 1.3, desc: '城郊倒闭的机械厂，两千多平米的厂房，围墙很高。租一年 30 万。', perk: '仓库最大；车间里加固效果 +30%；工业区丧尸多 10%' },
+    factory:   { name: '废弃工厂', icon: '🏭', beds: 6, def: 26, cap: 180, pay: 'rent', cost: 300000, slots: 6, zMult: 1.1, fortMult: 1.3, desc: '城郊倒闭的机械厂，两千多平米的厂房，围墙很高。租一年 30 万。', perk: '仓库很大；车间里加固效果 +30%；工业区丧尸多 10%' },
     boat:      { name: '江心渔船', icon: '🚢', beds: 3, def: 22, cap: 40, pay: 'buy', cost: 380000, slots: 5, zMult: 0.7, scavMult: 1.1, scavStam: 15, water: 3, food: 2, morale: -1, desc: '从渔民手里买一条二手钢壳渔船（38 万），锚在江心。丧尸不会游泳。', perk: '丧尸少 30%、还得涉水；每天打鱼 +2 食物、江水 +3 水；船舱拥挤士气 -1/天，划船上岸搜刮多耗体力' },
     tower:     { name: '高层顶楼', icon: '🏙️', beds: 4, def: 20, cap: 80, pay: 'rent', cost: 480000, slots: 6, zMult: 0.75, scavStam: 10, water: 1, solarBonus: 1, desc: '三十二层顶楼复式（市值八百万），房主急着出国，月租四万，租一年 48 万。', perk: '丧尸少 25%；天台阳光足：每块太阳能板多发 1 份电；接雨水 +1；爬楼外出多耗体力' },
   };

@@ -56,7 +56,7 @@
   // ======================= 数据：建筑 / 配方 / 盟友 / 集市 =======================
   D.BUILDS = {
     watchtower: { name: '瞭望塔', icon: '🗼', cost: { board: 3, steel: 1 }, desc: '防御 +12；搜刮危险 -10%；每天早上报出今晚的尸群规模' },
-    greenhouse: { name: '温室大棚', icon: '🌿', cost: { board: 3, steel: 1, seeds: 1 }, desc: '每天 +2 份蔬菜，酸雨、极寒照收；楼顶也能开菜地，菜地上限 4 级，冬天不减产' },
+    greenhouse: { name: '温室大棚', icon: '🌿', cost: { board: 3, steel: 1, seeds: 1 }, desc: '每天 +2 份蔬菜，酸雨、极寒照收；楼顶也能开菜地，菜地上限 4 级，冬天不减产', need: s => (SHELTERS[s.shelter.id].noFarm ? '地下不见光，种不了菜' : null) },
     infirmary:  { name: '医务室', icon: '🏥', cost: { board: 2, firstaid: 2 }, desc: '每晚全队健康 +4；感染每晚有 25% 自愈；疫苗研究更快' },
     workshop:   { name: '工坊', icon: '🛠️', cost: { board: 2, steel: 2 }, desc: '解锁「工坊制作」：弩箭、拒马、钉板、燃烧陷阱、木炭、复装子弹' },
     cistern:    { name: '蓄水池', icon: '🛢️', cost: { board: 2, steel: 1 }, desc: '每天 +2 份饮水，下雨天 +4（酸雨除外，极寒减半）' },

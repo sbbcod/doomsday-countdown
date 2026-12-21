@@ -423,5 +423,5 @@
       <div class="rhint">床、厨房、沙发、书桌、窗户、大门、储物区、设备、人、裂缝和设施招牌都能点 · 素材：Kenney (CC0) / game-icons.net (CC BY 3.0)</div>`;
   }
 
-  window.GameRoom = { render, LAYOUTS, HOT_NAME };
+  window.GameRoom = { render, LAYOUTS, HOT_NAME, speech };
 })();

@@ -2,3 +2,4 @@
 .netlify/
 node_modules/
 i18n/todo-*.tsv
+__pycache__/

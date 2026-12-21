@@ -56,7 +56,7 @@
   // ======================= 数据：建筑 / 配方 / 盟友 / 集市 =======================
   D.BUILDS = {
     watchtower: { name: 'Watchtower', icon: '🗼', cost: { board: 3, steel: 1 }, desc: 'Defense +12; scavenging danger -10%; reports the size of tonight\'s horde every morning' },
-    greenhouse: { name: 'Greenhouse', icon: '🌿', cost: { board: 3, steel: 1, seeds: 1 }, desc: '+2 vegetables a day, even in acid rain or deep freeze; lets you farm on a rooftop, plot cap 4, no winter slowdown' },
+    greenhouse: { name: 'Greenhouse', icon: '🌿', cost: { board: 3, steel: 1, seeds: 1 }, desc: '+2 vegetables a day, even in acid rain or deep freeze; lets you farm on a rooftop, plot cap 4, no winter slowdown', need: s => (SHELTERS[s.shelter.id].noFarm ? 'No sunlight underground: nothing will grow' : null) },
     infirmary:  { name: 'Infirmary', icon: '🏥', cost: { board: 2, firstaid: 2 }, desc: 'Team health +4 every night; infections have a 25% chance to clear each night; faster vaccine research' },
     workshop:   { name: 'Workshop', icon: '🛠️', cost: { board: 2, steel: 2 }, desc: 'Unlocks "Workshop crafting": bolts, barricades, spike boards, fire traps, charcoal, reloaded ammo' },
     cistern:    { name: 'Cistern', icon: '🛢️', cost: { board: 2, steel: 1 }, desc: '+2 water a day, +4 on rainy days (not in acid rain, halved in deep freeze)' },

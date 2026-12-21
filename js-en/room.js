@@ -419,5 +419,5 @@
     el.innerHTML = `<div class="rscene house ${light} r-${sh.id}">${out.join('')}<div class="rlight"></div>\n <button class="rzoom" title=" Zoom in ">⤢</button><div class="rtitle">${esc(L.label)}${surv ? ` · Day ${s.sDay} ` : ` · ${hour}:00`}</div></div>\n <div class="rstatus"><span>${GI.svg('house')}${esc(S.name)}${surv && e.baseLevel ? ` · 🏰${esc(e.baseLevel().name)}` : ''}</span><span>${GI.svg('shield')} Defense ${def}</span><span>${GI.svg('wooden-crate')}${used}/${cap} ${(cap) == 1 ? 'slot' : 'slots'}</span><span>${GI.svg('canned-fish')}${food} ${(food) == 1 ? 'portion' : 'portions'}</span><span>${GI.svg('water-bottle')}${water} ${(water) == 1 ? 'portion' : 'portions'}</span><span>Lasts ${Math.floor(Math.min(food, water) / ppl)} ${(Math.floor(Math.min(food, water) / ppl)) == 1 ? 'day' : 'days'}</span></div>\n <div class="rfeed"></div>\n <div class="rhint">The bed, kitchen, sofa, desk, windows, door, storage, devices, people, cracks and facility signs can all be tapped · Art: Kenney (CC0) / game-icons.net (CC BY 3.0)</div>`;
   }
 
-  window.GameRoom = { render, LAYOUTS, HOT_NAME };
+  window.GameRoom = { render, LAYOUTS, HOT_NAME, speech };
 })();

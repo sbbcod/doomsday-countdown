@@ -1,0 +1,67 @@
+# 据点 2.5D 斜视角（room3d.js）
+e5904fa38e	Fridge
+1e790f61aa	Stove and sink
+b56416c519	Bathtub
+99b0db9011	Toilet
+c80f22f509	Washbasin
+610308ae00	The big bed in the master bedroom
+276a4be789	Single bed
+3b40050545	Nightstand
+07d48c7751	Wardrobe
+bd0bcef5f1	Coffee table
+d94b5d8122	Armchair
+ee5a56d541	Swivel chair
+fed34184d7	Bookshelf
+f424bfe845	Shoe cabinet
+0b08a22e28	Balcony plant
+4c53064e7f	Shelving
+94bea8469f	Drying rack
+7413c609f4	Switch to 3D view
+2743a7da72	3D
+beabbbc3b3	Crates and planks blocking the door
+cd547f0c22	) 
+0ff14cfa5a	· storage
+0e99f1c3cb	slots
+917fa84d7a	+
+a2fb049686	more crates
+cca921f921	Storage area: total
+01ca11c1a3	Weapon rack: 
+6014c2fc3e	· in isolation
+6a0decc2fa	+
+dae8533fd2	Zombies outside the door
+a5a6d66e35	Neighbour: still has no idea
+20e23e9f4b	Back to floor plan
+e27c9901e2	Flat
+271f55bb10	Extra bedding on the living-room floor
+36057c7430	Water buckets: all you have since the taps ran dry
+fc9c00d6d9	Piled-up rubbish: nobody dares take it downstairs
+16ebe60406	Candles: the only light since the power went out
+53f73b5c72	Furniture, doors, windows, crates, gear and people are all clickable · Scene and characters: original, modelled and rendered in Blender · Icons: 
+# 人防地下室
+4ef8587f70	Steel lockers
+b9648d72ed	Water tanks
+168f8e1f4d	Infirmary bed
+1ea41e6c78	Medicine cabinet
+d5b3ff9810	Instrument table
+87e3945eae	Switchboard
+79a5dc509a	Command desk
+f9bb6a0680	City map on the wall
+93229167da	Old sofa
+fdaaa4fb83	Low table: playing cards and enamel mugs
+4fdf12d9c3	Canteen stove
+2a5f84f0a0	Canteen table
+c2c56ccd7c	Washbasin
+8483cd2b08	Workbench
+bd175fd10f	Ammo crates
+8577b663ab	Civil-defence blast door
+69f8b4c662	Monitor wall: feeds from the entrance and the street
+e4aa9a0ba7	Monitor wall: mostly static, a few cameras still alive
+d7ef8315fe	Zombies up on the street
+b955b30235	Passer-by: doesn't know a thing yet
+d8863869da	 (extra blast plating added)
+bf33d693ef	Tally marks scratched on the wall: counting the days
+# 地堡改成两层后的说明
+97d27d9a7e	Rent a two-level civil-defense shelter and have a crew renovate it overnight: ¥600,000 in all. Ventilation and lighting use 2 extra power per day, and nothing grows underground without sunlight.
+e575d6b3b5	Best defense, biggest storage; uses 2 extra power per day, no farming
+74e24441ef	Big warehouse; fortifying in the workshop is +30% effective; lots of zombies in the industrial zone
+8245a509cf	No sunlight underground: nothing will grow
