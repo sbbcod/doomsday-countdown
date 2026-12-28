@@ -34,7 +34,7 @@
       const panel = $('bt-panel');
       const forecast = p.radar ? `📡 Radar: zombie strength about ${p.str}` : 'Zombie strength: unknown (the Doomsday Radar can detect it)';
       panel.hidden = false;
-      panel.innerHTML = `<div class="bt-ptitle">${p.king ? '👑 THE ZOMBIE KING IS COMING 👑' : p.tide ? '⚠ HORDE INCOMING ⚠' : '🧟 Night Attack'}</div>${p.king ? '<div class="bt-ptext bad">The Zombie King (420 HP) shows up mid-horde. Focus fire!</div>' : ''}${p.allyHelp ? `<div class="bt-ptext">🤝 Allies sent help (defense +${p.allyHelp})</div>` : ''}\n <div class="bt-ptext">${esc(forecast)}<br>Our defense ${p.def} (walls ${Math.round(p.wall)} · ${p.defenders.length} on watch · barbed wire ${p.wire}) ${p.logs ? ' · 🪵Log traps ×' + p.logs : ''}${p.flamer ? ' · 🔥Flame vent' : ''}${p.dark ? '<br><span class="bad">⚠ No power: pitch dark, accuracy drops</span>' : ''}</div>\n <div class="bt-defs">${p.defenders.map(d => `<span class="chip">${d.icon}${esc(d.name)}${d.weapon || ''} ${Math.round(d.power)}</span>`).join('')}</div>\n <div class="bt-pbtns"><button class="btn btn-danger" id="bt-go">⚔️ Command it myself</button><button class="btn" id="bt-auto">⏩ Auto-resolve</button></div>\n <label class="bt-check"><input type="checkbox" id="bt-always" ${getAuto() ? 'checked' : ''}> Always auto-resolve from now on (you can change this in the menu)</label>`;
+      panel.innerHTML = `<div class="bt-ptitle">${p.king ? '👑 THE ZOMBIE KING IS COMING 👑' : p.tide ? '⚠ HORDE INCOMING ⚠' : '🧟 Night Attack'}</div>${p.king ? '<div class="bt-ptext bad">The Zombie King (420 HP) shows up mid-horde. Focus fire!</div>' : ''}${p.allyHelp ? `<div class="bt-ptext">🤝 Allies sent help (defense +${p.allyHelp})</div>` : ''}\n <div class="bt-ptext">${esc(forecast)}<br>Our defense ${p.def} (walls ${Math.round(p.wall)} · ${p.defenders.length} on watch · barbed wire ${p.wire}) ${p.logs ? ' · 🪵Log traps ×' + p.logs : ''}${p.flamer ? ' · 🔥Flame vent' : ''}${p.dark ? '<br><span class="bad">⚠ No power: pitch dark, accuracy drops</span>' : ''}</div>\n <div class="bt-defs">${p.defenders.map(d => `<span class="chip">${window.GamePortraits ? window.GamePortraits.html(d.isPlayer ? 'player' : { key: d.npc || d.key, name: d.name }, d.icon, 'face-xs') : d.icon}${esc(d.name)}${d.weapon || ''} ${Math.round(d.power)}</span>`).join('')}</div>\n <div class="bt-pbtns"><button class="btn btn-danger" id="bt-go">⚔️ Command it myself</button><button class="btn" id="bt-auto">⏩ Auto-resolve</button></div>\n <label class="bt-check"><input type="checkbox" id="bt-always" ${getAuto() ? 'checked' : ''}> Always auto-resolve from now on (you can change this in the menu)</label>`;
       $('bt-always').onchange = e => setAuto(e.target.checked);
       $('bt-go').onclick = () => { setAuto(false); panel.hidden = true; A.play('night'); A.ambient('battle'); start(); };
       $('bt-auto').onclick = () => { panel.hidden = true; finishNow(); };
@@ -53,6 +53,41 @@
       resize(); window.addEventListener('resize', resize);
       const LY = l => 175 + l * 115;
       const G = window.GameArt;
+      const GX = window.GameGfx || null;
+      // 侧身站立的小人：脚底在 footY，h 是身高
+      const flashC = {};
+      function painted(key, col, al) { // 染色版本（受击闪白、尸体变暗），缓存起来
+        const id = key + col + al; if (flashC[id]) return flashC[id];
+        const S = GX.sprite(key); if (!S) return null;
+        const cv = document.createElement('canvas'); cv.width = S.w; cv.height = S.h; const c = cv.getContext('2d');
+        c.drawImage(S.im, S.sx, S.sy, S.w, S.h, 0, 0, S.w, S.h); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = al; c.fillStyle = col; c.fillRect(0, 0, S.w, S.h);
+        return (flashC[id] = cv);
+      }
+      function stand(key, x, footY, h, rot, sx, sy, col, al) {
+        const S = GX && GX.sprite(key); if (!S) return false;
+        ctx.save(); ctx.translate(x, footY); ctx.rotate(rot || 0); ctx.scale(sx || 1, sy || 1);
+        const cv = col ? painted(key, col, al) : null;
+        if (cv) ctx.drawImage(cv, -h / 2, -h, h, h); else ctx.drawImage(S.im, S.sx, S.sy, S.w, S.h, -h / 2, -h, h, h);
+        ctx.restore(); return true;
+      }
+      const ZKEY = { walker: ['walker', 'walker2', 'walker3', 'walker4', 'walker5'], runner: ['runner', 'runner2'], brute: ['brute', 'brute2'], mutant: ['mutant'], king: ['king'] };
+      const zKey = z => { const L = ZKEY[z.type] || ZKEY.walker; const k = L[z.id % L.length]; return GX && GX.sprite(k) ? k : L[0]; };
+      const zH = z => 88 * (z.type === 'king' ? 2.3 : B.TYPES[z.type].size);
+      const FOOT = 36;
+      const HERO = { mom: 'old_f', dad: 'old_m', uncle: 'heavy', zhou: 'soldier', linxiao: 'medic', wenlan: 'medic', xiaoya: 'medic', abiao: 'heavy', dazhuang: 'heavy', laozhou: 'old_m', laoma: 'old_m', tangtang: 'f_bow' };
+      function heroKey(d) { // 按人物、性别、年龄、手里的武器挑小人
+        const ic = String(d.icon || ''); const me = d.isPlayer && window.__engine && window.__engine.s ? window.__engine.s.gender : '';
+        const f = me ? me === 'f' : /👩|👧|👵|♀|👰|💃|🧕|👸/.test(ic);
+        const w = d.ranged === 'ammo' ? 'gun' : d.ranged === 'bolts' ? 'bow' : 'melee';
+        if (!d.isPlayer) {
+          if (d.spread) return 'soldier';
+          const H = HERO[d.npc] || HERO[d.key]; if (H && (w === 'melee' || H === 'medic' || H === 'soldier')) return H;
+          if (/👵/.test(ic)) return 'old_f'; if (/👴|🧓/.test(ic)) return 'old_m'; if (/👦|👧|🧒/.test(ic)) return 'hood';
+          if (w === 'melee' && !f) return ['m_melee', 'hood', 'heavy'][(d.uid || 0) % 3];   // 近战的男队友换着样子来
+          if (w === 'melee' && f) return ['f_melee', 'f_gun'][(d.uid || 0) % 2];
+        }
+        return (f ? 'f_' : 'm_') + w;
+      }
       const TS = 58;            // 地砖尺寸
       const decals = [];        // 血迹、尸体（整场战斗保留）
       let bg = null, bgW = 0;
@@ -64,6 +99,11 @@
         bg = document.createElement('canvas'); bg.width = W; bg.height = H; bgW = W;
         const c = bg.getContext('2d');
         const kind = p.shelter || 'apartment';
+        const fld = GX && GX.field(kind);
+        if (fld && fld.naturalWidth) { // 画好的战场：按宽铺满，手机上取左半边
+          const sw = Math.min(fld.naturalWidth, fld.naturalHeight * W / H); c.drawImage(fld, 0, 0, sw, fld.naturalHeight, 0, 0, W, H);
+          return;
+        }
         const fillTiles = (keys, x0, y0, x1, y1, seed) => { for (let y = y0; y < y1; y += TS) for (let x = x0; x < x1; x += TS) tile(c, keys[Math.floor(rnd(x * 7 + y * 3 + (seed || 0)) * keys.length)], x, y, TS, Math.min(TS, y1 - y)); };
         c.textAlign = 'center'; c.textBaseline = 'middle';
         if (kind === 'farmhouse') {
@@ -145,9 +185,29 @@
         c.fillText({ bunker: 'Civil-defense bunker', villa: 'Suburban yard', farmhouse: 'Old village house', factory: 'Factory floor', boat: 'Boat deck', tower: 'Penthouse hallway' }[kind] || 'Stairwell', houseX / 2 - 4, 76);
       }
 
+      // 画好的战场配的掩体：一层层堆起来，掉血就一块块塌掉
+      const WALL_COL = { apartment: ['#8c7a63', '#6f5f4e'], villa: ['#8a5f3c', '#6b482e'], bunker: ['#5d626b', '#474b54'], farmhouse: ['#7d7468', '#625a51'], factory: ['#7a4a3a', '#5d6470'], boat: ['#8a5f3c', '#5f4531'], tower: ['#6a6470', '#514c58'] };
+      function paintedWall(wf, kind) {
+        const col = WALL_COL[kind] || WALL_COL.apartment; const x0 = houseX - 24, bh = 24, n = Math.floor((H - 112) / bh);
+        ctx.save(); ctx.lineJoin = 'round';
+        ctx.fillStyle = 'rgba(10,6,14,.45)'; ctx.beginPath(); ctx.ellipse(houseX + 6, H - 150, 26, 260, 0, 0, 7); ctx.fill();
+        for (let i = 0; i < n; i++) {
+          const y = 112 + i * bh; const alive = !b.breached && rnd(i * 3 + 5) <= wf + 0.28;
+          const w = 34 + rnd(i) * 5, ox = (i % 2) * 5;
+          if (!alive) { ctx.fillStyle = '#2a2230'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x0 + 6 + k * 13 + rnd(i + k) * 6, y + 16 + rnd(i * k + 2) * 5, 3.5 + rnd(k + i) * 3, 0, 7); ctx.fill(); } continue; }
+          ctx.fillStyle = col[i % 2]; ctx.strokeStyle = '#140f18'; ctx.lineWidth = 2.5;
+          const r = kind === 'apartment' || kind === 'farmhouse' ? 9 : 3;
+          ctx.beginPath(); ctx.moveTo(x0 + ox + r, y); ctx.arcTo(x0 + ox + w, y, x0 + ox + w, y + bh, r); ctx.arcTo(x0 + ox + w, y + bh, x0 + ox, y + bh, r); ctx.arcTo(x0 + ox, y + bh, x0 + ox, y, r); ctx.arcTo(x0 + ox, y, x0 + ox + w, y, r); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,225,180,.16)'; ctx.fillRect(x0 + ox + 5, y + 3, w - 12, 4);
+          ctx.fillStyle = 'rgba(10,6,14,.3)'; ctx.fillRect(x0 + ox + 3, y + bh - 8, w - 6, 6);
+          if (wf < 0.6 && rnd(i + 11) > wf) { ctx.strokeStyle = 'rgba(15,8,18,.85)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x0 + ox + 8, y + 3); ctx.lineTo(x0 + ox + 15, y + 11); ctx.lineTo(x0 + ox + 11, y + 20); ctx.moveTo(x0 + ox + 15, y + 11); ctx.lineTo(x0 + ox + 25, y + 15); ctx.stroke(); }
+        }
+        ctx.restore();
+      }
       function drawWall() {
         const wf = b.wall / b.wallMax;
         const kind = p.shelter || 'apartment';
+        if (GX && GX.field(kind)) return paintedWall(wf, kind);
         if (b.breached) {
           for (let y = 106; y < H; y += 40) tile(ctx, 't' + (289 + Math.floor(rnd(y) * 5)), houseX - 22, y, 40, 40);
           return;
@@ -199,8 +259,11 @@
         ctx.drawImage(bg, 0, 0);
         // 地上的血迹和尸体
         decals.forEach(d => {
-          ctx.globalAlpha = 0.85; sprite(G.tint('t320', '#5a0000', 0.85), d.x, d.y, d.r, d.s);
-          ctx.globalAlpha = 0.55; sprite(G.tint('zombie_stand', '#000', 0.35), d.x, d.y, d.r + 1.4, d.zs); ctx.globalAlpha = 1;
+          if (GX && GX.sprite('walker')) { ctx.globalAlpha = 0.55; ctx.fillStyle = '#3a0f16'; [[0, 0, 26, 9], [-20, 5, 9, 4], [18, -5, 11, 4], [27, 4, 5, 2]].forEach(q => { ctx.beginPath(); ctx.ellipse(d.x + q[0] * d.s, d.y + FOOT - 6 + q[1], q[2] * d.s, q[3] * d.s, 0, 0, 7); ctx.fill(); }); }
+          else { ctx.globalAlpha = 0.85; sprite(G.tint('t320', '#5a0000', 0.85), d.x, d.y, d.r, d.s); }
+          ctx.globalAlpha = 0.7;
+          if (!stand(d.key || 'walker', d.x + (d.r > 3 ? -(d.h || 80) * 0.42 : (d.h || 80) * 0.42), d.y + FOOT - 4, d.h || 80, d.r > 3 ? 1.45 : -1.45, 1, 0.8, '#120c18', 0.55)) { ctx.globalAlpha = 0.55; sprite(G.tint('zombie_stand', '#000', 0.35), d.x, d.y, d.r + 1.4, d.zs); }
+          ctx.globalAlpha = 1;
         });
         // 铁丝网
         b.traps.forEach(t => {
@@ -241,23 +304,35 @@
           const dx = Math.max(22, houseX - 52 - d.slot * 32 - (d.lane % 2) * 8), dy = LY(d.lane) - 18 + d.slot * 16;
           d._x = dx; d._y = dy;
           const im = G.img(`${G.skinOf(d.npc ? d : (d.isPlayer ? null : d), d.uid)}_${G.poseOf(d.wkey)}`) || G.img('survivor1_stand');
-          shadow(dx, dy, 15);
-          sprite(im, dx, dy, d.aim || 0, 1.25);
-          if (d.isPlayer) { ctx.fillStyle = '#ffd36a'; ctx.beginPath(); ctx.moveTo(dx, dy - 30); ctx.lineTo(dx - 6, dy - 40); ctx.lineTo(dx + 6, dy - 40); ctx.fill(); }
+          const hk = heroKey(d); const fy = dy + FOOT + 6, hh = 92; let top = dy - 30;
+          const act = b.fx.find(f => f.from === d && (f.k === 'shot' || f.k === 'swing'));
+          if (GX && GX.sprite(hk)) {
+            shadow(dx - 3, fy - 5, 20); top = fy - hh - 4;
+            const lean = Math.max(-0.35, Math.min(0.35, (d.aim || 0) * 0.3)) + (act ? (act.k === 'swing' ? 0.28 : -0.07) : 0);
+            stand(hk, dx - (act && act.k === 'shot' ? 4 : 0), fy + Math.sin(b.t * 2.4 + d.slot * 2 + d.lane) * 0.8, hh, lean, 1, 1);
+            d._x = dx + 20; d._y = fy - hh * 0.5;
+          } else { shadow(dx, dy, 15); sprite(im, dx, dy, d.aim || 0, 1.25); }
+          if (d.isPlayer) { ctx.fillStyle = '#e8b26a'; ctx.strokeStyle = '#140f18'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(dx, top); ctx.lineTo(dx - 7, top - 11); ctx.lineTo(dx + 7, top - 11); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.lineWidth = 1; }
         });
         // 丧尸
-        b.zombies.slice().sort((a, c) => a.lane - c.lane).forEach(z => {
+        b.zombies.slice().sort((a, c) => (LY(a.lane) + a.jitter * 50) - (LY(c.lane) + c.jitter * 50)).forEach(z => {
           const T = B.TYPES[z.type]; const zx = X(z.x), zy = LY(z.lane) + z.jitter * 50;
           const s = 1.25 * T.size;
           const wob = Math.sin(b.t * (z.type === 'runner' ? 14 : 7) + z.id) * 0.18 + (z.atWall ? Math.sin(b.t * 30) * 0.12 : 0);
-          shadow(zx, zy, 14 * T.size);
+          let top = zy - 30 * T.size;
           if (b.stun > 0) ctx.globalAlpha = 0.6;
-          sprite(zImg(z), zx, zy, Math.PI + wob, s);
+          if (GX && GX.sprite(zKey(z))) {
+            const h = zH(z), fy = zy + FOOT, sp = z.type === 'runner' ? 13 : z.type === 'king' ? 3.4 : 6; const ph = b.t * sp + z.id * 1.7;
+            const lunge = z.atWall ? Math.max(0, Math.sin(b.t * 9 + z.id)) : 0;
+            shadow(zx - 3, fy - 5, h * 0.24);
+            stand(zKey(z), zx - lunge * 9, fy - Math.abs(Math.sin(ph)) * (z.type === 'runner' ? 5 : 2.6), h, Math.sin(ph) * 0.055 - lunge * 0.16, 1, 1 + Math.sin(ph * 2) * 0.015, z.hitT > 0 ? '#fff3e0' : null, 0.4);
+            top = fy - h - 7;
+          } else { shadow(zx, zy, 14 * T.size); sprite(zImg(z), zx, zy, Math.PI + wob, s); }
           ctx.globalAlpha = 1;
-          if (z.slowed) { ctx.strokeStyle = '#3fb6ffaa'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(zx, zy, 24 * T.size, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+          if (z.slowed) { ctx.strokeStyle = '#3fb6ffaa'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.ellipse(zx, zy + (GX ? FOOT - 4 : 0), 26 * T.size, 11 * T.size, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
           if (z.hp < z.maxHp) {
-            const bw = 30 * T.size; ctx.fillStyle = '#000a'; ctx.fillRect(zx - bw / 2, zy - 30 * T.size, bw, 5);
-            ctx.fillStyle = z.type === 'mutant' || z.type === 'king' ? '#ff3b3b' : '#e0c040'; ctx.fillRect(zx - bw / 2, zy - 30 * T.size, bw * Math.max(0, z.hp / z.maxHp), 5);
+            const bw = 30 * T.size; ctx.fillStyle = '#000a'; ctx.fillRect(zx - bw / 2 - 1, top - 1, bw + 2, 7);
+            ctx.fillStyle = z.type === 'mutant' || z.type === 'king' ? '#ff3b3b' : '#e0c040'; ctx.fillRect(zx - bw / 2, top, bw * Math.max(0, z.hp / z.maxHp), 5);
           }
         });
         // 特效
@@ -282,7 +357,7 @@
             ctx.fillStyle = f.kind === 'snipe' ? '#ff5050' : '#ffe9a0'; ctx.font = `bold ${f.kind === 'snipe' ? 26 : 15}px sans-serif`;
             ctx.fillText('-' + f.n, X(f.x) + 10, LY(f.lane) - 36 - (0.7 - f.t) * 50);
           } else if (f.k === 'die') {
-            if (!f._done) { f._done = true; decals.push({ x: X(f.x) + (Math.random() - 0.5) * 20, y: LY(f.lane) + (Math.random() - 0.5) * 50, r: Math.random() * 6, s: 0.8 + Math.random() * 0.5, zs: 1.2 }); if (decals.length > 60) decals.shift(); }
+            if (!f._done) { f._done = true; decals.push({ x: X(f.x) + (Math.random() - 0.5) * 20, y: LY(f.lane) + (f.jitter == null ? Math.random() - 0.5 : f.jitter) * 50, key: f.type ? zKey(f) : null, h: f.type ? zH(f) : 80, r: Math.random() * 6, s: 0.8 + Math.random() * 0.5, zs: 1.2 }); if (decals.length > 60) decals.shift(); }
           } else if (f.k === 'boom') {
             ctx.fillStyle = `rgba(255,200,80,${f.t})`; ctx.beginPath(); ctx.arc(X(f.x), LY(f.lane), 110 * (1 - f.t), 0, 7); ctx.fill();
           } else if (f.k === 'flash') { ctx.fillStyle = `rgba(255,255,255,${f.t})`; ctx.fillRect(0, 0, W, H); }
@@ -299,7 +374,8 @@
         if (!night || night.width !== W) { night = document.createElement('canvas'); night.width = W; night.height = H; }
         const n = night.getContext('2d');
         n.globalCompositeOperation = 'source-over'; n.clearRect(0, 0, W, H);
-        n.fillStyle = p.dark ? 'rgba(2,3,12,.86)' : 'rgba(4,6,20,.6)'; n.fillRect(0, 0, W, H);
+        const art = GX && GX.field(p.shelter || 'apartment');
+        n.fillStyle = p.dark ? `rgba(8,5,14,${art ? 0.74 : 0.86})` : `rgba(8,5,16,${art ? 0.34 : 0.6})`; n.fillRect(0, 0, W, H);
         n.globalCompositeOperation = 'destination-out';
         const hole = (x, y, r, a) => { const g = n.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); n.fillStyle = g; n.beginPath(); n.arc(x, y, r, 0, 7); n.fill(); };
         if (!p.dark) {
@@ -349,7 +425,9 @@
         raf = requestAnimationFrame(loop);
       }
       window.__td = { b, draw: () => draw(), step: n => { for (let i = 0; i < n; i++) b.step(0.05); draw(); hud(); } }; // 调试用
-      function start() { hud(); window.GameArt.preload().then(() => { raf = requestAnimationFrame(loop); }); }
+      const ready = Promise.all([window.GameArt.preload(), GX && GX.preloadBattle(p.shelter || 'apartment')]);
+      ready.then(() => { if (!raf && !ended && !root.hidden) draw(); });   // 开战前就能看到战场
+      function start() { hud(); ready.then(() => { raf = requestAnimationFrame(loop); }); }
 
       function end() {
         ended = true; cancelAnimationFrame(raf); draw(); hud();
@@ -386,7 +464,7 @@
           hud(); return;
         }
         let best = null, bd = 60;
-        b.zombies.forEach(z => { const d = Math.hypot(X(z.x) - x, LY(z.lane) + z.jitter * 50 - y); if (d < bd) { bd = d; best = z; } });
+        b.zombies.forEach(z => { const art = GX && GX.sprite(zKey(z)); const h = art ? zH(z) : 0; const cy = LY(z.lane) + z.jitter * 50 + (art ? FOOT - h / 2 : 0); const d = Math.hypot(X(z.x) - x, cy - y) / Math.max(1, h / 110); if (d < bd) { bd = d; best = z; } });
         if (best && b.snipe(best.id)) A.play('shot');
         hud();
       };

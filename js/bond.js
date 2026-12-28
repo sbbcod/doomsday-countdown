@@ -238,7 +238,7 @@
       const s = this.s; if (!s.flags.dramaPending) return; s.flags.dramaPending = 0; s.flags.drama = s.sDay;
       const L = this.lovers(); if (L.length < 2) return;
       const names = L.map(id => this.bondName(id));
-      const i = await this.choose('修罗场', `${names.join('和')}在同一天发现了对方的存在。\n\n气氛冷得像冰窖。他们都在看着你。`, L.map(id => ({ label: `选${this.bondName(id)}`, desc: '其他人会伤心离开这段关系' })).concat([{ label: '谁也不选', desc: '所有人都会受伤' }]), '💔');
+      const i = await this.choose('修罗场', `${names.join('和')}在同一天发现了对方的存在。\n\n气氛冷得像冰窖。他们都在看着你。`, L.map(id => ({ label: `选${this.bondName(id)}`, desc: '其他人会伤心离开这段关系' })).concat([{ label: '谁也不选', desc: '所有人都会受伤' }]), '💔', '_quarrel');
       L.forEach((id, k) => {
         if (k === i) return; const b = this.bond(id); b.lover = false; b.rank = Math.max(1, b.rank - 2); b.pts = 0;
         const m = this.bondMember(id); if (m) { m.stress = Math.min(100, (m.stress || 0) + 35); if (this.loyal) this.loyal(m, -20); }
@@ -266,7 +266,7 @@
       const i = await this.choose('崩溃', `${m.icon} ${m.name}终于撑不住了。TA 把自己关在房间里，砸碎了所有能砸的东西，一边砸一边哭。`, [
         { label: '进去陪着 TA', desc: '花掉你今天 1 个行动点' + (s.ap < 1 ? '（今天没有行动点了）' : ''), disabled: s.ap < 1, reason: '没有行动点' },
         { label: '让 TA 一个人待着', desc: '也许能自己缓过来' },
-      ], '😭');
+      ], '😭', '_break');
       if (i === 0) { s.ap--; m.stress = 40; this.loyal && this.loyal(m, 10); this.log(`你陪${m.name}坐了一整个下午。TA 最后靠着你睡着了。`, 'good'); return; }
       const r = Math.random();
       if (r < 0.3) { this.dropMember(m); this.morale(-8); this.log(`🚪 第二天早上，${m.name}的铺位空了。TA 什么也没带走。`, 'bad'); }
@@ -311,7 +311,7 @@
   wrap('quietNight', async function (o, a) {
     const r = await o.apply(this, a); const s = this.s; const id = s.today && s.today.invite;
     if (a[0] === 'quiet' && id && D.BONDS[id] && !this.bondWhy(id)) {
-      const i = await this.choose('今晚的约定', `${D.BONDS[id].icon} ${this.bondName(id)}在等你。`, [{ label: '去赴约', desc: '免费的共度时光' }, { label: '太累了，不去了', desc: 'TA 会有点失落' }], '🌙');
+      const i = await this.choose('今晚的约定', `${D.BONDS[id].icon} ${this.bondName(id)}在等你。`, [{ label: '去赴约', desc: '免费的共度时光' }, { label: '太累了，不去了', desc: 'TA 会有点失落' }], '🌙', '_night');
       if (i === 0) await this.bondTime(id);
       else { const b = this.bond(id); if (b) b.pts = Math.max(0, b.pts - 1); this.log(`${this.bondName(id)}等了你很久。`, 'dim'); }
     }

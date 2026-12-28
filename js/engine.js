@@ -93,7 +93,7 @@
       this.io.log(t, c);
     }
     sys(t) { this.io.sfx('ding'); return this.io.system(t); }
-    choose(title, text, options, icon) { return this.io.choose({ title, text, options, icon }); }
+    choose(title, text, options, icon, eid, who) { return this.io.choose({ title, text, options, icon, eid, who }); }
     save() { if (this.s) this.io.save(this.s); }
     refresh() { const s = this.s; this.clampWear(); s._usage = this.used() / this.cap(); this.io.update(); }
     // 破损不能超过工事本身：超出的部分以前会变成看不见的「欠账」，把之后的加固全吞掉
@@ -258,7 +258,7 @@
       const s = this.s;
       const list = [];
       if (s.hp > 0) list.push({ name: s.name, icon: '🧑', base: this.playerBase(), arm: true, weak: s.hp < s.hpMax * 0.3, isPlayer: true });
-      s.team.forEach(m => { if (s.phase === 'survival' && (m.hide === s.sDay || m.away)) return; list.push({ name: m.name, icon: m.icon, npc: m.npc, uid: m.uid, base: m.combat * 2 + (m.loyal >= 80 && m.combat > 0 ? 2 : 0), arm: m.combat > 0, weak: m.hp < m.hpMax * 0.3 }); });
+      s.team.forEach(m => { if (s.phase === 'survival' && (m.hide === s.sDay || m.away)) return; list.push({ name: m.name, icon: m.icon, npc: m.npc, key: m.key, uid: m.uid, base: m.combat * 2 + (m.loyal >= 80 && m.combat > 0 ? 2 : 0), arm: m.combat > 0, weak: m.hp < m.hpMax * 0.3 }); });
       list.sort((a, b) => b.base - a.base);
       const w = this.weaponObjs();
       let wi = 0;
@@ -499,9 +499,10 @@
       });
       this.log(`【${e.title}】`, 'event');
       this.io.sfx('event');
-      let i = await this.choose(e.title, text, opts, e.icon);
+      if (opts.every(o => o.disabled)) opts.push({ label: '现在什么也做不了，先离开', desc: '' });   // 保底：一个能选的都没有会卡死
+      let i = await this.choose(e.title, text, opts, e.icon, e.id);
       if (!(i >= 0 && i < opts.length) || opts[i].disabled) i = opts.findIndex(o => !o.disabled);
-      await e.options[i].run(s, this);
+      if (e.options[i]) await e.options[i].run(s, this);
       this.refresh();
     }
 
@@ -633,7 +634,7 @@
         { label: '带二十个工人去堵门', desc: '一定能要回来，但工人们要分 ¥8,000 辛苦费' },
         { label: '「打八折，今天就结」', desc: `稳拿 ${fmt(Math.round(amt * 0.8))}` },
         { label: '算了，改天再来', desc: '不消耗时间' },
-      ], '🧾');
+      ], '🧾', '_office');
       if (i === 3 || i < 0) return false;
       if (i === 0) { if (this.chance(0.6)) { this.raise(amt, '工程尾款'); this.log('你在他办公室坐了一下午，烟灰缸都满了。他终于松了口。', 'good'); } else { this.raise(Math.round(amt / 2), '工程尾款（一半）'); this.log('「先结一半，剩下的下个月。」你知道，没有下个月了。', 'dim'); } }
       else if (i === 1) { this.raise(amt - 8000, '工程尾款（扣掉工人的辛苦费）'); s.flags.paidWorkers = true; this.log('二十个戴安全帽的工人往门口一站，财务五分钟就把钱打了过来。工人们都说「跟着老大有肉吃」。', 'good'); }
@@ -653,7 +654,7 @@
         { label: '体面辞职', desc: `拿到结算工资 ${fmt(this.workInfo().pay * 10)}` },
         { label: `把辞职信拍在${this.workInfo().boss.replace(/\s*[「"].*[」"]/, '')}脸上`, desc: `只拿 ${fmt(this.workInfo().pay * 4)}，但是很爽（积分 +15）` },
         { label: '再想想', desc: '不消耗时间' },
-      ], '📝');
+      ], '📝', '_office');
       if (i === 2) return false;
       s.job = 'quit';
       if (i === 0) { this.log('人事给你办完手续，客客气气地说「祝你前程似锦」。'); this.raise(this.workInfo().pay * 10, '结算工资'); }
@@ -881,8 +882,18 @@
       await this.startSurvivalDay();
     }
 
+    // 队里、预备队、被扣的人质、囚室里的人
+    allPeople() { const s = this.s; return (s.team || []).concat(s.reserve || [], (s.hostages || []).map(h => h.m).filter(Boolean), s.prisoners || []); }
+    // 没有名字的人（「偷东西的人」「黑虎帮的人」）和重名的人，进队时换一个没人用的名字
+    freshName(name, anon) {
+      const here = this.allPeople().map(m => m.name);
+      if (!anon && here.indexOf(name) < 0) return name;
+      const L = ['阿成', '老韩', '小武', '阿南', '老魏', '小唐', '阿坤', '老耿', '小严', '阿宽', '老邢', '小冬'].filter(n => here.indexOf(n) < 0);
+      return L.length ? this.pick(L) : name;
+    }
     recruit(t, opts) {
       const s = this.s; opts = opts || {};
+      if (!opts.npc) { const nm = this.freshName(t.name, t.anon); if (nm !== t.name) t = Object.assign({}, t, { name: nm }); }
       const m = { uid: s.uid++, name: t.name, icon: t.icon, hp: t.hp, hpMax: t.hp, combat: t.combat || 0, skill: t.skill || null, npc: opts.npc || null, infected: 0, desc: t.desc || '' };
       if (this.initMember) this.initMember(m, Object.assign({}, t, { key: t.key || t.id || opts.npc }));
       s.team.push(m);
@@ -914,6 +925,7 @@
       return Math.round(v * (this.s.evolve || 1));
     }
     async startSurvivalDay() {
+      if (this._fold) this._fold = 'morning';
       const s = this.s;
       s.ap = CONFIG.survivalAP + (this.abilityLv && this.abilityLv('spd') >= 3 ? 1 : 0); s.guard = 0; s.today = {}; s.flags.coldTonight = false; s.flags.insideJob = false;
       this.log(`—— 末日第 ${s.sDay} 天 ——`, 'title');
@@ -1113,7 +1125,7 @@
         str: s.tonight, sDay: s.sDay, tide: s.sDay % 7 === 0, mutant: !!s.flags.mutantTonight,
         wall: Math.round((p.base + p.build + p.extra) * (s.flags.insideJob ? 0.5 : 1)), wire: Math.min(5, this.count('wire')), spikes: Math.min(5, this.count('nailtrap')), dark: s.dark,
         fireballs: this.abilityBonus ? this.abilityBonus('fireballs') : 0, tough: !!(this.abilityLv && this.abilityLv('str') >= 3), insideJob: !!s.flags.insideJob,
-        defenders: this.fightersList().map(f => ({ name: f.name, icon: f.icon, npc: f.npc, uid: f.uid, weapon: f.weapon, wkey: f.wkey, wv: f.wv || 0, ranged: f.ranged || null, spread: !!f.spread, reach: f.reach, power: f.power, isPlayer: !!f.isPlayer })),
+        defenders: this.fightersList().map(f => ({ name: f.name, icon: f.icon, npc: f.npc, key: f.key, uid: f.uid, weapon: f.weapon, wkey: f.wkey, wv: f.wv || 0, ranged: f.ranged || null, spread: !!f.spread, reach: f.reach, power: f.power, isPlayer: !!f.isPlayer })),
         ammo: { bolts: this.ammoPool('bolts'), ammo: this.ammoPool('ammo') },
         turret: !!s.shelter.upgrades.turret, holes: !!s.shelter.upgrades.holes,
         efence: !!s.shelter.upgrades.efence && !s.dark, searchlight: !!s.shelter.upgrades.searchlight && !s.dark,
@@ -1212,7 +1224,7 @@
     }
     async endSurvivalDay() {
       const s = this.s; if (s.phase !== 'survival') return;
-      this.log('夜幕降临。', 'dim');
+      this.log('夜幕降临。', 'dim'); if (this._fold) this._fold = 'night';
       this.consume();
       if (await this.checkDeath()) return;
       await this.nightAttack();
@@ -1256,7 +1268,7 @@
           const risk = power >= d * 1.2 ? '安全' : power >= d ? '有风险' : power >= d * 0.7 ? '危险' : '极度危险';
           const st = this.siteStock(q), n = s.scavVisits[q] || 0;
           const left = st > 0.75 ? '充足' : st > 0.45 ? '一般' : st > 0.2 ? '不多了' : '几乎搬空';
-          return { label: `${v.icon} ${v.name}${v.ap > 1 ? '（一整天）' : ''}${s.today.life === q ? ' 💓' : ''}`, desc: `危险度 ${d}（${risk}）· 物资 ${this.stockBar(st)} ${Math.round(st * 100)}%（${left}）${n ? ` · 已搜刮 ${n} 次` : ''} · ${v.desc}`, disabled: v.ap > s.ap, reason: v.ap > s.ap ? '需要 2 个行动点' : null };
+          return { pic: 'scav:' + q, label: `${v.icon} ${v.name}${v.ap > 1 ? '（一整天）' : ''}${s.today.life === q ? ' 💓' : ''}`, desc: `危险度 ${d}（${risk}）· 物资 ${this.stockBar(st)} ${Math.round(st * 100)}%（${left}）${n ? ` · 已搜刮 ${n} 次` : ''} · ${v.desc}`, disabled: v.ap > s.ap, reason: v.ap > s.ap ? '需要 2 个行动点' : null };
         });
         opts.push({ label: '算了，不去了', desc: '不消耗行动' });
         const i = await this.choose('外出搜刮', `你的搜刮战力：${power}\n（武器、手电、驾驶、同伴都能提高战力；雷达上可以直接点地点出发）`, opts, '🎒');
@@ -1335,7 +1347,7 @@
       s.metSurvivors = s.metSurvivors || [];
       const used = s.team.map(m => m.key || m.name).concat(s.metSurvivors);
       let pool = SURVIVORS.filter(t => used.indexOf(t.id || t.name) < 0);
-      if (!pool.length) pool = SURVIVORS.filter(t => !s.team.some(m => (m.key || m.name) === (t.id || t.name)));
+      if (!pool.length) { const here = this.allPeople().map(m => m.name); pool = SURVIVORS.filter(t => here.indexOf(t.name) < 0); }
       if (!pool.length) return;
       const t = this.pick(pool);
       s.metSurvivors.push(t.id || t.name);
@@ -1344,7 +1356,7 @@
         { label: '带 TA 回去', desc: '多一个帮手，也多一张嘴' },
         { label: '给点吃的，各走各路', desc: '消耗 2 份食物，积分 +10' },
         { label: '离开', desc: '' },
-      ], '🧍');
+      ], '🧍', opts.direct ? '_door' : '_street', t);
       if (i === 0) { this.recruit(t); this.points(20, '救下幸存者'); }
       else if (i === 1) { this.useFood(2); this.points(10, '善意'); this.log('TA 接过食物，冲你们深深地鞠了一躬。'); }
       else this.log('你们没有停留。');

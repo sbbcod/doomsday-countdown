@@ -28,9 +28,9 @@
   };
   // ======================= 章节目标 =======================
   D.GOALS = {
-    1: [{ t: '清剿 2 个地图威胁', c: (s) => (s.stats.cleared || 0) >= 2 }, { t: '避难所升到 Level 2', c: (s, G) => G.shLv() >= 2 }, { t: '队伍里有 5 个人', c: s => s.team.length >= 5 }],
+    1: [{ t: '清剿 2 个地图威胁', c: (s) => (s.stats.cleared || 0) >= 2 }, { t: '把避难所升到 Level 2', c: (s, G) => G.shLv() >= 2 }, { t: '队伍里有 5 个人', c: s => s.team.length >= 5 }],
     2: [{ t: '和一个势力关系「友好」', c: (s, G) => G.facRepMax() >= 20 }, { t: '了结黑虎帮的事（端掉或结盟）', c: (s, G) => !G.facAlive('tiger') || G.fac('tiger').rep >= 60 }, { t: '找到 4 份收集品', c: s => (s.docs || []).length >= 4 }],
-    3: [{ t: '囤够 10 份木炭过冬', c: (s, G) => G.count('firewood') >= 10 }, { t: '避难所升到 Level 4', c: (s, G) => G.shLv() >= 4 }, { t: '和一个人的羁绊到 Rank 6', c: (s, G) => Object.keys(D.BONDS).some(id => G.bondRank(id) >= 6) }],
+    3: [{ t: '囤够 10 份木炭过冬', c: (s, G) => G.count('firewood') >= 10 }, { t: '把避难所升到 Level 4', c: (s, G) => G.shLv() >= 4 }, { t: '和一个人的羁绊到 Rank 6', c: (s, G) => Object.keys(D.BONDS).some(id => G.bondRank(id) >= 6) }],
     4: [{ t: '摧毁祭坛，或拔掉尸王前哨', c: s => !!(s.flags.altarDone || s.flags.vanguardDone) }, { t: '疫苗进度 50%，或和安全区关系「友好」', c: (s, G) => (s.cure || 0) >= 50 || (G.fac('safe') && G.fac('safe').rep >= 20) }, { t: '至少 6 个人活着', c: s => s.team.length >= 6 }],
   };
   const GOAL_RW = { 1: [1, 2], 2: [2, 1], 3: [3, 1], 4: [3, 1] };
@@ -64,11 +64,12 @@
     sick(m, k) {
       if (!m || m.ill || m.iso) return; const X = D.ILLS[k];
       m.ill = { k, d: rint(X.days[0], X.days[1]) };
+      if (this._sick) { (this._sick[k] = this._sick[k] || []).push(m.name); return; }      // 早上一起说，别一个人刷一行
       this.log(`${X.icon} ${m.name}得了${X.name}${X.noWork ? '，这几天干不了活' : ''}。`, 'bad');
     },
     illMorning() {
       const s = this.s; const mult = this.diff().ill; const winter = this.actNum() === 3; const hyg = s.hyg == null ? 80 : s.hyg;
-      const medic = s.team.some(m => m.skill === 'medic' && !m.ill);
+      const medic = s.team.some(m => m.skill === 'medic' && !m.ill); const sick = this._sick = {};
       s.team.forEach(m => {
         if (m.iso || m.away) return;
         if (!m.ill) {
@@ -86,6 +87,8 @@
         m.ill.d -= medic ? 2 : 1;
         if (m.ill.d <= 0) { m.ill = null; this.log(`🙂 ${m.name}的${X.name}好了。`, 'dim'); }
       });
+      this._sick = null;
+      Object.keys(sick).forEach(k => { const X = D.ILLS[k]; this.log(`${X.icon} ${sick[k].join('、')}得了${X.name}${X.noWork ? '，这几天干不了活' : ''}。`, 'bad'); });
     },
     // ---------------- 队员矛盾 ----------------
     async conflict() {
@@ -95,10 +98,10 @@
       const i = await this.choose('吵起来了', `${a.icon} ${a.name}和${b.icon} ${b.name}为了一点小事吵了起来，越吵越凶，眼看就要动手。`, [
         { label: '把两个人拉开，好好谈', desc: `同理心或口才 3 以上更容易成功（你：同理心 ${this.socLv('empathy')}，口才 ${this.socLv('charm')}）` },
         { label: `站在${a.name}这边`, desc: `${b.name}会记恨你` },
-        { label: '不管', desc: '让他们自己解决' }], '💢');
+        { label: '不管', desc: '让他们自己解决' }], '💢', '_quarrel');
       if (i === 0) {
         if (Math.random() < 0.35 + 0.12 * Math.max(this.socLv('empathy'), this.socLv('charm'))) { a.stress = Math.max(0, a.stress - 20); b.stress = Math.max(0, b.stress - 20); this.log(`你让两个人坐下来，把话说开了。最后他们握了握手。`, 'good'); this.socGain('empathy', 1); }
-        else { this.log('劝不住。两个人都摔门走了。', 'bad'); a.stress += 5; b.stress += 5; }
+        else { this.log('劝不住。两个人都摔门走了。', 'bad'); a.stress = Math.min(100, (a.stress || 0) + 5); b.stress = Math.min(100, (b.stress || 0) + 5); }
       } else if (i === 1) { this.loyal && this.loyal(a, 8); this.loyal && this.loyal(b, -15); b.stress = Math.min(100, b.stress + 15); }
       else { const v = pickOne([a, b]); v.hp = Math.max(1, v.hp - rint(6, 12)); a.stress = Math.min(100, a.stress + 8); b.stress = Math.min(100, b.stress + 8); this.log(`${a.name}和${b.name}打了一架，${v.name}挂了彩。`, 'bad'); }
     },
@@ -141,6 +144,9 @@
   wrap('siteStock', function (o, a) { return Math.min(1, o.apply(this, a) * this.diff().loot); });
   wrap('planNight', function (o, a) { o.apply(this, a); this.evoNight(); });
   wrap('nightAttack', async function (o, a) { const r = await o.apply(this, a); if (this.s && this.s.phase === 'survival') this.evoAfter(); return r; });
+  // 过夜时的小事（净水器出水、谁病好了……）交给界面折叠起来：work 白天的活 / night 夜里 / morning 早上。事件里的话不折叠
+  wrap('endSurvivalDay', async function (o, a) { this._fold = 'work'; try { return await o.apply(this, a); } finally { this._fold = null; } });
+  wrap('runEvent', async function (o, a) { const f = this._fold; this._fold = null; try { return await o.apply(this, a); } finally { this._fold = f; } });
   wrap('canWork', function (o, a) { const m = a[0]; if (m && m.ill && D.ILLS[m.ill.k].noWork) return false; return o.apply(this, a); });
   wrap('workRate', function (o, a) { const m = a[0]; const r = o.apply(this, a); return m && m.ill ? Math.round(r * 7) / 10 : r; });
   wrap('longMorning', function (o, a) { const r = o.apply(this, a); if (this.s.phase === 'survival') { this.illMorning(); this.goalCheck(); } return r; });

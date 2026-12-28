@@ -222,7 +222,7 @@
           const so = sites.map(k => {
             const v = SCAV[k]; const L = party.filter(x => x.trip === k).concat([m]); const pw = this.tripPower(L); const d = this.scavDanger(k); const st = this.siteStock(k);
             const risk = pw >= d * 1.2 ? '安全' : pw >= d ? '有风险' : pw >= d * 0.7 ? '危险' : '极度危险';
-            return { label: `${v.icon} ${v.name}${L.length > 1 ? `（和${names(L.slice(0, -1))}一起）` : ''}`, desc: `队伍战力 ${pw} / 危险度 ${d}（${risk}）· 物资 ${Math.round(st * 100)}% · ${v.desc}` };
+            return { pic: 'scav:' + k, label: `${v.icon} ${v.name}${L.length > 1 ? `（和${names(L.slice(0, -1))}一起）` : ''}`, desc: `队伍战力 ${pw} / 危险度 ${d}（${risk}）· 物资 ${Math.round(st * 100)}% · ${v.desc}` };
           });
           so.push({ label: '算了', desc: '' });
           const j = await this.choose(`${m.name} · 远征去哪`, '今晚出发，后天早上回来。这两晚 TA 不在家守夜。\n派同一个地方的人会一起走：人多更安全。', so, '🚶');
@@ -374,7 +374,7 @@
       const tiredF = ov ? 0.5 : 1;
       team.forEach(m => {
         if (m.away && !go[m.trip]) return;
-        if (worked.has(m)) m.tired = Math.min(100, (m.tired || 0) + D.JOBS[this.jobOf(m)].tired * tiredF);
+        if (worked.has(m)) m.tired = Math.max(0, Math.min(100, (m.tired || 0) + D.JOBS[this.jobOf(m)].tired * tiredF));
         else {
           m.tired = Math.max(0, (m.tired || 0) - (m.iso ? 20 : 30));
           if (!m.iso && !m.away && (this.jobOf(m) === 'rest' || m._down || hurtIdle.indexOf(m) >= 0)) m.hp = Math.min(m.hpMax, m.hp + 4);

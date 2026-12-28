@@ -28,9 +28,9 @@
   };
   // ======================= 章节目标 =======================
   D.GOALS = {
-    1: [{ t: 'Clear 2 threats on the map', c: (s) => (s.stats.cleared || 0) >= 2 }, { t: 'The shelter is now Level 2', c: (s, G) => G.shLv() >= 2 }, { t: 'Have 5 people on the team', c: s => s.team.length >= 5 }],
+    1: [{ t: 'Clear 2 threats on the map', c: (s) => (s.stats.cleared || 0) >= 2 }, { t: 'Upgrade the shelter to Level 2', c: (s, G) => G.shLv() >= 2 }, { t: 'Have 5 people on the team', c: s => s.team.length >= 5 }],
     2: [{ t: 'Be "Friendly" with a faction', c: (s, G) => G.facRepMax() >= 20 }, { t: 'Settle things with the Black Tiger Gang (destroy them or ally)', c: (s, G) => !G.facAlive('tiger') || G.fac('tiger').rep >= 60 }, { t: 'Find 4 collectibles', c: s => (s.docs || []).length >= 4 }],
-    3: [{ t: 'Stock 10 charcoal for the winter', c: (s, G) => G.count('firewood') >= 10 }, { t: 'The shelter is now Level 4', c: (s, G) => G.shLv() >= 4 }, { t: 'Reach bond Rank 6 with someone Rank 6', c: (s, G) => Object.keys(D.BONDS).some(id => G.bondRank(id) >= 6) }],
+    3: [{ t: 'Stock 10 charcoal for the winter', c: (s, G) => G.count('firewood') >= 10 }, { t: 'Upgrade the shelter to Level 4', c: (s, G) => G.shLv() >= 4 }, { t: 'Reach bond Rank 6 with someone Rank 6', c: (s, G) => Object.keys(D.BONDS).some(id => G.bondRank(id) >= 6) }],
     4: [{ t: 'Destroy the altar, or take out the Zombie King\'s outpost', c: s => !!(s.flags.altarDone || s.flags.vanguardDone) }, { t: 'Vaccine at 50%, or "Friendly" with the safe zone', c: (s, G) => (s.cure || 0) >= 50 || (G.fac('safe') && G.fac('safe').rep >= 20) }, { t: 'At least 6 people alive', c: s => s.team.length >= 6 }],
   };
   const GOAL_RW = { 1: [1, 2], 2: [2, 1], 3: [3, 1], 4: [3, 1] };
@@ -64,11 +64,12 @@
     sick(m, k) {
       if (!m || m.ill || m.iso) return; const X = D.ILLS[k];
       m.ill = { k, d: rint(X.days[0], X.days[1]) };
+      if (this._sick) { (this._sick[k] = this._sick[k] || []).push(m.name); return; }      // 早上一起说，别一个人刷一行
       this.log(`${X.icon} ${m.name} came down with ${X.name}${X.noWork ? ', and can\'t work for a few days' : ''}.`, 'bad');
     },
     illMorning() {
       const s = this.s; const mult = this.diff().ill; const winter = this.actNum() === 3; const hyg = s.hyg == null ? 80 : s.hyg;
-      const medic = s.team.some(m => m.skill === 'medic' && !m.ill);
+      const medic = s.team.some(m => m.skill === 'medic' && !m.ill); const sick = this._sick = {};
       s.team.forEach(m => {
         if (m.iso || m.away) return;
         if (!m.ill) {
@@ -86,6 +87,8 @@
         m.ill.d -= medic ? 2 : 1;
         if (m.ill.d <= 0) { m.ill = null; this.log(`🙂 ${m.name}'s ${X.name} cleared up.`, 'dim'); }
       });
+      this._sick = null;
+      Object.keys(sick).forEach(k => { const X = D.ILLS[k]; this.log(`${X.icon} ${sick[k].join(', ')} came down with ${X.name}${X.noWork ? ', and can\'t work for a few days' : ''}.`, 'bad'); });
     },
     // ---------------- 队员矛盾 ----------------
     async conflict() {
@@ -95,10 +98,10 @@
       const i = await this.choose('A fight breaks out', `${a.icon} ${a.name} and ${b.icon} ${b.name} start arguing over something small. It gets louder and louder, and fists are about to fly.`, [
         { label: 'Pull them apart and get them talking', desc: `Easier with Empathy or Charm 3+ (you: Empathy ${this.socLv('empathy')}, Charm ${this.socLv('charm')})` },
         { label: `Take ${a.name}'s side`, desc: `${b.name} will hold it against you` },
-        { label: 'Stay out of it', desc: 'Let them sort it out' }], '💢');
+        { label: 'Stay out of it', desc: 'Let them sort it out' }], '💢', '_quarrel');
       if (i === 0) {
         if (Math.random() < 0.35 + 0.12 * Math.max(this.socLv('empathy'), this.socLv('charm'))) { a.stress = Math.max(0, a.stress - 20); b.stress = Math.max(0, b.stress - 20); this.log(`You sit them both down and they talk it through. In the end, they shake hands.`, 'good'); this.socGain('empathy', 1); }
-        else { this.log('You can\'t calm them down. Both storm off.', 'bad'); a.stress += 5; b.stress += 5; }
+        else { this.log('You can\'t calm them down. Both storm off.', 'bad'); a.stress = Math.min(100, (a.stress || 0) + 5); b.stress = Math.min(100, (b.stress || 0) + 5); }
       } else if (i === 1) { this.loyal && this.loyal(a, 8); this.loyal && this.loyal(b, -15); b.stress = Math.min(100, b.stress + 15); }
       else { const v = pickOne([a, b]); v.hp = Math.max(1, v.hp - rint(6, 12)); a.stress = Math.min(100, a.stress + 8); b.stress = Math.min(100, b.stress + 8); this.log(`${a.name} and ${b.name} got into a fight; ${v.name} got hurt.`, 'bad'); }
     },
@@ -141,6 +144,9 @@
   wrap('siteStock', function (o, a) { return Math.min(1, o.apply(this, a) * this.diff().loot); });
   wrap('planNight', function (o, a) { o.apply(this, a); this.evoNight(); });
   wrap('nightAttack', async function (o, a) { const r = await o.apply(this, a); if (this.s && this.s.phase === 'survival') this.evoAfter(); return r; });
+  // 过夜时的小事（净水器出水、谁病好了……）交给界面折叠起来：work 白天的活 / night 夜里 / morning 早上。事件里的话不折叠
+  wrap('endSurvivalDay', async function (o, a) { this._fold = 'work'; try { return await o.apply(this, a); } finally { this._fold = null; } });
+  wrap('runEvent', async function (o, a) { const f = this._fold; this._fold = null; try { return await o.apply(this, a); } finally { this._fold = f; } });
   wrap('canWork', function (o, a) { const m = a[0]; if (m && m.ill && D.ILLS[m.ill.k].noWork) return false; return o.apply(this, a); });
   wrap('workRate', function (o, a) { const m = a[0]; const r = o.apply(this, a); return m && m.ill ? Math.round(r * 7) / 10 : r; });
   wrap('longMorning', function (o, a) { const r = o.apply(this, a); if (this.s.phase === 'survival') { this.illMorning(); this.goalCheck(); } return r; });

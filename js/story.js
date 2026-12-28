@@ -77,7 +77,7 @@
     ] });
   S('tiger3', { icon: '🔪', title: '阿彪的秘密', text: '深夜，有人敲你的后门。是黑虎帮的二当家阿彪，脸上带着伤。\n\n「虎爷疯了，他要拿活人去喂教团的东西。」他压低声音，「我想走。你收不收我？我知道冷库的所有暗门。」',
     options: [
-      { label: '收留他', desc: '阿彪加入；黑虎帮实力 -20；可能被发现', run: (s, G) => { rec(G, NPCS.abiao); const f = G.fac('tiger'); if (f) f.power -= 20; if (Math.random() < 0.4) { G.facRep('tiger', -30, '收留了叛徒'); G.log('第二天，黑虎帮在你家门口挂了一块牌子：「叛徒的朋友，就是敌人。」', 'bad'); } } },
+      { label: '收留他', desc: '阿彪加入；黑虎帮实力 -20；可能被发现', run: (s, G) => { rec(G, NPCS.abiao); const f = G.fac('tiger'); if (f) f.power = Math.max(1, f.power - 20); if (Math.random() < 0.4) { G.facRep('tiger', -30, '收留了叛徒'); G.log('第二天，黑虎帮在你家门口挂了一块牌子：「叛徒的朋友，就是敌人。」', 'bad'); } } },
       { label: '把他交给虎爷', desc: '关系 +25；阿彪不会有好下场', run: (s, G) => { G.facRep('tiger', 25, '你交出了叛徒'); G.karma && G.karma(-8); G.log('第二天，城南的路灯杆上挂着一个人。你没有去看。', 'bad'); } },
       { label: '「你走吧，我当没见过你。」', desc: '', run: (s, G) => { G.log('阿彪点点头，消失在夜里。', 'dim'); } },
     ] });
@@ -108,14 +108,14 @@
     ] });
   S('iron4', { icon: '🎖️', title: '霍铁的选择', text: '霍铁亲自来了。他比传闻里老得多。\n\n「我知道温岚在偷药。我知道营地里有难民。」他说，「我一直装作不知道。」\n「教团在喂养尸王。我需要盟友。你来不来？」',
     options: [
-      { label: '「我们一起对付教团。」', desc: '和铁卫军关系 +30；他们会帮你打教团', run: (s, G) => { G.facRep('iron', 30, '结盟对抗教团'); s.flags.ironPact = 1; const c = G.fac('cult'); if (c) c.power -= 15; } },
+      { label: '「我们一起对付教团。」', desc: '和铁卫军关系 +30；他们会帮你打教团', run: (s, G) => { G.facRep('iron', 30, '结盟对抗教团'); s.flags.ironPact = 1; const c = G.fac('cult'); if (c) c.power = Math.max(1, c.power - 15); } },
       { label: '「各管各的。」', desc: '', run: (s, G) => { G.log('霍铁点点头：「我理解。」', 'dim'); } },
     ] });
   // 新纪元教团
   S('cult1', { icon: '🕯️', title: '白衣人', text: '一个穿白衣服的人站在你家门口，微笑着递过来一张传单：「你相信永生吗？」',
     options: [
-      { label: '听他说完', desc: '学识 3：你看出了他们的破绽', run: (s, G) => { s.docs = s.docs || []; if (s.docs.indexOf(12) < 0) G.foundDoc(12); if (G.socLv('knowledge') >= 3) { const c = G.fac('cult'); if (c) c.power -= 8; G.log('你记下了他们的暗号和集会时间。教团的势力削弱了。', 'good'); } } },
-      { label: '假装加入，打探消息', desc: '口才 3', req: (s, G) => (G.socLv('charm') < 3 ? '需要口才 3' : null), run: (s, G) => { s.flags.cultIntel = 1; const c = G.fac('cult'); if (c) c.power -= 12; G.log('你在教团的集会上坐了一晚。现在你知道祭坛在哪了。', 'good'); } },
+      { label: '听他说完', desc: '学识 3：你看出了他们的破绽', run: (s, G) => { s.docs = s.docs || []; if (s.docs.indexOf(12) < 0) G.foundDoc(12); if (G.socLv('knowledge') >= 3) { const c = G.fac('cult'); if (c) c.power = Math.max(1, c.power - 8); G.log('你记下了他们的暗号和集会时间。教团的势力削弱了。', 'good'); } } },
+      { label: '假装加入，打探消息', desc: '口才 3', req: (s, G) => (G.socLv('charm') < 3 ? '需要口才 3' : null), run: (s, G) => { s.flags.cultIntel = 1; const c = G.fac('cult'); if (c) c.power = Math.max(1, c.power - 12); G.log('你在教团的集会上坐了一晚。现在你知道祭坛在哪了。', 'good'); } },
       { label: '把他赶走', desc: '', run: (s, G) => { G.facRep('cult', -10); G.log('白衣人还是在笑：「你会回来的。」', 'dim'); } },
     ] });
   S('cult2', { icon: '👁️', title: '睁开的眼睛', text: (s, G) => { const m = pickOne(s.team); s._cultMem = m ? m.uid : null; return `你在${m ? m.name : '某个人'}的铺位下面，发现了一张画着睁开眼睛的传单，旁边是一小把药丸。\n\n教团的人，已经在你的据点里了。`; },
@@ -185,7 +185,7 @@
         { label: '谈判', desc: `口才 ${this.socLv('charm')}：说服他们拿点东西就走`, disabled: this.socLv('charm') < 2, reason: '需要口才 2' },
         { label: '交出物资', desc: '损失一成五的物资，没有人受伤' },
       ];
-      const i = await this.choose(`🔫 ${F.name}来袭`, `半夜，手电的光在窗外晃。是${F.icon}${F.name}的人，带着枪。\n\n他们不像丧尸那样往墙上撞——他们会找薄弱的地方，会抢仓库，会抓人。`, opts, '🔫');
+      const i = await this.choose(`🔫 ${F.name}来袭`, `半夜，手电的光在窗外晃。是${F.icon}${F.name}的人，带着枪。\n\n他们不像丧尸那样往墙上撞——他们会找薄弱的地方，会抢仓库，会抓人。`, opts, '🔫', '_raid');
       const lose = async () => {
         const hurtN = rint(1, 3); const L = this.people().sort(() => Math.random() - 0.5).slice(0, hurtN);
         L.forEach(p => { const h = rint(8, 20); this.hurt(p.isPlayer ? 'player' : p.ref.uid, h, 'fight'); });
@@ -205,13 +205,13 @@
       if (i === 1) {
         const sp = this.squadPower(s.team.filter(m => m.work === 'guard' && !m.away).slice(0, 4));
         if (sp * (0.7 + Math.random() * 0.8) >= pw * 0.6) {
-          this.log(`🎯 他们刚翻过墙，就被埋伏的人包了饺子。`, 'good'); this.add('ammo', rint(2, 4)); this.facRep(fid, -10); if (f) f.power -= 10;
-          if (this.capture && this.prisonCap && this.prisonCap() && (s.prisoners || []).length < this.prisonCap()) this.capture({ name: `${F.name}的人`, icon: F.icon, kind: fid === 'tiger' ? 'gang' : 'bandit' });
+          this.log(`🎯 他们刚翻过墙，就被埋伏的人包了饺子。`, 'good'); this.add('ammo', rint(2, 4)); this.facRep(fid, -10); if (f) f.power = Math.max(1, f.power - 10);
+          if (this.capture && this.prisonCap && this.prisonCap() && (s.prisoners || []).length < this.prisonCap()) this.capture({ name: `${F.name}的人`, icon: F.icon, kind: fid === 'tiger' ? 'gang' : 'bandit', anon: true });
           this.socGain('courage', 1); return;
         }
         this.log('埋伏被看穿了。', 'bad'); return lose();
       }
-      if (def * (0.7 + Math.random() * 0.6) >= pw) { this.log(`🛡️ 你们守住了。${F.name}丢下几个人，撤了。`, 'good'); this.add('ammo', rint(1, 2)); s.stats.nightsWon++; this.facRep(fid, -5); if (f) f.power -= 5; return; }
+      if (def * (0.7 + Math.random() * 0.6) >= pw) { this.log(`🛡️ 你们守住了。${F.name}丢下几个人，撤了。`, 'good'); this.add('ammo', rint(1, 2)); s.stats.nightsWon++; this.facRep(fid, -5); if (f) f.power = Math.max(1, f.power - 5); return; }
       return lose();
     },
     kidnap(m, fid) {
@@ -224,7 +224,7 @@
       const k = await this.choose(`营救${h.m.name}`, `${h.m.name}被关在${F.icon}${F.name}的据点里。还剩 ${h.until - s.sDay} 天。`, [
         { label: '强攻救人', desc: '2 行动点；带上小队', disabled: s.ap < 2, reason: '需要 2 个行动点' },
         { label: '付赎金', desc: '25 份食物', disabled: this.foodTotal() < 25, reason: '食物不够' },
-        { label: '算了', desc: '' }], '😱');
+        { label: '算了', desc: '' }], '😱', '_raid', h.m);
       if (k === 1) { this.useFood(25); s.hostages.splice(i, 1); s.team.push(h.m); this.log(`💰 你付了赎金。${h.m.name}瘦了一圈，但活着回来了。`, 'good'); this.refresh(); this.save(); return; }
       if (k === 0) return this.runCustom({ ap: 2, stamina: 30 }, async () => {
         const n0 = (this.fac(h.fid) || {}).power;

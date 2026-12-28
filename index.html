@@ -9,7 +9,7 @@
 <!-- 字体异步加载：连不上 Google（比如国内）时不会白屏，直接用系统字体 -->
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=ZCOOL+QingKe+HuangYou&family=Share+Tech+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=ZCOOL+QingKe+HuangYou&family=Share+Tech+Mono&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="style.css?v=62">
 </head>
 <body>
 
@@ -61,15 +61,15 @@
     <div class="tb-time"><span id="tb-day">第 1 天</span><span id="tb-clock">08:00</span></div>
     <div class="tb-countdown" id="tb-countdown">距离末日：5 天 0 小时</div>
     <div class="tb-stats">
-      <span class="stat" title="现金"><i data-gi="money-stack"></i><b id="st-money">¥0</b></span>
-      <span class="stat stat-sys" title="系统积分"><i data-gi="sparkles"></i><b id="st-points">0</b></span>
-      <span class="stat" title="体力"><i data-gi="lightning-arc"></i><b id="st-stamina">100</b></span>
-      <span class="stat" title="健康"><i data-gi="heart-plus"></i><b id="st-hp">100</b></span>
-      <span class="stat" id="st-morale-wrap" title="士气" hidden><i data-gi="campfire"></i><b id="st-morale">70</b></span>
-      <span class="stat stat-core" id="st-cores-wrap" title="晶核" hidden><i data-gi="crystal-growth"></i><b id="st-cores">0</b></span>
+      <span class="stat" title="现金"><i data-gi="money-stack" data-pk="_money"></i><b id="st-money">¥0</b></span>
+      <span class="stat stat-sys" title="系统积分"><i data-gi="sparkles" data-pk="_points"></i><b id="st-points">0</b></span>
+      <span class="stat" title="体力"><i data-gi="lightning-arc" data-pk="_stamina"></i><b id="st-stamina">100</b></span>
+      <span class="stat" title="健康"><i data-gi="heart-plus" data-pk="_hp"></i><b id="st-hp">100</b></span>
+      <span class="stat" id="st-morale-wrap" title="士气" hidden><i data-gi="campfire" data-pk="_morale"></i><b id="st-morale">70</b></span>
+      <span class="stat stat-core" id="st-cores-wrap" title="晶核" hidden><i data-gi="crystal-growth" data-pc="item" data-pk="_core"></i><b id="st-cores">0</b></span>
     </div>
     <div class="tb-buttons">
-      <button id="btn-shop" class="btn btn-sys btn-sm">✨ 系统商城</button>
+      <button id="btn-shop" class="btn btn-sys btn-sm" title="系统商城">✨ <span class="bs-lg">系统商城</span><span class="bs-sm">商城</span></button>
       <button id="btn-sound" class="btn btn-sm" title="音效">🔊</button>
       <button id="btn-menu" class="btn btn-sm" title="菜单">☰</button>
     </div>
@@ -83,6 +83,7 @@
 
     <section id="panel-center" class="panel">
       <div class="center-tabs"><button data-ct="story" class="active">📖 剧情</button><button data-ct="room">🏰 据点</button><button data-ct="radar">📡 雷达</button></div>
+      <div id="scene" hidden></div>
       <div id="tasks"></div>
       <div id="room" hidden></div>
       <div id="basehub" hidden></div>
@@ -129,7 +130,7 @@
 <!-- 语言：网址 ?lang=en|zh > 上次在游戏里选的 > 已有存档就跟存档 > 浏览器语言。英文版读 js-en/（node tools/i18n.js build 生成） -->
 <script>
 (function () {
-  var V = '61', q = {}, ls = null;
+  var V = '62', q = {}, ls = null;
   try { ls = window.localStorage; } catch (e) { ls = null; }
   try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) { q = {}; }
   var get = function (k) { try { return ls ? ls.getItem(k) : null; } catch (e) { return null; } };
@@ -143,7 +144,7 @@
   var dir = L === 'en' ? 'js-en/' : 'js/', files = [];
   if (L === 'en') files.push('js-en/i18n-html.js');
   if (saveLang && saveLang !== L) files.push('js-en/i18n-dict.js');
-  ['data', 'origins', 'events', 'people', 'battle', 'engine', 'social', 'longgame', 'base', 'work', 'threat', 'shelter', 'faction', 'bond', 'story', 'bond2', 'final', 'bond3', 'talk', 'audio', 'icons', 'art', 'td', 'room', 'iso-data', 'iso-villa', 'iso-farmhouse', 'iso-factory', 'iso-boat', 'iso-tower', 'room3d', 'radar', 'portraits', 'lang', 'ui']
+  ['data', 'origins', 'events', 'people', 'battle', 'engine', 'social', 'longgame', 'base', 'work', 'threat', 'shelter', 'faction', 'bond', 'story', 'bond2', 'final', 'bond3', 'talk', 'audio', 'icons', 'art', 'gfx-data', 'gfx-events', 'gfx', 'td', 'room', 'iso-data', 'iso-villa', 'iso-farmhouse', 'iso-factory', 'iso-boat', 'iso-tower', 'room3d', 'radar', 'portraits', 'lang', 'ui']
     .forEach(function (f) { files.push(dir + f + '.js'); });
   document.write(files.map(function (f) { return '<script src="' + f + '?v=' + V + '"><\/script>'; }).join(''));
 })();

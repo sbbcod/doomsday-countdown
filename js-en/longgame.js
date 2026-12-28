@@ -242,7 +242,7 @@
           .concat(mk.pool.filter(i => !mk.done[i]).map(i => ({ i, label: goodsText(D.MARKET[i].get), give: D.MARKET[i].give })));
         const opts = rows.map(x => ({ label: x.label, desc: `Trade ${goodsText(x.give)} for it`, disabled: !this.mkCan(x.give), reason: 'Not enough' }));
         opts.push({ label: 'Head back', desc: n ? `Trades today: ${n} ` : '' });
-        const i = await this.choose('Black market', `The platforms of the old freight station are covered in stalls. Nobody takes money — here it's liquor and cigarettes, gold, ammo and cores.\n\nYou have:🍚${this.foodTotal()} · 💧${this.waterTotal()} · 💎${s.cores || 0} · 🚬${this.count('cigarette')} · 🪙${this.count('gold')}`, opts, '⚖️');
+        const i = await this.choose('Black market', `The platforms of the old freight station are covered in stalls. Nobody takes money — here it's liquor and cigarettes, gold, ammo and cores.\n\nYou have:🍚${this.foodTotal()} · 💧${this.waterTotal()} · 💎${s.cores || 0} · 🚬${this.count('cigarette')} · 🪙${this.count('gold')}`, opts, '⚖️', '_market');
         if (i < 0 || i >= rows.length || opts[i].disabled) break;
         const x = rows[i]; this.mkGive(x.give);
         if (x.r) { mk.done['r_' + x.r.id] = 1; x.r.run(s, this); }
@@ -299,7 +299,7 @@
         opts.push({ label: `${a.icon} Ask ${a.name} to send people to keep watch tonight`, desc: 'Defense tonight +18', k: a.id, t: 'help', disabled: !!s.today.allyHelp, reason: 'Someone\'s already coming tonight' });
       });
       opts.push({ label: 'Never mind', desc: 'Costs no action' });
-      const i = await this.choose('Contact allies', 'The walkie-talkie crackles for a while, then someone answers.', opts, '🤝');
+      const i = await this.choose('Contact allies', 'The walkie-talkie crackles for a while, then someone answers.', opts, '🤝', '_radio');
       const o = opts[i]; if (!o || !o.k || o.disabled) return false;
       const A = D.ALLIES[o.k]; s.allies[o.k].cd = s.sDay + 5;
       if (o.t === 'gift') {
@@ -321,7 +321,7 @@
     },
     async doSail() {
       const s = this.s;
-      const i = await this.choose('Set sail', `${s.team.length ? `Take ${s.team.length} ${(s.team.length) == 1 ? 'companion' : 'companions'} behind you,` : ''} leave the city and head for the island on the chart.\n\nThis goes straight to the ending.`, [{ label: '⛵ Set off', desc: 'Ending: The Faraway Island' }, { label: 'Wait a bit longer', desc: '' }], '⛵');
+      const i = await this.choose('Set sail', `${s.team.length ? `Take ${s.team.length} ${(s.team.length) == 1 ? 'companion' : 'companions'} behind you,` : ''} leave the city and head for the island on the chart.\n\nThis goes straight to the ending.`, [{ label: '⛵ Set off', desc: 'Ending: The Faraway Island' }, { label: 'Wait a bit longer', desc: '' }], '⛵', '_sail');
       if (i !== 0) return false;
       this.take('diesel', 8);
       await this.finish('island');
@@ -481,7 +481,7 @@
     const s = this.s; s.sDay = LAST;
     const L = this.endingOptions();
     if (L.length === 1) return this.finish(L[0]);
-    const i = await this.choose('Day 100', `${s.lastWin === false ? 'Dawn. The line broke, but you made it through. The Zombie King dragged itself back north, wounded.' : 'Dawn. The Zombie King lies dead beneath your walls.'}\n\nThe sound of rotor blades in the distance — the last evacuation is here.\n\nBut you know there are other paths open to you.`, L.map(id => ({ label: `${D.ENDINGS[id].icon} ${PICK[id] || D.ENDINGS[id].name}`, desc: `Ending: ${D.ENDINGS[id].name}` })), '🌅');
+    const i = await this.choose('Day 100', `${s.lastWin === false ? 'Dawn. The line broke, but you made it through. The Zombie King dragged itself back north, wounded.' : 'Dawn. The Zombie King lies dead beneath your walls.'}\n\nThe sound of rotor blades in the distance — the last evacuation is here.\n\nBut you know there are other paths open to you.`, L.map(id => ({ label: `${D.ENDINGS[id].icon} ${PICK[id] || D.ENDINGS[id].name}`, desc: `Ending: ${D.ENDINGS[id].name}` })), '🌅', '_last');
     return this.finish(L[i >= 0 && i < L.length ? i : 0]);
   };
   // 评级只有这一套标准（羁绊分、难度倍率加完以后也用它重算）
@@ -507,8 +507,11 @@
   };
 
   // 结局图鉴：跨存档记录（浏览器本地）
-  const GKEY = 'doomsday_endings_v1';
+  // ?slot=xxx 的测试存档位用自己的图鉴，不碰玩家的
+  let GKEY = 'doomsday_endings_v1';
+  try { const sl = new URLSearchParams(root.location.search).get('slot'); if (sl) GKEY += '_' + sl.replace(/\W/g, ''); } catch (e) { /* 没有网址（跑模拟时） */ }
   const Gallery = {
+    any() { return Object.keys(Gallery.read()).length > 0; },
     read() { try { return JSON.parse(root.localStorage.getItem(GKEY) || '{}') || {}; } catch (e) { return {}; } },
     record(id, grade) {
       const g = Gallery.read(); const old = g[id]; const rank = x => 'DCBAS'.indexOf(x);

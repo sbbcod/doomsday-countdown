@@ -93,7 +93,7 @@
       this.io.log(t, c);
     }
     sys(t) { this.io.sfx('ding'); return this.io.system(t); }
-    choose(title, text, options, icon) { return this.io.choose({ title, text, options, icon }); }
+    choose(title, text, options, icon, eid, who) { return this.io.choose({ title, text, options, icon, eid, who }); }
     save() { if (this.s) this.io.save(this.s); }
     refresh() { const s = this.s; this.clampWear(); s._usage = this.used() / this.cap(); this.io.update(); }
     // 破损不能超过工事本身：超出的部分以前会变成看不见的「欠账」，把之后的加固全吞掉
@@ -258,7 +258,7 @@
       const s = this.s;
       const list = [];
       if (s.hp > 0) list.push({ name: s.name, icon: '🧑', base: this.playerBase(), arm: true, weak: s.hp < s.hpMax * 0.3, isPlayer: true });
-      s.team.forEach(m => { if (s.phase === 'survival' && (m.hide === s.sDay || m.away)) return; list.push({ name: m.name, icon: m.icon, npc: m.npc, uid: m.uid, base: m.combat * 2 + (m.loyal >= 80 && m.combat > 0 ? 2 : 0), arm: m.combat > 0, weak: m.hp < m.hpMax * 0.3 }); });
+      s.team.forEach(m => { if (s.phase === 'survival' && (m.hide === s.sDay || m.away)) return; list.push({ name: m.name, icon: m.icon, npc: m.npc, key: m.key, uid: m.uid, base: m.combat * 2 + (m.loyal >= 80 && m.combat > 0 ? 2 : 0), arm: m.combat > 0, weak: m.hp < m.hpMax * 0.3 }); });
       list.sort((a, b) => b.base - a.base);
       const w = this.weaponObjs();
       let wi = 0;
@@ -499,9 +499,10 @@
       });
       this.log(`[${e.title}]`, 'event');
       this.io.sfx('event');
-      let i = await this.choose(e.title, text, opts, e.icon);
+      if (opts.every(o => o.disabled)) opts.push({ label: 'Nothing you can do right now; walk away', desc: '' });   // 保底：一个能选的都没有会卡死
+      let i = await this.choose(e.title, text, opts, e.icon, e.id);
       if (!(i >= 0 && i < opts.length) || opts[i].disabled) i = opts.findIndex(o => !o.disabled);
-      await e.options[i].run(s, this);
+      if (e.options[i]) await e.options[i].run(s, this);
       this.refresh();
     }
 
@@ -633,7 +634,7 @@
         { label: 'Bring twenty workers to block his door', desc: 'You\'ll definitely get it, but the workers take ¥8,000 for their trouble' },
         { label: '"20% off, pay today"', desc: `Guaranteed ${fmt(Math.round(amt * 0.8))}` },
         { label: 'Forget it, come back another day', desc: 'Takes no time' },
-      ], '🧾');
+      ], '🧾', '_office');
       if (i === 3 || i < 0) return false;
       if (i === 0) { if (this.chance(0.6)) { this.raise(amt, 'Final project payment'); this.log('You sit in his office all afternoon until the ashtray is full. He finally gives in.', 'good'); } else { this.raise(Math.round(amt / 2), 'Final project payment (half)'); this.log('"Half now, the rest next month." You know there is no next month.', 'dim'); } }
       else if (i === 1) { this.raise(amt - 8000, 'Final project payment (minus the workers\' cut)'); s.flags.paidWorkers = true; this.log('Twenty workers in hard hats line up at the door; finance transfers the money in five minutes. The workers say "stick with the boss and you eat well".', 'good'); }
@@ -653,7 +654,7 @@
         { label: 'Resign gracefully', desc: `Get your final pay ${fmt(this.workInfo().pay * 10)}` },
         { label: `Slap the letter on your ${this.workInfo().boss.replace(/\s*[「"].*[」"]/, '')}'s face`, desc: `Only get ${fmt(this.workInfo().pay * 4)}, but it feels great (points +15)` },
         { label: 'Think it over', desc: 'Takes no time' },
-      ], '📝');
+      ], '📝', '_office');
       if (i === 2) return false;
       s.job = 'quit';
       if (i === 0) { this.log('HR handles the paperwork and politely says "best of luck in the future".'); this.raise(this.workInfo().pay * 10, 'Final pay'); }
@@ -881,8 +882,18 @@
       await this.startSurvivalDay();
     }
 
+    // 队里、预备队、被扣的人质、囚室里的人
+    allPeople() { const s = this.s; return (s.team || []).concat(s.reserve || [], (s.hostages || []).map(h => h.m).filter(Boolean), s.prisoners || []); }
+    // 没有名字的人（「偷东西的人」「黑虎帮的人」）和重名的人，进队时换一个没人用的名字
+    freshName(name, anon) {
+      const here = this.allPeople().map(m => m.name);
+      if (!anon && here.indexOf(name) < 0) return name;
+      const L = ['A-Cheng', 'Old Han', 'Wu', 'A-Nan', 'Old Wei', 'Tang Jr.', 'A-Kun', 'Old Geng', 'Yan', 'A-Kuan', 'Old Xing', 'Dong'].filter(n => here.indexOf(n) < 0);
+      return L.length ? this.pick(L) : name;
+    }
     recruit(t, opts) {
       const s = this.s; opts = opts || {};
+      if (!opts.npc) { const nm = this.freshName(t.name, t.anon); if (nm !== t.name) t = Object.assign({}, t, { name: nm }); }
       const m = { uid: s.uid++, name: t.name, icon: t.icon, hp: t.hp, hpMax: t.hp, combat: t.combat || 0, skill: t.skill || null, npc: opts.npc || null, infected: 0, desc: t.desc || '' };
       if (this.initMember) this.initMember(m, Object.assign({}, t, { key: t.key || t.id || opts.npc }));
       s.team.push(m);
@@ -914,6 +925,7 @@
       return Math.round(v * (this.s.evolve || 1));
     }
     async startSurvivalDay() {
+      if (this._fold) this._fold = 'morning';
       const s = this.s;
       s.ap = CONFIG.survivalAP + (this.abilityLv && this.abilityLv('spd') >= 3 ? 1 : 0); s.guard = 0; s.today = {}; s.flags.coldTonight = false; s.flags.insideJob = false;
       this.log(`—— Day ${s.sDay} ——`, 'title');
@@ -1113,7 +1125,7 @@
         str: s.tonight, sDay: s.sDay, tide: s.sDay % 7 === 0, mutant: !!s.flags.mutantTonight,
         wall: Math.round((p.base + p.build + p.extra) * (s.flags.insideJob ? 0.5 : 1)), wire: Math.min(5, this.count('wire')), spikes: Math.min(5, this.count('nailtrap')), dark: s.dark,
         fireballs: this.abilityBonus ? this.abilityBonus('fireballs') : 0, tough: !!(this.abilityLv && this.abilityLv('str') >= 3), insideJob: !!s.flags.insideJob,
-        defenders: this.fightersList().map(f => ({ name: f.name, icon: f.icon, npc: f.npc, uid: f.uid, weapon: f.weapon, wkey: f.wkey, wv: f.wv || 0, ranged: f.ranged || null, spread: !!f.spread, reach: f.reach, power: f.power, isPlayer: !!f.isPlayer })),
+        defenders: this.fightersList().map(f => ({ name: f.name, icon: f.icon, npc: f.npc, key: f.key, uid: f.uid, weapon: f.weapon, wkey: f.wkey, wv: f.wv || 0, ranged: f.ranged || null, spread: !!f.spread, reach: f.reach, power: f.power, isPlayer: !!f.isPlayer })),
         ammo: { bolts: this.ammoPool('bolts'), ammo: this.ammoPool('ammo') },
         turret: !!s.shelter.upgrades.turret, holes: !!s.shelter.upgrades.holes,
         efence: !!s.shelter.upgrades.efence && !s.dark, searchlight: !!s.shelter.upgrades.searchlight && !s.dark,
@@ -1212,7 +1224,7 @@
     }
     async endSurvivalDay() {
       const s = this.s; if (s.phase !== 'survival') return;
-      this.log('Night falls.', 'dim');
+      this.log('Night falls.', 'dim'); if (this._fold) this._fold = 'night';
       this.consume();
       if (await this.checkDeath()) return;
       await this.nightAttack();
@@ -1256,7 +1268,7 @@
           const risk = power >= d * 1.2 ? 'Safe' : power >= d ? 'Risky' : power >= d * 0.7 ? 'Dangerous' : 'Deadly';
           const st = this.siteStock(q), n = s.scavVisits[q] || 0;
           const left = st > 0.75 ? 'plenty' : st > 0.45 ? 'some' : st > 0.2 ? 'not much' : 'almost empty';
-          return { label: `${v.icon} ${v.name}${v.ap > 1 ? ' (full day)' : ''}${s.today.life === q ? ' 💓' : ''}`, desc: `Danger ${d} (${risk}) · supplies ${this.stockBar(st)} ${Math.round(st * 100)}% (${left}) ${n ? ` · scavenged ${n} ${(n) == 1 ? 'time' : 'times'}` : ''} · ${v.desc}`, disabled: v.ap > s.ap, reason: v.ap > s.ap ? 'Needs 2 action points' : null };
+          return { pic: 'scav:' + q, label: `${v.icon} ${v.name}${v.ap > 1 ? ' (full day)' : ''}${s.today.life === q ? ' 💓' : ''}`, desc: `Danger ${d} (${risk}) · supplies ${this.stockBar(st)} ${Math.round(st * 100)}% (${left}) ${n ? ` · scavenged ${n} ${(n) == 1 ? 'time' : 'times'}` : ''} · ${v.desc}`, disabled: v.ap > s.ap, reason: v.ap > s.ap ? 'Needs 2 action points' : null };
         });
         opts.push({ label: 'Never mind, don\'t go', desc: 'Costs no action' });
         const i = await this.choose('Go scavenging', `Your scavenging power: ${power}\n(weapons, a flashlight, driving and companions all raise it; you can also tap a place on the radar to go)`, opts, '🎒');
@@ -1335,7 +1347,7 @@
       s.metSurvivors = s.metSurvivors || [];
       const used = s.team.map(m => m.key || m.name).concat(s.metSurvivors);
       let pool = SURVIVORS.filter(t => used.indexOf(t.id || t.name) < 0);
-      if (!pool.length) pool = SURVIVORS.filter(t => !s.team.some(m => (m.key || m.name) === (t.id || t.name)));
+      if (!pool.length) { const here = this.allPeople().map(m => m.name); pool = SURVIVORS.filter(t => here.indexOf(t.name) < 0); }
       if (!pool.length) return;
       const t = this.pick(pool);
       s.metSurvivors.push(t.id || t.name);
@@ -1344,7 +1356,7 @@
         { label: 'Take them back', desc: 'One more pair of hands, one more mouth' },
         { label: 'Give them some food and go separate ways', desc: 'Costs 2 food, points +10' },
         { label: 'Leave', desc: '' },
-      ], '🧍');
+      ], '🧍', opts.direct ? '_door' : '_street', t);
       if (i === 0) { this.recruit(t); this.points(20, 'Rescued a survivor'); }
       else if (i === 1) { this.useFood(2); this.points(10, 'Kindness'); this.log('They take the food and bow deeply to you.'); }
       else this.log('You don\'t stop.');

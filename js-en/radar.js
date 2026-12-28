@@ -1,4 +1,4 @@
-/* 末日雷达：绿色圆形扫描屏（Canvas）
+/* 末日雷达：圆形扫描屏（Canvas）
  * 数据来自 engine.radarData()：地点、尸群、生命信号、空投、黑虎帮、天灾前锋……
  * 点一个光点可以看详情、直接出发。
  */
@@ -9,14 +9,14 @@
 
   const KIND = {
     home:    { color: '#ffffff', name: 'Your base' },
-    site:    { color: '#d9ffd9', name: 'Scavenge site' },
-    store:   { color: '#d9ffd9', name: 'Store' },
+    site:    { color: '#f0e4cf', name: 'Scavenge site' },
+    store:   { color: '#f0e4cf', name: 'Store' },
     poi:     { color: '#ffffff', name: 'Location' },
     npc:     { color: '#ffe27a', name: 'Family & friends' },
     shelter: { color: '#8fd3ff', name: 'Base you can move to' },
     infect:  { color: '#ff5050', name: 'Infected' },
     horde:   { color: '#ff4040', name: 'Horde' },
-    noise:   { color: '#9fd8a8', name: 'Static' },
+    noise:   { color: '#9cc9c6', name: 'Static' },
     life:    { color: '#ffe066', name: 'Life signal' },
     drop:    { color: '#62f2ff', name: 'Airdrop' },
     cache:   { color: '#62f2ff', name: 'Hidden supplies' },
@@ -69,7 +69,8 @@
       else if (d.lv < 3 && d.phase !== 'prep') card += '<div class="rc-up">At level 3 (Omniscient) it also picks up hidden caches, disaster fronts and suspicious signals inside your base.</div>';
     } else {
       const K = KIND[b.kind] || KIND.site;
-      card = `<div class="rc-name" style="--kc:${K.color}">${b.icon ? `<span class="rc-ic">${b.icon}</span>` : ''}${esc(b.label)}<small>${esc(K.name)}</small></div>
+      const pid = window.GameGfx && window.GameGfx.picFor({ title: b.label });
+      card = `${pid ? window.GameGfx.banner(pid, 'rc-pic') : ''}<div class="rc-name" style="--kc:${K.color}">${b.icon ? `<span class="rc-ic">${window.GameGfx ? window.GameGfx.emo(b.icon) : b.icon}</span>` : ''}${esc(b.label)}<small>${esc(K.name)}</small></div>
         ${b.stock != null ? `<div class="rc-stock"><i style="width:${Math.round(b.stock * 100)}%"></i></div>` : ''}
         ${(b.sub || []).map(t => `<div class="rc-sub">${esc(t)}</div>`).join('')}
         <div class="rc-acts">${(b.acts || []).map(a => `<button class="btn btn-sm ${a.disabled ? '' : 'btn-sys'}" data-act="${esc(a.id)}" ${a.disabled ? 'disabled' : ''}>${esc(a.label)}${a.desc ? `<small>${esc(a.desc)}</small>` : ''}${a.disabled && a.reason ? `<small class="why">${esc(a.reason)}</small>` : ''}</button>`).join('')}</div>`;
@@ -115,51 +116,51 @@
     // 底色
     const dis = st.data && st.data.dis;
     const bg = c.createRadialGradient(cx * 1.1, cy * 0.95, R * 0.05, cx, cy, R);
-    if (dis === 'acid') { bg.addColorStop(0, '#5cbf2a'); bg.addColorStop(1, '#1f4a0a'); }
-    else if (dis === 'cold') { bg.addColorStop(0, '#3fae8a'); bg.addColorStop(1, '#0c3d3a'); }
-    else if (dis === 'heat') { bg.addColorStop(0, '#7fae2f'); bg.addColorStop(1, '#3d4a0c'); }
-    else { bg.addColorStop(0, '#36b250'); bg.addColorStop(0.65, '#1c7a33'); bg.addColorStop(1, '#0b4019'); }
+    if (dis === 'acid') { bg.addColorStop(0, '#7d9440'); bg.addColorStop(1, '#252c1c'); }
+    else if (dis === 'cold') { bg.addColorStop(0, '#6fa3b8'); bg.addColorStop(1, '#1b2a40'); }
+    else if (dis === 'heat') { bg.addColorStop(0, '#b5803f'); bg.addColorStop(1, '#3a2018'); }
+    else { bg.addColorStop(0, '#2f8f8c'); bg.addColorStop(0.65, '#1d5560'); bg.addColorStop(1, '#15202f'); }
     c.fillStyle = bg; c.fillRect(0, 0, S, S);
     // 网格
     const step = S / 24;
     c.lineWidth = 1;
     for (let i = 0; i <= 24; i++) {
-      c.strokeStyle = i % 4 === 0 ? 'rgba(190,255,200,.16)' : 'rgba(190,255,200,.08)';
+      c.strokeStyle = i % 4 === 0 ? 'rgba(190,240,235,.16)' : 'rgba(190,240,235,.08)';
       c.beginPath(); c.moveTo(i * step + 0.5, 0); c.lineTo(i * step + 0.5, S); c.stroke();
       c.beginPath(); c.moveTo(0, i * step + 0.5); c.lineTo(S, i * step + 0.5); c.stroke();
     }
     // 同心圆 & 十字 & 斜线
-    c.strokeStyle = 'rgba(210,255,215,.45)'; c.lineWidth = 1.4;
+    c.strokeStyle = 'rgba(205,240,235,.45)'; c.lineWidth = 1.4;
     [0.16, 0.42, 0.68, 0.94].forEach(f => { c.beginPath(); c.arc(cx, cy, R * f, 0, Math.PI * 2); c.stroke(); });
-    c.strokeStyle = 'rgba(210,255,215,.35)';
+    c.strokeStyle = 'rgba(205,240,235,.35)';
     c.beginPath(); c.moveTo(0, cy); c.lineTo(S, cy); c.moveTo(cx, 0); c.lineTo(cx, S); c.stroke();
-    c.strokeStyle = 'rgba(210,255,215,.22)';
+    c.strokeStyle = 'rgba(205,240,235,.22)';
     for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; c.beginPath(); c.moveTo(cx + Math.cos(a) * R * 0.16, cy + Math.sin(a) * R * 0.16); c.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); c.stroke(); }
     // 方位字
-    c.fillStyle = 'rgba(220,255,225,.55)'; c.font = `${Math.max(9, S / 48)}px "Share Tech Mono", monospace`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = 'rgba(220,250,245,.55)'; c.font = `${Math.max(9, S / 48)}px "Share Tech Mono", monospace`; c.textAlign = 'center'; c.textBaseline = 'middle';
     [['N', 0], ['E', 90], ['S', 180], ['W', 270]].forEach(([t, a]) => { const r = (a - 90) * Math.PI / 180; c.fillText(t, cx + Math.cos(r) * R * 0.975, cy + Math.sin(r) * R * 0.975); });
     // 扫描扇面（拖尾）
     const th = (st.theta - 90) * Math.PI / 180;
     const trail = 70; const slices = 36;
     for (let i = 0; i < slices; i++) {
       const a1 = th - (trail * Math.PI / 180) * (i / slices), a0 = th - (trail * Math.PI / 180) * ((i + 1) / slices);
-      c.fillStyle = `rgba(150,255,160,${0.42 * Math.pow(1 - i / slices, 1.6)})`;
+      c.fillStyle = `rgba(130,235,225,${0.42 * Math.pow(1 - i / slices, 1.6)})`;
       c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R, a0, a1); c.closePath(); c.fill();
     }
-    c.strokeStyle = 'rgba(230,255,230,.9)'; c.lineWidth = 2;
+    c.strokeStyle = 'rgba(235,250,245,.9)'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(th) * R, cy + Math.sin(th) * R); c.stroke();
     // 光点
-    st.pts = [];
+    st.pts = []; st.labs = [];
     const d = st.data;
     if (d) d.blips.forEach(b => drawBlip(c, b, cx, cy, R, dt));
     // 中心：据点
-    c.fillStyle = '#ffffff'; c.shadowColor = '#bfffbf'; c.shadowBlur = 10;
+    c.fillStyle = '#ffffff'; c.shadowColor = '#c6f2ea'; c.shadowBlur = 10;
     c.fillRect(cx - 4, cy - 4, 8, 8); c.shadowBlur = 0;
     c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1; c.strokeRect(cx - 7.5, cy - 7.5, 15, 15);
     c.restore();
     // 内阴影
     const ish = c.createRadialGradient(cx, cy, R * 0.82, cx, cy, R);
-    ish.addColorStop(0, 'rgba(0,0,0,0)'); ish.addColorStop(1, 'rgba(0,20,5,.55)');
+    ish.addColorStop(0, 'rgba(0,0,0,0)'); ish.addColorStop(1, 'rgba(12,8,20,.6)');
     c.fillStyle = ish; c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.fill();
   }
 
@@ -197,16 +198,16 @@
     // 扫过时的波纹
     if (ag < 40 && b.kind !== 'noise' && b.kind !== 'infect') { c.globalAlpha = (1 - ag / 40) * 0.7; c.strokeStyle = K.color; c.lineWidth = 1; c.beginPath(); c.arc(px, py, 4 + ag / 3, 0, Math.PI * 2); c.stroke(); }
     // 库存环
-    if (b.stock != null) { c.globalAlpha = 0.75; c.strokeStyle = b.stock > 0.45 ? '#bfffbf' : b.stock > 0.2 ? '#ffe27a' : '#ff8a6a'; c.lineWidth = 1.6; c.beginPath(); c.arc(px, py, 6.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.05, b.stock)); c.stroke(); }
+    if (b.stock != null) { c.globalAlpha = 0.75; c.strokeStyle = b.stock > 0.45 ? '#c6f2ea' : b.stock > 0.2 ? '#ffe27a' : '#ff8a6a'; c.lineWidth = 1.6; c.beginPath(); c.arc(px, py, 6.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.05, b.stock)); c.stroke(); }
     c.globalAlpha = 1;
     // 选中框 [ ]
-    if (sel || hov || b.kind === 'life' || b.kind === 'drop' || b.kind === 'cache' || b.kind === 'spy' || b.kind === 'threat') bracket(c, px, py, sel ? 13 : 11, sel ? 'rgba(255,255,255,.95)' : 'rgba(230,255,230,.6)');
+    if (sel || hov || b.kind === 'life' || b.kind === 'drop' || b.kind === 'cache' || b.kind === 'spy' || b.kind === 'threat') bracket(c, px, py, sel ? 13 : 11, sel ? 'rgba(255,255,255,.95)' : 'rgba(235,250,245,.6)');
     // 标签
     // 标签：选中/悬停一直显示；重要目标常亮；其他的在扫描线扫过时闪一下再淡出
     const important = ['gang', 'rescue', 'life', 'drop', 'cache', 'spy', 'threat', 'faction'].indexOf(b.kind) >= 0;
     const named = important || ['site', 'store', 'npc', 'shelter', 'poi'].indexOf(b.kind) >= 0;
     const la = sel || hov ? 1 : important ? 0.85 : named ? Math.max(0, 1 - ag / 110) : 0;
-    if (la > 0.02) label(c, b.label, px, py + 12, K.color, la);
+    if (la > 0.02) label(c, b.label, px, py + 12, K.color, la, important || sel || hov, py);
     c.restore();
     if (b.kind !== 'noise') st.pts.push({ id: b.id, x: px, y: py, r: b.kind === 'horde' || b.kind === 'infect' ? 9 : 13 });
   }
@@ -215,9 +216,16 @@
     [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => { c.moveTo(x + sx * h, y + sy * h - sy * k); c.lineTo(x + sx * h, y + sy * h); c.lineTo(x + sx * h - sx * k, y + sy * h); });
     c.stroke();
   }
-  function label(c, t, x, y, col, a) {
+  // py：光点的位置。常亮的标签互相避让：下面有别的标签就放到上面，再不行就继续往下挪
+  function label(c, t, x, y, col, a, keep, py) {
     c.globalAlpha = a; c.font = `${Math.max(10, st.size / 46)}px "Noto Sans SC", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'top';
-    c.fillStyle = 'rgba(0,30,8,.75)'; const w = c.measureText(t).width + 6; c.fillRect(x - w / 2, y - 1, w, Math.max(12, st.size / 40));
+    c.fillStyle = 'rgba(18,12,26,.8)'; const w = c.measureText(t).width + 6, h = Math.max(12, st.size / 40);
+    if (py != null && st.labs) {
+      const free = yy => !st.labs.some(l => Math.abs(l[0] - x) < (l[2] + w) / 2 && Math.abs(l[1] - yy) < h);
+      const at = [y, py - 13 - h, y + h + 1, py - 14 - 2 * h].find(free); if (at != null) y = at; else if (!keep) return;
+      if (keep) st.labs.push([x, y, w]);
+    }
+    c.fillRect(x - w / 2, y - 1, w, h);
     c.fillStyle = col; c.fillText(t, x, y);
     c.globalAlpha = 1;
   }

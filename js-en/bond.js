@@ -238,7 +238,7 @@
       const s = this.s; if (!s.flags.dramaPending) return; s.flags.dramaPending = 0; s.flags.drama = s.sDay;
       const L = this.lovers(); if (L.length < 2) return;
       const names = L.map(id => this.bondName(id));
-      const i = await this.choose('Love triangle', `${names.join(' and ')} found out about each other on the same day.\n\nThe air turns ice cold. They're both looking at you.`, L.map(id => ({ label: `Choose ${this.bondName(id)}`, desc: 'The others will be hurt and end things' })).concat([{ label: 'Choose no one', desc: 'Everyone gets hurt' }]), '💔');
+      const i = await this.choose('Love triangle', `${names.join(' and ')} found out about each other on the same day.\n\nThe air turns ice cold. They're both looking at you.`, L.map(id => ({ label: `Choose ${this.bondName(id)}`, desc: 'The others will be hurt and end things' })).concat([{ label: 'Choose no one', desc: 'Everyone gets hurt' }]), '💔', '_quarrel');
       L.forEach((id, k) => {
         if (k === i) return; const b = this.bond(id); b.lover = false; b.rank = Math.max(1, b.rank - 2); b.pts = 0;
         const m = this.bondMember(id); if (m) { m.stress = Math.min(100, (m.stress || 0) + 35); if (this.loyal) this.loyal(m, -20); }
@@ -266,7 +266,7 @@
       const i = await this.choose('Breakdown', `${m.icon} ${m.name} finally cracks. They lock themselves in their room and smash everything they can, crying the whole time.`, [
         { label: 'Go in and stay with them', desc: 'Costs 1 of your action points today' + (s.ap < 1 ? ' (no action points left today)' : ''), disabled: s.ap < 1, reason: 'No action points' },
         { label: 'Leave them alone', desc: 'Maybe they\'ll pull through on their own' },
-      ], '😭');
+      ], '😭', '_break');
       if (i === 0) { s.ap--; m.stress = 40; this.loyal && this.loyal(m, 10); this.log(`You sit with ${m.name} all afternoon. In the end they fall asleep leaning on you.`, 'good'); return; }
       const r = Math.random();
       if (r < 0.3) { this.dropMember(m); this.morale(-8); this.log(`🚪 The next morning, ${m.name}'s bed is empty. They took nothing with them.`, 'bad'); }
@@ -311,7 +311,7 @@
   wrap('quietNight', async function (o, a) {
     const r = await o.apply(this, a); const s = this.s; const id = s.today && s.today.invite;
     if (a[0] === 'quiet' && id && D.BONDS[id] && !this.bondWhy(id)) {
-      const i = await this.choose('Tonight\'s date', `${D.BONDS[id].icon} ${this.bondName(id)} is waiting for you.`, [{ label: 'Go', desc: 'A free hangout' }, { label: 'Too tired, not going', desc: 'They\'ll be a little hurt' }], '🌙');
+      const i = await this.choose('Tonight\'s date', `${D.BONDS[id].icon} ${this.bondName(id)} is waiting for you.`, [{ label: 'Go', desc: 'A free hangout' }, { label: 'Too tired, not going', desc: 'They\'ll be a little hurt' }], '🌙', '_night');
       if (i === 0) await this.bondTime(id);
       else { const b = this.bond(id); if (b) b.pts = Math.max(0, b.pts - 1); this.log(`${this.bondName(id)} waited for you a long time.`, 'dim'); }
     }

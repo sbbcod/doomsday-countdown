@@ -158,7 +158,7 @@
       a.c = t[0]; a.r = t[1]; a.z = tz; a.path.shift();
       if (!a.path.length) {
         if (a.kind) { a.pose = 'idle'; a.until = now + (a.kind === 'z' ? 1500 + Math.random() * 5000 : 4000 + Math.random() * 9000); }
-        else { const A = ACTS[a.act]; a.pose = A[2]; a.dir = A[3]; a.until = now + (A[5] + Math.random() * (A[6] - A[5])) * 1000; }
+        else { const A = ACTS[a.act]; if (!A) { a.act = null; a.pose = 'idle'; a.until = now; return; } a.pose = A[2]; a.dir = A[3]; a.until = now + (A[5] + Math.random() * (A[6] - A[5])) * 1000; }
       }
       return;
     }
@@ -186,7 +186,7 @@
     if (!els.length) { looping = false; return; }
     const dt = Math.min(0.1, (t - last) / 1000 || 0); last = t;
     const seen = new Set();
-    els.forEach(el => { const a = AG.get(el.dataset.ag); if (!a) return; if (!seen.has(a)) { seen.add(a); step(a, dt, t); } paint(el, a); });
+    els.forEach(el => { const a = AG.get(el.dataset.ag); if (!a) return; if (!seen.has(a)) { seen.add(a); try { step(a, dt, t); } catch (err) { a.path = []; a.act = null; a.until = t + 500; } } paint(el, a); });   // 一个人出错不能让所有人都停下
     requestAnimationFrame(tick);
   }
   const SKIN = { survivor1: 'survivor1', manBlue: 'manBlue', manBrown: 'manBrown', womanGreen: 'womanGreen', manOld: 'manOld', soldier1: 'soldier1', hitman1: 'hitman1', robot1: 'robot1' };

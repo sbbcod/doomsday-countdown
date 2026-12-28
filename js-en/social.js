@@ -107,7 +107,7 @@
       const i = await this.choose('Caught red-handed', `${m.name} keeps their head down and says nothing.\n\nWhat do you do?`, [
         { label: 'Throw them out', desc: 'Get back what they stole' },
         { label: 'Give them another chance', desc: 'Their loyalty +15; keep a closer eye on them' },
-      ], '🦝');
+      ], '🦝', '_spy');
       if (i === 0) { this.dropMember(m); this.addFood(Math.max(2, s.stolenFood || 0)); this.morale(3); this.log(`${m.name} leaves with their little bag. You find plenty of food stashed in their bedding.`, 'event'); }
       else { this.loyal(m, 15); this.log(`${m.name} cries and swears it'll never happen again.`, 'dim'); }
       s.thefts = 0; s.thiefUid = null; s.stolenFood = 0;

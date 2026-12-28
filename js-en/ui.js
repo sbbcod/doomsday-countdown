@@ -6,6 +6,10 @@
   const A = window.GameAudio;
   const GI = window.GameIcons;
   const ic = (n, cls) => GI.svg(n, cls);
+  // 画好的图标（没有图时退回单色图标 / 表情符号）
+  const GX = window.GameGfx || { icon: () => '', emo: e => e || '', lead: t => esc(t), act: () => '', thumb: () => '', pic: () => null, banner: () => '', sceneFor: () => null, picFor: () => null };
+  if (GX.start) GX.start();   // 页面上的表情符号从这里开始自动换成画好的图标
+  const itemIc = (id, cls) => GX.icon('item', id, cls) || ic(ITEMS[id].gi);
   const ACT_GI = { shop_gold: 'gold-bar', collect: 'tied-scroll', mortgage: 'bank', unrent: 'door', work: 'notebook', resign: 'hand-bag', credit: 'money-stack', loan: 'money-stack', bank: 'bank', stock: 'dice-six-faces-four', sellcar: 'city-car', sellhouse: 'house',
     shop_market: 'shopping-cart', shop_pharmacy: 'first-aid-kit', shop_hardware: 'hammer-nails', shop_outdoor: 'backpack', shop_wholesale: 'truck', shop_online: 'cardboard-box-closed', shop_military: 'kevlar-vest', shop_farm: 'chicken', shop_digital: 'delivery-drone', truck: 'truck',
     up_door: 'padlock', up_storeroom: 'wooden-crate', up_blastdoor: 'shield-reflect', buycar: 'city-car', up_sandbag: 'brick-wall', up_holes: 'crosshair', up_searchlight: 'flashlight', up_efence: 'electric', up_turret: 'crossbow', up_bars: 'shield', up_camera: 'radio-tower', up_shelves: 'wooden-crate', up_tank: 'water-gallon', fort_board: 'planks', fort_steel: 'metal-plate', move_villa: 'family-house', move_bunker: 'biohazard', move_farmhouse: 'house', move_factory: 'toolbox', move_boat: 'water-tank', move_tower: 'radio-tower',
@@ -14,7 +18,7 @@
   const SHOP_GI = { gift: 'cardboard-box-closed', credit: 'money-stack', talk: 'conversation', timecard: 'hourglass', body: 'muscle-up', lottery: 'dice-six-faces-four', combat: 'fist', radar: 'radar-sweep', heal: 'heart-plus', signin: 'calendar', space: 'portal', barrier: 'shield', truth: 'brain',
     ration: 'meal', aqua: 'water-bottle', ammopack: 'bullets', box: 'gift-trap', repair: 'hammer-nails', stealth: 'ghost', scavenger: 'eye-target', leader: 'crown', space2: 'portal', freeze: 'ice-cube', spring: 'well', radar3: 'satellite-communication', appraise: 'magnifying-glass', forecast: 'sun-cloud', mind: 'brain', puppet: 'heart-key' };
   const CAT_COLOR = { food: '#f0a04b', water: '#4fb3ff', med: '#ff6b8b', weapon: '#c9d0da', tool: '#ffd36a', build: '#c99062', energy: '#f2e35c', misc: '#9ad07a' };
-  document.querySelectorAll('[data-gi]').forEach(el => { el.innerHTML = ic(el.dataset.gi); });
+  document.querySelectorAll('[data-gi]').forEach(el => { el.innerHTML = GX.icon(el.dataset.pc || 'act', el.dataset.pk || '', 'xs') || ic(el.dataset.gi); });
   const $ = id => document.getElementById(id);
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fmt = n => '¥' + Math.round(n).toLocaleString('en-US');
@@ -68,6 +72,24 @@
     });
   }
   story.addEventListener('click', () => { fast = true; });
+  // 过夜时的小事折叠成一行，点开才看：一晚上能刷二十多行，会把重要的消息冲走
+  const FOLD_NAME = { work: 'Today\'s jobs', night: 'Overnight details', morning: 'Morning details' };
+  let foldEl = null, foldKey = '';
+  function foldLine(t, key) {
+    const seg = key.split(':')[1];
+    if (!foldEl || foldKey !== key || !foldEl.isConnected) {
+      foldEl = document.createElement('details'); foldEl.className = 'l-fold'; foldKey = key;
+      foldEl.innerHTML = '<summary><b></b><span></span></summary>'; foldEl._n = 0; foldEl._ic = [];
+      story.appendChild(foldEl);
+      while (story.children.length > 220) story.removeChild(story.firstChild);
+    }
+    const p = document.createElement('p'); p.className = 'l-dim'; p.textContent = t; foldEl.appendChild(p);
+    const m = /^\p{Extended_Pictographic}\uFE0F?/u.exec(t); if (m && foldEl._ic.indexOf(m[0]) < 0 && foldEl._ic.length < 7) foldEl._ic.push(m[0]);
+    foldEl._n++;
+    foldEl.querySelector('b').textContent = `${FOLD_NAME[seg]} · ${foldEl._n} items`;
+    foldEl.querySelector('summary span').textContent = foldEl._ic.join(' ');
+    scrollStory();
+  }
 
   function markMobileStory() {
     if (!isMobile()) return;
@@ -105,7 +127,9 @@
   }
   function openModal(html, cls) {
     const m = $('modal'), b = $('modal-box');
+    closePop();
     b.className = 'modal-box' + (cls ? ' ' + cls : '');
+    b.onclick = null;   // 弹窗盒子是同一个元素，上一个弹窗的点击处理要清掉
     b.innerHTML = html; m.hidden = false; b.scrollTop = 0;
     addCloseX(b, b.querySelector('[id$="-close"], #shop-cancel, [data-it="close"]'));
     return b;
@@ -121,16 +145,21 @@
     const s = engine.s; const t = o.title || ''; if (!s || !t) return null;
     const L = (s.team || []).concat(s.reserve || []).filter(m => m.name && m.name.length >= 2 && PORT.has(m));
     Object.keys(NPCS).forEach(k => { if (PORT.has(k)) L.push({ key: k, name: NPCS[k].name }); });
-    const x = String(o.text || '').replace(/^[\s「“]+/, '');
-    return L.sort((a, b) => b.name.length - a.name.length).find(m => t.indexOf(m.name) === 0 || x.indexOf(m.name) === 0) || null;   // 标题或正文以 TA 的名字开头
+    if (o.who && PORT.has(o.who)) return typeof o.who === 'object' ? { key: PORT.keyOf(o.who), name: o.who.name || (NPCS[o.who.id] || {}).name } : { key: o.who, name: (NPCS[o.who] || {}).name || '' };
+    const bare = z => String(z).replace(/^[^\p{L}\p{N}]+/u, '');      // 去掉开头的图标和引号
+    const x = bare(o.text || ''), h = bare(t);
+    return L.sort((a, b) => b.name.length - a.name.length).find(m => h.indexOf(m.name) === 0 || x.indexOf(m.name) === 0) || L.find(m => t.indexOf(m.name) >= 0) || null;   // 标题或正文以 TA 的名字开头，或者标题里提到 TA
   }
   const CANCEL_RE = /^(算了|不去了|返回|取消|Never mind|Forget it|Back|Cancel)/; // i18n-ok
   function showChoice(o) {
     return new Promise(res => {
-      const btns = o.options.map((op, i) => `<button class="choice" data-i="${i}" ${op.disabled ? 'disabled' : ''}>${esc(op.label)}${op.desc || op.reason ? `<small>${op.desc ? esc(op.desc) : ''}${op.disabled && op.reason ? ` <span class="why">(${esc(op.reason)})</span>` : ''}</small>` : ''}</button>`).join('');
+      const btns = o.options.map((op, i) => `<button class="choice ${op.pic && GX.pic(op.pic) ? 'has-th' : ''}" data-i="${i}" ${op.disabled ? 'disabled' : ''}>${op.pic ? GX.thumb(op.pic, 'ch-th') : ''}${esc(op.label)}${op.desc || op.reason ? `<small>${op.desc ? esc(op.desc) : ''}${op.disabled && op.reason ? ` <span class="why">(${esc(op.reason)})</span>` : ''}</small>` : ''}</button>`).join('');
       const sp = speakerOf(o);
-      const face = sp ? `<div class="talk-face">${FACE(sp, '', 'face-l')}<b>${esc(sp.name)}</b></div>` : '';
-      const b = openModal(`<div class="modal-title">${o.icon ? `<span>${o.icon}</span>` : ''}${esc(o.title || '')}</div>${face ? `<div class="talk">${face}<div class="talk-body">` : ''}${o.text ? `<div class="modal-text">${esc(o.text)}</div>` : ''}${face ? '</div></div>' : ''}${btns}`);
+      // 和势力打交道：标题里有势力的名字，就显示他们的头领
+      const fid = !sp && Object.keys(D.FACTIONS).find(k => String(o.title || '').indexOf(D.FACTIONS[k].name) >= 0 && PORT.faction && PORT.faction(k));
+      const face = sp ? `<div class="talk-face">${FACE(sp, '', 'face-l')}<b>${esc(sp.name)}</b></div>` : fid ? `<div class="talk-face">${FACE(PORT.faction(fid), '', 'face-l')}<b>${esc(D.FACTIONS[fid].leader || '')}</b></div>` : '';
+      const pid = GX.picFor(o);
+      const b = openModal(`${pid ? GX.banner(pid, 'top') : ''}<div class="modal-title">${o.icon && !pid && String(o.title || '').indexOf(o.icon) !== 0 ? `<span class="mt-ic">${GX.emo(o.icon)}</span>` : ''}${esc(o.title || '')}</div>${face ? `<div class="talk">${face}<div class="talk-body">` : ''}${o.text ? `<div class="modal-text">${esc(o.text)}</div>` : ''}${face ? '</div></div>' : ''}${btns}`);
       b.querySelectorAll('.choice').forEach(btn => btn.addEventListener('click', () => {
         A.play('click'); closeModal(); fast = false; res(+btn.dataset.i);
       }));
@@ -148,7 +177,7 @@
       const itemOf = id => o.items.find(x => x.id === id);
       const rowHTML = it => {
         const I = ITEMS[it.id];
-        return `<div class="shop-row" data-id="${it.id}"><div class="ic" style="color:${CAT_COLOR[I.cat]}">${ic(I.gi)}</div><div class="info"><div class="nm">${esc(I.name)} <span class="pr">${fmt(it.price)}/${I.unit}</span> <span class="ds">· ${I.fresh ? 'no storage space' : `${I.space} slot(s)`}${it.max < 99 ? ` · limit ${it.max}` : ''}${engine.count(it.id) ? ` · have ${engine.count(it.id)}` : ''}</span></div><div class="ds">${esc(I.desc)}</div></div><div class="stepper"><button data-d="-1">−</button><span>0</span><button data-d="1">＋</button></div></div>`;
+        return `<div class="shop-row" data-id="${it.id}"><div class="ic" style="color:${CAT_COLOR[I.cat]}">${itemIc(it.id)}</div><div class="info"><div class="nm">${esc(I.name)} <span class="pr">${fmt(it.price)}/${I.unit}</span> <span class="ds">· ${I.fresh ? 'no storage space' : `${I.space} slot(s)`}${it.max < 99 ? ` · limit ${it.max}` : ''}${engine.count(it.id) ? ` · have ${engine.count(it.id)}` : ''}</span></div><div class="ds">${esc(I.desc)}</div></div><div class="stepper"><button data-d="-1">−</button><span>0</span><button data-d="1">＋</button></div></div>`;
       };
       // 这家店卖的大类
       const classes = (D.SUPPLY || []).map(c => Object.assign({}, c, { have: c.items.map(itemOf).filter(Boolean) })).filter(c => c.have.length);
@@ -158,7 +187,7 @@
         const v = c.have.map(it => { const I = ITEMS[it.id]; const n = c.per ? (I[c.per] || 0) : 1; return n ? it.price / n : Infinity; });
         return Math.min.apply(null, v);
       };
-      const clsHTML = c => `<div class="sup-row" data-cls="${c.id}"><div class="sup-ic">${c.icon}</div><div class="info"><div class="nm">${esc(c.name)} <span class="pr">about ${fmt(Math.round(unitCost(c)))}/${c.per === 'food' ? 'food portions' : c.per === 'water' ? 'water portions' : 'unit'}</span></div><div class="ds">${esc(c.tip)}</div><div class="sup-got" data-got="${c.id}"></div></div><div class="sup-btns"><button class="btn btn-sm" data-cd="-10">−10 slots</button><button class="btn btn-sm" data-cd="10">+10 slots</button><button class="btn btn-sm" data-cd="max">Fill up</button><button class="btn btn-sm sup-more" data-more="${c.id}">Details ▾</button></div></div><div class="sup-detail" data-detail="${c.id}" hidden>${c.have.map(rowHTML).join('')}</div>`;
+      const clsHTML = c => `<div class="sup-row" data-cls="${c.id}"><div class="sup-ic">${itemIc(c.have[0].id)}</div><div class="info"><div class="nm">${esc(c.name)} <span class="pr">about ${fmt(Math.round(unitCost(c)))}/${c.per === 'food' ? 'food portions' : c.per === 'water' ? 'water portions' : 'unit'}</span></div><div class="ds">${esc(c.tip)}</div><div class="sup-got" data-got="${c.id}"></div></div><div class="sup-btns"><button class="btn btn-sm" data-cd="-10">−10 slots</button><button class="btn btn-sm" data-cd="10">+10 slots</button><button class="btn btn-sm" data-cd="max">Fill up</button><button class="btn btn-sm sup-more" data-more="${c.id}">Details ▾</button></div></div><div class="sup-detail" data-detail="${c.id}" hidden>${c.have.map(rowHTML).join('')}</div>`;
       const head = o.online
         ? `Arrives: day ${o.eta} ${o.eta > 5 ? ' (after the end!)' : ''}${o.day >= 3 ? ' · deliveries are backed up, may be late' : ''} · room for ${o.carry} ${(o.carry) == 1 ? 'slot' : 'slots'} ${o.reserved ? ` ( ${o.reserved} ${(o.reserved) == 1 ? 'slot' : 'slots'} already on the way)` : ''}`
         : `You can carry up to ${o.carry} ${(o.carry) == 1 ? 'slot' : 'slots'} this trip · warehouse space left ${o.free} ${(o.free) == 1 ? 'slot' : 'slots'} ${o.reserved ? ` (deliveries on the way still need ${o.reserved} ${(o.reserved) == 1 ? 'slot' : 'slots'} — leave room, or they won't fit when they arrive)` : ''}`;
@@ -167,7 +196,7 @@
         : o.online && o.carry <= 0
           ? `<div class="modal-text bad">⚠️ You can't order right now: earlier online orders are still on the way and need ${o.reserved} ${(o.reserved) == 1 ? 'slot' : 'slots'}, so the warehouse is holding room for them (free space: ${o.free} ${(o.free) == 1 ? 'slot' : 'slots'}, all taken). Wait for the delivery, or expand your storage first.</div>` : '';
       const body = (classes.length ? `<div class="shop-sec">Stock up by type</div>${classes.map(clsHTML).join('')}` : '') + (others.length ? `${classes.length ? '<div class="shop-sec">Other goods</div>' : ''}${others.map(rowHTML).join('')}` : '');
-      const b = openModal(`<div class="modal-title">${st.icon} ${esc(st.name)}</div><div class="modal-text">${esc(head)}</div>${full}<div class="shop-list">${body}</div><div class="shop-foot"><div class="shop-sum" id="shop-sum"></div><div class="shop-btns"><button class="btn" id="shop-cancel">Never mind</button><button class="btn btn-primary" id="shop-ok">Check out (takes ${st.slots} h)</button></div></div>`, 'wide');
+      const b = openModal(`${GX.banner('store:' + o.storeId, 'top') || GX.banner('store:online', 'top')}<div class="modal-title">${esc(st.name)}</div><div class="modal-text">${esc(head)}</div>${full}<div class="shop-list">${body}</div><div class="shop-foot"><div class="shop-sum" id="shop-sum"></div><div class="shop-btns"><button class="btn" id="shop-cancel">Never mind</button><button class="btn btn-primary" id="shop-ok">Check out (takes ${st.slots} h)</button></div></div>`, 'wide');
       const calc = () => {
         let total = 0, space = 0, stored = 0;
         for (const k in cart) { const it = itemOf(k); total += it.price * cart[k]; space += ITEMS[k].space * cart[k]; if (!ITEMS[k].fresh) stored += ITEMS[k].space * cart[k]; }
@@ -209,14 +238,14 @@
           row.querySelector('[data-cd="max"]').disabled = !any;
         });
       };
-      b.addEventListener('click', e => {
+      b.onclick = e => {   // 不能用 addEventListener：每进一次商店会多挂一份，「明细」点一下等于点两下
         const st1 = e.target.closest('.stepper button');
         if (st1) { const id = st1.closest('.shop-row').dataset.id; const d = +st1.dataset.d; if (d > 0 && !canAdd(id)) return; cart[id] = Math.max(0, (cart[id] || 0) + d); if (!cart[id]) delete cart[id]; A.play('click'); render(); return; }
         const cd = e.target.closest('[data-cd]');
         if (cd) { const cid = cd.closest('[data-cls]').dataset.cls; const v = cd.dataset.cd; if (v === 'max') addClass(cid, 9999); else if (+v > 0) addClass(cid, +v); else removeClass(cid, -v); A.play('click'); render(); return; }
         const more = e.target.closest('[data-more]');
         if (more) { const d = b.querySelector(`[data-detail="${more.dataset.more}"]`); d.hidden = !d.hidden; more.textContent = d.hidden ? 'Details ▾' : 'Hide ▴'; A.play('click'); }
-      });
+      };
       $('shop-cancel').onclick = () => { closeModal(); res(null); };
       $('shop-ok').onclick = () => { closeModal(); fast = false; res(cart); };
       render();
@@ -228,6 +257,7 @@
     return new Promise(res => {
       const box = $('cinematic'), txt = $('cine-text'), ok = $('cine-ok');
       box.hidden = false; txt.innerHTML = ''; ok.hidden = true;
+      if (GX.pic('outbreak')) box.style.setProperty('--cine', `url(${GX.pic('outbreak')})`);
       let i = 0;
       const next = () => {
         if (i >= lines.length) { ok.hidden = false; return; }
@@ -249,7 +279,7 @@
     return new Promise(res => {
       const st = r.stats; const sc = r.score;
       const rows = sc.parts.map(p => `<tr><td>${esc(p[0])}: ${esc(p[1])}</td><td>+${p[2]}</td></tr>`).join('');
-      const b = openModal(`<div class="ending"><div class="e-icon">${r.ending.icon}</div><div class="e-name">Ending · ${esc(r.ending.name)}</div><div class="e-text">${esc(r.text)}</div>${r.ending.kind === 'lose' && engine.review ? (L => L.length ? `<div class="e-review"><b>📋 How this run was lost</b>${L.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : '')(engine.review(r.id)) : ''}${engine.epilogue ? `<div class="e-epi"><b>Epilogue</b>${engine.epilogue().map(x => `<div>${esc(x)}</div>`).join('')}</div>` : ''}\n <div class="grade ${sc.grade}">${sc.grade}</div><div style="color:var(--dim)">Total score ${sc.total}</div>\n <table class="stats-table">${rows}\n <tr><td>Zombies killed</td><td>${st.kills}</td></tr><tr><td>Go scavenging</td><td>${st.scavs} ${(st.scavs) == 1 ? 'time' : 'times'}</td></tr>\n <tr><td>System quests completed</td><td>${st.tasksDone} </td></tr><tr><td>Companions lost</td><td>${st.deaths} </td></tr>\n <tr><td>Money raised before the end</td><td>${fmt(st.raised)}</td></tr></table>\n ${r.gallery ? `<div class="e-gal">${r.gallery.isNew ? '<b>✨ New ending unlocked!</b> ' : ''} Ending Gallery ${r.gallery.got}/${r.gallery.total}</div>` : ''}\n <div class="shop-btns"><button class="btn" id="btn-gal">📖 Ending Gallery</button><button class="btn btn-danger" id="btn-again">Play again</button></div></div>`);
+      const b = openModal(`<div class="ending">${GX.banner('end-' + r.id, 'top tall') || `<div class="e-icon">${r.ending.icon}</div>`}<div class="e-name">Ending · ${esc(r.ending.name)}</div><div class="e-text">${esc(r.text)}</div>${r.ending.kind === 'lose' && engine.review ? (L => L.length ? `<div class="e-review"><b>📋 How this run was lost</b>${L.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : '')(engine.review(r.id)) : ''}${engine.epilogue ? `<div class="e-epi"><b>Epilogue</b>${engine.epilogue().map(x => `<div>${esc(x)}</div>`).join('')}</div>` : ''}\n <div class="grade ${sc.grade}">${sc.grade}</div><div style="color:var(--dim)">Total score ${sc.total}</div>\n <table class="stats-table">${rows}\n <tr><td>Zombies killed</td><td>${st.kills}</td></tr><tr><td>Go scavenging</td><td>${st.scavs} ${(st.scavs) == 1 ? 'time' : 'times'}</td></tr>\n <tr><td>System quests completed</td><td>${st.tasksDone} </td></tr><tr><td>Companions lost</td><td>${st.deaths} </td></tr>\n <tr><td>Money raised before the end</td><td>${fmt(st.raised)}</td></tr></table>\n ${r.gallery ? `<div class="e-gal">${r.gallery.isNew ? '<b>✨ New ending unlocked!</b> ' : ''} Ending Gallery ${r.gallery.got}/${r.gallery.total}</div>` : ''}\n <div class="shop-btns"><button class="btn" id="btn-gal">📖 Ending Gallery</button><button class="btn btn-danger" id="btn-again">Play again</button></div></div>`);
       b.querySelector('#btn-again').onclick = () => { closeModal(); showTitle(); };
       b.querySelector('#btn-gal').onclick = () => openGallery(() => showEnding(r));
       res(); // 结局画面留在屏幕上，但不阻塞后续队列
@@ -261,7 +291,7 @@
   function shopRow(it, deal) {
     const s = engine.s; const why = engine.shopState(it); const n = s.shopBought[it.id] || 0; const pr = engine.shopPrice(it);
     const cnt = it.limit >= 99 ? (n ? ` <span class="ds">· redeemed ${n} ${(n) == 1 ? 'time' : 'times'}</span>` : '') : it.limit > 1 ? ` <span class="ds">· ${n}/${it.limit}</span>` : '';
-    return `<div class="shop-row ${deal ? 'deal' : ''}"><div class="ic sysic">${ic(SHOP_GI[it.id] || 'sparkles')}</div><div class="info"><div class="nm">${esc(it.name)} <span class="pr">${pr} ${(pr) == 1 ? 'point' : 'points'}</span>${deal ? ` <s class="ds">${it.price}</s> <span class="tag-deal">30% off today</span>` : ''}${cnt}</div><div class="ds">${esc(it.desc)}</div></div><button class="btn btn-sys btn-sm" data-id="${it.id}" ${why ? 'disabled' : ''}>${why ? esc(why) : 'Redeem'}</button></div>`;
+    return `<div class="shop-row ${deal ? 'deal' : ''}"><div class="ic sysic">${GX.icon('sys', it.id) || ic(SHOP_GI[it.id] || 'sparkles')}</div><div class="info"><div class="nm">${esc(it.name)} <span class="pr">${pr} ${(pr) == 1 ? 'point' : 'points'}</span>${deal ? ` <s class="ds">${it.price}</s> <span class="tag-deal">30% off today</span>` : ''}${cnt}</div><div class="ds">${esc(it.desc)}</div></div><button class="btn btn-sys btn-sm" data-id="${it.id}" ${why ? 'disabled' : ''}>${why ? esc(why) : 'Redeem'}</button></div>`;
   }
   function coreTab() {
     const s = engine.s; const cur = s.ability; const AB = D.ABILITIES; const CT = D.CORE_TIERS;
@@ -323,7 +353,7 @@
   }
   function openSelf() {
     const s = engine.s; const cards = engine.originCards(); const ab = s.ability ? D.ABILITIES[s.ability.id] : null;
-    openModal(`<div class="pf"><div class="pf-head"><div class="pf-ic">🧑</div><div class="pf-hd"><div class="pf-name">${esc(s.name)}<span class="pf-tag">Host</span></div><div class="pf-sub">Power ${engine.playerBase()} · Health ${Math.max(0, s.hp)}/${s.hpMax} · Stamina ${s.stamina}/${s.staminaMax}</div></div></div>\n <div class="pf-bio">${cards.map(c => `<p>${c.icon} <b>${esc(c.name)}</b>(${c.rarity}): ${esc(c.desc)}</p>`).join('')}\n <p>${ab ? `${ab.icon} Ability:<b>${ab.name} Lv${s.ability.lv}</b>—${esc(ab.desc[s.ability.lv - 1])}` : '💎 No ability awakened yet.'} Cores: ${s.cores || 0}.</p>\n ${s.phase === 'survival' && engine.karmaName ? `<p>${(s.karma || 0) >= 0 ? '☯️' : '🩸'} Karma <b>${s.karma || 0}</b>(${engine.karmaName()}). Rescuing people and sharing food raise it; robbery, trafficking and leaving people to die lower it. Below -30, you're on the road to "Wasteland Tyrant".</p>` : ''}\n <p class="locked">Five days ago you were an ordinary office worker. Then the System found you.</p></div>\n ${engine.socLv ? `<div class="pf-sec">Social stats</div><div class="soc-list">${Object.keys(D.SOC).map(k => { const X = D.SOC[k]; const lv = engine.socLv(k); return `<div class="soc"><span>${X.icon} ${esc(X.name)}</span><span class="soc-dots">${'●'.repeat(lv)}${'○'.repeat(5 - lv)}</span><small>${esc(X.lv[lv - 1])}</small></div>`; }).join('')}</div>\n ${D.DOCS ? `<div class="pf-sec">📜 Collectibles ${(s.docs || []).length}/${D.DOCS.length}<small>sometimes found while scavenging, clearing, salvaging or on expeditions</small></div><div class="doc-list">${D.DOCS.map((d, i) => (s.docs || []).indexOf(i) >= 0 ? `<button class="doc" data-doc="${i}">${d.icon} ${esc(d.title)}</button>` : '<span class="doc off">???</span>').join('')}</div>` : ''}\n <div class="pf-sec">Bonds</div><div class="bond-list">${Object.keys(D.BONDS).map(id => { const B = D.BONDS[id]; const b = engine.bond(id); const r = b ? b.rank : 0; const open = engine.bondOpen(id);
+    openModal(`<div class="pf"><div class="pf-head"><div class="pf-ic ${PORT.has('player') ? 'has-face' : ''}">${FACE('player', '🧑', 'face-m')}</div><div class="pf-hd"><div class="pf-name">${esc(s.name)}<span class="pf-tag">Host</span></div><div class="pf-sub">Power ${engine.playerBase()} · Health ${Math.max(0, s.hp)}/${s.hpMax} · Stamina ${s.stamina}/${s.staminaMax}</div></div></div>\n <div class="pf-bio">${cards.map(c => `<p>${GX.emo(c.icon, 'xs')} <b>${esc(c.name)}</b>(${c.rarity}): ${esc(c.desc)}</p>`).join('')}\n <p>${ab ? `${ab.icon} Ability:<b>${ab.name} Lv${s.ability.lv}</b>—${esc(ab.desc[s.ability.lv - 1])}` : '💎 No ability awakened yet.'} Cores: ${s.cores || 0}.</p>\n ${s.phase === 'survival' && engine.karmaName ? `<p>${(s.karma || 0) >= 0 ? '☯️' : '🩸'} Karma <b>${s.karma || 0}</b>(${engine.karmaName()}). Rescuing people and sharing food raise it; robbery, trafficking and leaving people to die lower it. Below -30, you're on the road to "Wasteland Tyrant".</p>` : ''}\n <p class="locked">Five days ago you were an ordinary office worker. Then the System found you.</p></div>\n ${engine.socLv ? `<div class="pf-sec">Social stats</div><div class="soc-list">${Object.keys(D.SOC).map(k => { const X = D.SOC[k]; const lv = engine.socLv(k); return `<div class="soc"><span>${X.icon} ${esc(X.name)}</span><span class="soc-dots">${'●'.repeat(lv)}${'○'.repeat(5 - lv)}</span><small>${esc(X.lv[lv - 1])}</small></div>`; }).join('')}</div>\n ${D.DOCS ? `<div class="pf-sec">📜 Collectibles ${(s.docs || []).length}/${D.DOCS.length}<small>sometimes found while scavenging, clearing, salvaging or on expeditions</small></div><div class="doc-list">${D.DOCS.map((d, i) => (s.docs || []).indexOf(i) >= 0 ? `<button class="doc" data-doc="${i}">${d.icon} ${esc(d.title)}</button>` : '<span class="doc off">???</span>').join('')}</div>` : ''}\n <div class="pf-sec">Bonds</div><div class="bond-list">${Object.keys(D.BONDS).map(id => { const B = D.BONDS[id]; const b = engine.bond(id); const r = b ? b.rank : 0; const open = engine.bondOpen(id);
         return `<div class="bond ${open ? '' : 'off'}"><div class="bond-h">${B.icon} <b>${esc(open ? engine.bondName(id) : '???')}</b> <span class="fac-cat">Rank ${r}</span>${b && b.lover ? ' 💕' : ''}${B.romance ? '<span class="fac-cat">Romance</span>' : ''}</div><div class="bond-bar"><i style="width:${r * 10}%"></i></div><small>${esc(open ? B.desc : engine.bondWhy(id) || '')}</small>${[2, 4, 6, 8, 10].map(k => `<div class="bond-ab ${r >= k ? 'got' : ''}">R${k}: ${esc(B.abil[k])}</div>`).join('')}</div>`; }).join('')}</div>` : ''}\n <div class="shop-btns"><button class="btn" id="pf-close">Close</button></div></div>`, 'wide');
     document.querySelectorAll('#modal-box [data-doc]').forEach(b => b.addEventListener('click', async () => { A.play('click'); const d = D.DOCS[+b.dataset.doc]; await showChoice({ title: d.title, icon: d.icon, text: d.text, options: [{ label: 'Put it back' }] }); openSelf(); }));
     $('pf-close').onclick = closeModal;
@@ -403,7 +433,11 @@
 
   // ---------------- io 接口 ----------------
   const io = {
-    log(t, c) { markMobileStory(); pushFeed(t, c); return enqueue(() => typeLine(t, c)); },
+    log(t, c) {
+      markMobileStory(); pushFeed(t, c);
+      const k = engine && engine._fold && c === 'dim' && /^\p{Extended_Pictographic}/u.test(t) ? `${engine._fold === 'morning' ? engine.s.sDay - 1 : engine.s.sDay}:${engine._fold}` : null;
+      return enqueue(() => (k ? foldLine(t, k) : typeLine(t, c)));
+    },
     system(t) { return enqueue(() => showSystem(t)); },
     choose(o) { return enqueue(() => showChoice(o)); },
     shop(o) { return enqueue(() => showShop(o)); },
@@ -480,14 +514,14 @@
     document.body.dataset.phase = s.phase;
   }
 
-  const collapsed = {};
+  const collapsed = { home: true, train: true };      // 准备期有五十多个行动：改房子、锻炼先收起来，标题上写着有几项
   function renderActions() {
     const groups = engine.listActions();
     const busy = engine.busy;
     $('action-hint').textContent = engine.s.phase === 'survival' ? `action point ${engine.s.ap}` : '';
     const s0 = engine.s; const canRoutine = s0.phase === 'survival' || (engine.signinState && engine.signinState().can);
-    $('actions').innerHTML = (canRoutine && engine.dailyRoutine ? `<button class="routine" id="btn-routine" ${busy ? 'disabled' : ''}>☀️ Daily Routine<small>${s0.phase === 'survival' ? 'check in, talk with everyone, room chores, work on prisoners' : 'Daily check-in'} — costs no action points</small></button>` : '') + groups.map(g => `<div class="act-group ${collapsed[g.id] ? 'collapsed' : ''}" data-g="${g.id}"><div class="act-group-head">${esc(g.name)}</div><div class="act-list">${g.actions.map(a =>
-      `<button class="act" data-id="${a.id}" ${a.enabled && !busy ? '' : 'disabled'}><div class="act-name"><span class="act-ic">${ACT_GI[a.id] ? ic(ACT_GI[a.id]) : (a.icon || '')}</span><span class="act-title">${esc(a.name)}</span><span class="act-cost">${esc(a.cost)}</span></div><div class="act-desc">${esc(a.desc || '')}</div>${a.reason && a.reason !== 'hidden' ? `<div class="act-reason">${esc(a.reason)}</div>` : ''}</button>`).join('')}</div></div>`).join('');
+    $('actions').innerHTML = (canRoutine && engine.dailyRoutine ? `<button class="routine" id="btn-routine" ${busy ? 'disabled' : ''}>☀️ Daily Routine<small>${s0.phase === 'survival' ? 'check in, talk with everyone, room chores, work on prisoners' : 'Daily check-in'} — costs no action points</small></button>` : '') + groups.map(g => `<div class="act-group ${collapsed[g.id] ? 'collapsed' : ''}" data-g="${g.id}"><div class="act-group-head"><span>${GX.lead(g.name)}</span><em>${g.actions.length}</em></div><div class="act-list">${g.actions.map(a =>
+      `<button class="act" data-id="${a.id}" ${a.enabled && !busy ? '' : 'disabled'}><div class="act-name"><span class="act-ic">${GX.act(a.id) || (ACT_GI[a.id] ? ic(ACT_GI[a.id]) : GX.emo(a.icon))}</span><span class="act-title">${esc(a.name)}</span><span class="act-cost">${esc(a.cost)}</span></div><div class="act-desc">${esc(a.desc || '')}</div>${a.reason && a.reason !== 'hidden' ? `<div class="act-reason">${esc(a.reason)}</div>` : ''}</button>`).join('')}</div></div>`).join('');
   }
   $('actions').addEventListener('click', e => {
     const head = e.target.closest('.act-group-head');
@@ -507,18 +541,29 @@
     render();
   });
 
+  // 剧情区上方的场景图：跟着阶段、天灾、幕数走；夜里换成夜景
+  function renderScene() {
+    const el = $('scene'); if (!el) return; const s = engine.s;
+    const id = GX.sceneFor(s, engine); const u = id && GX.pic(id);
+    el.hidden = !u || centerTab !== 'story'; if (!u) return;
+    if (el.dataset.id !== id) { el.dataset.id = id; el.style.backgroundImage = `url(${u})`; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
+    const act = s.phase === 'survival' && engine.actNum && D.ACTS ? D.ACTS[engine.actNum() - 1] : null;
+    const dis = s.phase === 'survival' && engine.disaster && engine.disaster();
+    const cap = s.phase === 'prep' ? `Days until the end: ${Math.max(0, CONFIG.prepDays - s.day + 1)} ` : s.phase === 'survival' ? `Day ${s.sDay} ${act ? ` · ${act.name}` : ''}${dis ? ` · ${D.DISASTERS[dis].name}` : ''}` : '';
+    el.innerHTML = `<span class="sc-cap">${esc(cap)}</span><span class="sc-sub">${esc(SHELTERS[s.shelter.id].name)}</span>`;
+  }
   function renderTasks() {
     const s = engine.s;
     let html = '';
     if (s.phase === 'prep' && s.tasks.length) {
       html = `<div class="tasks-title">[System quests · day ${s.day} ]</div>` + s.tasks.map(t => `<div class="task ${t.done ? 'done' : ''}"><span>◆ ${esc(t.text)}</span><span class="rw">${t.reward} pts</span></div>`).join('');
     } else if (s.phase === 'survival' && s.sTask) {
-      html = `<div class="tasks-title">[System quest]</div><div class="task"><span>◆ ${esc(s.sTask.text)} (due day ${s.sTask.deadline})</span><span class="rw">${s.sTask.reward} pts</span></div>`;
+      html = `<div class="tk-col"><div class="tasks-title">[System quest]</div><div class="task"><span>◆ ${esc(s.sTask.text)} (due day ${s.sTask.deadline})</span><span class="rw">${s.sTask.reward} pts</span></div></div>`;
     }
     const DG = engine.dangers ? engine.dangers() : [];
     if (DG.length) html = `<div class="danger-box">${DG.map(d => `<div class="danger"><b>⚠️ ${esc(d.t)}</b><small>${esc(d.fix)}</small></div>`).join('')}</div>` + html;
     if (s.phase === 'survival' && engine.goalState) {
-      const G = engine.goalState(); if (G.length) html += `<div class="tasks-title">[Act ${engine.actNum()} goals]</div>` + G.map(g => `<div class="task ${g.done ? 'done' : ''}"><span>${g.done ? '✓' : '◆'} ${esc(g.t)}</span></div>`).join('');
+      const G = engine.goalState(); if (G.length) html += `<div class="tk-col"><div class="tasks-title">[Act ${engine.actNum()} goals]</div>` + G.map(g => `<div class="task ${g.done ? 'done' : ''}"><span>${g.done ? '✓' : '◆'} ${esc(g.t)}</span></div>`).join('') + '</div>';
     }
     if (s.phase === 'survival') {
       const p = engine.defenseParts();
@@ -537,6 +582,7 @@
     $('tasks').innerHTML = html;
     $('tasks').classList.toggle('collapsed', !tasksOpen);
     $('tasks').hidden = !html || centerTab !== 'story';
+    renderScene();
   }
   let tasksOpen = false;
   try { tasksOpen = localStorage.getItem('doomsday_tasks_open') === '1'; } catch (e) { tasksOpen = false; }
@@ -550,7 +596,7 @@
   // ---------------- 仓库管理 ----------------
   let invCat = 'all', invSort = 'cat';
   const SORT_NAME = { cat: 'By category', count: 'By count', space: 'By space', dur: 'By durability' };
-  const fmtDays = d => (d === Infinity ? '∞' : d);
+  const lastDays = d => (d === Infinity ? 'Self-sufficient' : `Lasts ${d} ${(d) == 1 ? 'day' : 'days'}`);
   function minDur(k) { if (!D.DURABLE || !D.DURABLE[k] || !engine.durArr) return null; const a = engine.durArr(k); return a.length ? a[a.length - 1] : null; }
   function durCls(d) { return d >= 50 ? 'ok' : d >= 20 ? 'mid' : 'low'; }
   function renderInventory() {
@@ -561,17 +607,17 @@
     const surv = s.phase === 'survival' && engine.supplyOverview;
     if (surv) {
       const o = engine.supplyOverview();
-      const flow = (inc, need) => `<small class="flow">+${Math.round(inc * 10) / 10} / -${Math.round(need * 10) / 10} per day</small>`;
-      $('supply-summary').innerHTML = `<div class="sup ${o.foodDays < 4 ? 'warn' : ''}">🍞 Food<b>${o.food}</b>Lasts ${fmtDays(o.foodDays)} ${(fmtDays(o.foodDays)) == 1 ? 'day' : 'days'} ${flow(o.foodIn, o.foodNeed)}${o.fresh ? `<small class="flow">fresh: ${o.fresh}</small>` : ''}</div>`
-        + `<div class="sup ${o.waterDays < 4 ? 'warn' : ''}">💧 Water<b>${o.water}</b>Lasts ${fmtDays(o.waterDays)} ${(fmtDays(o.waterDays)) == 1 ? 'day' : 'days'} ${flow(o.waterIn, o.waterNeed)}</div>`
-        + `<div class="sup ${!o.powerSelf && o.powerDays < 3 ? 'warn' : ''}">⚡ Power<b>${o.powerSelf ? 'Self-sufficient' : o.powerDays}</b>${o.powerSelf ? 'enough every day' : 'days'}</div>`
-        + `<div class="sup sm ${o.winter && o.wood < 3 ? 'warn' : ''}">🪵 Charcoal <b>${o.wood}</b></div><div class="sup sm ${o.meds < 3 ? 'warn' : ''}">💊 Medicine <b>${o.meds}</b></div><div class="sup sm">⚙️ Parts <b>${o.parts}</b></div>`
+      const flow = (inc, need) => `<small class="flow">+${Math.round(inc * 10) / 10} / -${Math.round(need * 10) / 10}</small>`;
+      $('supply-summary').innerHTML = `<div class="sup ${o.foodDays < 4 ? 'warn' : ''}">${GX.icon('item', 'can', 'xs') || '🍞'} Food<b>${o.food}</b>${lastDays(o.foodDays)}${flow(o.foodIn, o.foodNeed)}${o.fresh ? `<small class="flow">fresh: ${o.fresh}</small>` : ''}</div>`
+        + `<div class="sup ${o.waterDays < 4 ? 'warn' : ''}">${GX.icon('item', 'water', 'xs') || '💧'} Water<b>${o.water}</b>${lastDays(o.waterDays)}${flow(o.waterIn, o.waterNeed)}</div>`
+        + `<div class="sup ${!o.powerSelf && o.powerDays < 3 ? 'warn' : ''}">${GX.icon('item', 'battery', 'xs') || '⚡'} Power<b>${o.powerSelf ? 'Self-sufficient' : o.powerDays}</b>${o.powerSelf ? 'enough every day' : `Lasts ${o.powerDays} ${(o.powerDays) == 1 ? 'day' : 'days'}`}</div>`
+        + `<div class="sup sm ${o.winter && o.wood < 3 ? 'warn' : ''}">${GX.icon('item', 'firewood', 'xs') || '🪵'} Charcoal <b>${o.wood}</b></div><div class="sup sm ${o.meds < 3 ? 'warn' : ''}">${GX.icon('item', 'coldmed', 'xs') || '💊'} Medicine <b>${o.meds}</b></div><div class="sup sm">${GX.icon('item', 'parts', 'xs') || '⚙️'} Parts <b>${o.parts}</b></div>`
         + (o.warn.length ? `<div class="sup-warn">⚠️ About to break: ${esc(o.warn.join(', '))}</div>` : '');
     } else {
       const people = 1 + s.team.length + (s.phase === 'prep' ? Object.keys(s.npcs).filter(k => s.npcs[k].believed && !NPCS[k].mocker).length : 0);
       const food = engine.foodTotal(), water = engine.waterTotal();
       const pw = engine.powerDays(); const solar = Math.min(2, engine.count('solar'));
-      $('supply-summary').innerHTML = `<div class="sup ${food < people * 3 ? 'warn' : ''}">🍞 Food<b>${food}</b>${people} ${(people) == 1 ? 'person' : 'people'}, lasts ${Math.floor(food / people)} ${(Math.floor(food / people)) == 1 ? 'day' : 'days'}</div><div class="sup ${water < people * 3 ? 'warn' : ''}">💧 Water<b>${water}</b>Lasts ${Math.floor(water / people)} ${(Math.floor(water / people)) == 1 ? 'day' : 'days'}</div><div class="sup ${!solar && pw < 3 ? 'warn' : ''}">⚡ Power<b>${solar ? '☀️' + (pw ? '+' + pw : '') : pw}</b>${solar ? 'Solar' : 'days'}</div>`;
+      $('supply-summary').innerHTML = `<div class="sup ${food < people * 3 ? 'warn' : ''}">${GX.icon('item', 'can', 'xs') || '🍞'} Food<b>${food}</b>${people} ${(people) == 1 ? 'person' : 'people'}, lasts ${Math.floor(food / people)} ${(Math.floor(food / people)) == 1 ? 'day' : 'days'}</div><div class="sup ${water < people * 3 ? 'warn' : ''}">${GX.icon('item', 'water', 'xs') || '💧'} Water<b>${water}</b>Lasts ${Math.floor(water / people)} ${(Math.floor(water / people)) == 1 ? 'day' : 'days'}</div><div class="sup ${!solar && pw < 3 ? 'warn' : ''}">${GX.icon('item', 'battery', 'xs') || '⚡'} Power<b>${solar ? '☀️' + (pw ? '+' + pw : '') : pw}</b>${solar ? 'Solar' : `Lasts ${pw} ${(pw) == 1 ? 'day' : 'days'}`}</div>`;
     }
     const broken = Object.values(s.broken || {}).reduce((x, y) => x + y, 0);
     const stashOn = engine.stashCap && engine.stashCap();
@@ -584,7 +630,7 @@
     keys.sort(cmp[invSort]);
     $('inventory').innerHTML = keys.length ? keys.map(k => {
       const I = ITEMS[k]; const d = minDur(k); const keep = s.keep && s.keep[k]; const lock = s.lock && s.lock[k];
-      return `<div class="inv-cell ${pendingPops[k] ? 'pop' : ''}" data-item="${k}" style="--cc:${CAT_COLOR[I.cat]}" title="${esc(`${I.name} (${CAT_NAMES[I.cat]})×${s.inv[k]}, each ${I.unit} takes ${I.space} ${(I.space) == 1 ? 'slot' : 'slots'}\n${I.desc}`)}">${ic(I.gi)}<span class="q">${s.inv[k]}</span>${lock ? '<span class="lk">🔒</span>' : keep ? `<span class="lk kp">keep ${keep}</span>` : ''}${d != null ? `<span class="dur ${durCls(d)}"><i style="width:${Math.max(4, d)}%"></i></span>` : ''}</div>`;
+      return `<div class="inv-cell ${pendingPops[k] ? 'pop' : ''}" data-item="${k}" style="--cc:${CAT_COLOR[I.cat]}" title="${esc(`${I.name} (${CAT_NAMES[I.cat]})×${s.inv[k]}, each ${I.unit} takes ${I.space} ${(I.space) == 1 ? 'slot' : 'slots'}\n${I.desc}`)}">${itemIc(k)}<span class="q">${s.inv[k]}</span>${lock ? '<span class="lk">🔒</span>' : keep ? `<span class="lk kp">keep ${keep}</span>` : ''}${d != null ? `<span class="dur ${durCls(d)}"><i style="width:${Math.max(4, d)}%"></i></span>` : ''}</div>`;
     }).join('') : `<div class="inv-empty">${Object.keys(s.inv).length ? 'Nothing in this category.' : 'The warehouse is empty.<br>In five days, every slot here will be a matter of life and death.'}</div>`;
   }
   $('inv-tools').addEventListener('click', e => {
@@ -612,7 +658,7 @@
     const stashOn = engine.stashCap && engine.stashCap();
     const why = engine.repairWhy ? engine.repairWhy() : '';
     const uses = itemUses(id);
-    const html = `<div class="sheet-h"><span class="sh-ic" style="--cc:${CAT_COLOR[I.cat]}">${ic(I.gi)}</span><div><b>${esc(I.name)} ×${have}</b><small>${D.SUPPLY_OF && D.SUPPLY_OF[id] ? esc(D.SUPPLY.find(c => c.id === D.SUPPLY_OF[id]).name) : CAT_NAMES[I.cat]} · each ${I.unit} takes ${I.space} ${(I.space) == 1 ? 'slot' : 'slots'} ${(D.MATERIALS || []).indexOf(id) >= 0 ? ' · kept in the materials yard' : ` · total ${have * I.space} ${(have * I.space) == 1 ? 'slot' : 'slots'}`}</small></div></div>\n <div class="sheet-ds">${esc(I.desc)}</div>\n ${dur ? `<div class="sheet-sec">Durability</div><div class="dur-list">${dur.map((d, i) => `<div class="dur-row"><span>#${i + 1}</span><span class="dur big ${durCls(d)}"><i style="width:${Math.max(3, d)}%"></i></span><b>${Math.round(d)}%</b></div>`).join('')}</div>\n <div class="sheet-tip">Below 50% it loses efficiency, below 20% it can break any time, at 0 it's completely broken.</div>\n ${surv ? (dur[dur.length - 1] >= 100 ? '<div class="sheet-tip">✅ Everything is at full durability.</div>' : `<button class="btn btn-sys sheet-btn" data-it="repair" ${why ? 'disabled' : ''}>🔧 Repair the most worn one (parts -1, stamina -10, +${engine.repairAmt()}%) ${why ? ` · ${why}` : ''}</button>`) : ''}` : ''}\n ${engine.whereToGet ? (w => w.length ? `<div class="sheet-sec">Where to find it</div><div class="sheet-uses">${w.map(u => `<div>${esc(u)}</div>`).join('')}</div>` : '')(engine.whereToGet(id)) : ''}\n ${id === 'scrap' && have ? `<div class="sheet-sec">Process ${s.builds && s.builds.workshop ? ' (with a workshop, cheaper)' : ' (cheaper once you build a workshop)'}</div><div class="keep-row">${Object.keys(D.SCRAP_RECIPES).map(k => `<button class="btn btn-sm btn-sys" data-it="mk:${k}" ${engine.spare('scrap') < engine.scrapRate(k) ? 'disabled' : ''}>${engine.scrapRate(k)} piles → → ${ITEMS[k].icon}${esc(ITEMS[k].name)}</button>`).join('')}</div>` : ''}\n ${surv && have && engine.canRecycle && engine.canRecycle(id) ? `<button class="btn sheet-btn" data-it="recycle">♻️ Break down 1 ${I.unit}: ${esc(engine.goodsText(engine.recycleGet(id)))}</button>` : ''}\n ${uses.length ? `<div class="sheet-sec">Uses</div><div class="sheet-uses">${uses.map(u => `<div>${esc(u)}</div>`).join('')}</div>` : ''}\n ${surv && have ? `<div class="sheet-sec">Reserve and lock</div>\n <div class="keep-row"><span>Keep</span><button class="btn btn-sm" data-it="keep-" ${keep <= 0 ? 'disabled' : ''}>－</button><b>${keep}</b><button class="btn btn-sm" data-it="keep+">＋</button><button class="btn btn-sm ${lock ? 'btn-danger' : ''}" data-it="lock">${lock ? '🔒 Locked' : '🔓 Lock'}</button></div>\n <div class="sheet-tip">Anything below its reserve, or locked, won't be touched by building, the workshop or the market (meals and treatment still use it).</div>` : ''}\n ${stashOn && have ? `<div class="sheet-sec">Stash (${engine.stashUsed()}/${stashOn} ${(stashOn) == 1 ? 'slot' : 'slots'})</div><div class="keep-row"><button class="btn btn-sm" data-it="st1">Hide 1 ${I.unit}</button><button class="btn btn-sm" data-it="stall">Hide all of it</button></div>` : ''}\n <div class="shop-btns"><button class="btn" data-it="close">Close</button></div>`;
+    const html = `<div class="sheet-h"><span class="sh-ic" style="--cc:${CAT_COLOR[I.cat]}">${itemIc(id)}</span><div><b>${esc(I.name)} ×${have}</b><small>${D.SUPPLY_OF && D.SUPPLY_OF[id] ? esc(D.SUPPLY.find(c => c.id === D.SUPPLY_OF[id]).name) : CAT_NAMES[I.cat]} · each ${I.unit} takes ${I.space} ${(I.space) == 1 ? 'slot' : 'slots'} ${(D.MATERIALS || []).indexOf(id) >= 0 ? ' · kept in the materials yard' : ` · total ${have * I.space} ${(have * I.space) == 1 ? 'slot' : 'slots'}`}</small></div></div>\n <div class="sheet-ds">${esc(I.desc)}</div>\n ${dur ? `<div class="sheet-sec">Durability</div><div class="dur-list">${dur.map((d, i) => `<div class="dur-row"><span>#${i + 1}</span><span class="dur big ${durCls(d)}"><i style="width:${Math.max(3, d)}%"></i></span><b>${Math.round(d)}%</b></div>`).join('')}</div>\n <div class="sheet-tip">Below 50% it loses efficiency, below 20% it can break any time, at 0 it's completely broken.</div>\n ${surv ? (dur[dur.length - 1] >= 100 ? '<div class="sheet-tip">✅ Everything is at full durability.</div>' : `<button class="btn btn-sys sheet-btn" data-it="repair" ${why ? 'disabled' : ''}>🔧 Repair the most worn one (parts -1, stamina -10, +${engine.repairAmt()}%) ${why ? ` · ${why}` : ''}</button>`) : ''}` : ''}\n ${engine.whereToGet ? (w => w.length ? `<div class="sheet-sec">Where to find it</div><div class="sheet-uses">${w.map(u => `<div>${esc(u)}</div>`).join('')}</div>` : '')(engine.whereToGet(id)) : ''}\n ${id === 'scrap' && have ? `<div class="sheet-sec">Process ${s.builds && s.builds.workshop ? ' (with a workshop, cheaper)' : ' (cheaper once you build a workshop)'}</div><div class="keep-row">${Object.keys(D.SCRAP_RECIPES).map(k => `<button class="btn btn-sm btn-sys" data-it="mk:${k}" ${engine.spare('scrap') < engine.scrapRate(k) ? 'disabled' : ''}>${engine.scrapRate(k)} piles → → ${ITEMS[k].icon}${esc(ITEMS[k].name)}</button>`).join('')}</div>` : ''}\n ${surv && have && engine.canRecycle && engine.canRecycle(id) ? `<button class="btn sheet-btn" data-it="recycle">♻️ Break down 1 ${I.unit}: ${esc(engine.goodsText(engine.recycleGet(id)))}</button>` : ''}\n ${uses.length ? `<div class="sheet-sec">Uses</div><div class="sheet-uses">${uses.map(u => `<div>${esc(u)}</div>`).join('')}</div>` : ''}\n ${surv && have ? `<div class="sheet-sec">Reserve and lock</div>\n <div class="keep-row"><span>Keep</span><button class="btn btn-sm" data-it="keep-" ${keep <= 0 ? 'disabled' : ''}>－</button><b>${keep}</b><button class="btn btn-sm" data-it="keep+">＋</button><button class="btn btn-sm ${lock ? 'btn-danger' : ''}" data-it="lock">${lock ? '🔒 Locked' : '🔓 Lock'}</button></div>\n <div class="sheet-tip">Anything below its reserve, or locked, won't be touched by building, the workshop or the market (meals and treatment still use it).</div>` : ''}\n ${stashOn && have ? `<div class="sheet-sec">Stash (${engine.stashUsed()}/${stashOn} ${(stashOn) == 1 ? 'slot' : 'slots'})</div><div class="keep-row"><button class="btn btn-sm" data-it="st1">Hide 1 ${I.unit}</button><button class="btn btn-sm" data-it="stall">Hide all of it</button></div>` : ''}\n <div class="shop-btns"><button class="btn" data-it="close">Close</button></div>`;
     const b = openModal(html, 'sheet');
     b.onclick = e => {
       const t = e.target.closest('[data-it]'); if (!t || t.disabled) return; A.play('click');
@@ -714,7 +760,7 @@
     else if (!why) act = `<button class="btn btn-sm btn-sys" data-build="${k}">Build ◆${F.ap || 1}</button>${aw ? '' : `<button class="btn btn-sm" data-passign="${k}">👷 Assign</button>`}`;
     else if (!aw) act = `<button class="btn btn-sm btn-sys" data-passign="${k}">👷 Assign</button><small>${esc(why)}</small>`;
     else act = `<button class="btn btn-sm" disabled>${esc(why)}</button>`;
-    return `<div class="fac ${done ? 'built' : pj ? 'proj' : (why && aw) ? 'lock' : 'can'}" data-fk="${k}"><div class="fac-ic">${F.icon}</div><div class="fac-main"><div class="fac-nm">${esc(F.name)}<span class="fac-cat">${catName}</span>${(F.ap || 1) > 1 ? '<span class="fac-cat">Full day</span>' : ''}${F.lv ? `<span class="fac-cat">${D.BASE_LEVELS[F.lv - 1][1]}</span>` : ''}${sk}</div><div class="fac-ds">${esc(F.desc)}</div>${foot}</div>
+    return `<div class="fac ${done ? 'built' : pj ? 'proj' : (why && aw) ? 'lock' : 'can'}" data-fk="${k}"><div class="fac-ic">${GX.icon('build', k) || F.icon}</div><div class="fac-main"><div class="fac-nm">${esc(F.name)}<span class="fac-cat">${catName}</span>${(F.ap || 1) > 1 ? '<span class="fac-cat">Full day</span>' : ''}${F.lv ? `<span class="fac-cat">${D.BASE_LEVELS[F.lv - 1][1]}</span>` : ''}${sk}</div><div class="fac-ds">${esc(F.desc)}</div>${foot}</div>
       <div class="fac-act">${act}</div></div>`;
   }
   // 势力列表
@@ -863,7 +909,8 @@
     const wear = Math.min(sh.wear, engine.structTotal());
     const def = engine.defense();
     const lv = def >= 140 ? 5 : def >= 100 ? 4 : def >= 70 ? 3 : def >= 40 ? 2 : 1;
-    $('shelter').innerHTML = `<div class="shelter-card"><div class="sh-name">${S.icon} ${esc(S.name)} <span style="color:var(--amber)">${'★'.repeat(lv)}${'☆'.repeat(5 - lv)}</span></div><div>Defense <span class="sh-def">${def}</span>${wear ? ` <span style="color:#e07a7a">(damage -${wear})</span>` : ''} · warehouse ${engine.cap()} ${(engine.cap()) == 1 ? 'slot' : 'slots'}</div><div class="chips">${ups.join('') || '<span class="chip">Not upgraded</span>'}</div></div>`;
+    const chipsH = ups.map(chipPic).join('');
+    $('shelter').innerHTML = `<div class="shelter-card">${GX.banner('shelter-' + sh.id, 'card')}<div class="sh-name">${GX.pic('shelter-' + sh.id) ? '' : S.icon + ' '}${esc(S.name)} <span style="color:var(--amber)">${'★'.repeat(lv)}${'☆'.repeat(5 - lv)}</span></div><div>Defense <span class="sh-def">${def}</span>${wear ? ` <span style="color:#e07a7a">(damage -${wear})</span>` : ''} · warehouse ${engine.cap()} ${(engine.cap()) == 1 ? 'slot' : 'slots'}</div><div class="chips">${chipsH || '<span class="chip">Not upgraded</span>'}</div></div>`;
   }
 
   function hpbar(hp, max) { const r = Math.max(0, hp) / max; return `<div class="hpbar"><div class="${r < 0.35 ? 'low' : r < 0.65 ? 'mid' : ''}" style="width:${Math.max(0, Math.min(100, r * 100))}%"></div></div>`; }
@@ -872,14 +919,14 @@
     const sk = s.skills;
     const skills = [sk.fitness && `Fitness ${sk.fitness}`, sk.firstaid && `First aid ${sk.firstaid}`, sk.combat && `Fighting ${sk.combat}`, sk.driving && `Driving ${sk.driving}`].filter(Boolean).join(' · ');
     const ab = s.ability ? D.ABILITIES[s.ability.id] : null;
-    let html = `<div class="member click" data-uid="0"><div class="m-icon">🧑</div><div class="m-main"><div>${esc(s.name)} (you) ${s.pInfected ? ' 🩸Infected' : ''}${ab ? ` <span class="m-ab" style="color:${ab.color}">${ab.icon}${ab.name} Lv${s.ability.lv}</span>` : ''}</div><div class="m-sub">${skills || (engine.jobCard() ? engine.jobCard().name : 'Ordinary office worker')} · power ${engine.playerBase()}</div>${hpbar(s.hp, s.hpMax)}</div></div>`;
+    let html = `<div class="member click" data-uid="0"><div class="m-icon">${FACE('player', '🧑', 'face-s')}</div><div class="m-main"><div>${esc(s.name)} (you) ${s.pInfected ? ' 🩸Infected' : ''}${ab ? ` <span class="m-ab" style="color:${ab.color}">${ab.icon}${ab.name} Lv${s.ability.lv}</span>` : ''}</div><div class="m-sub">${skills || (engine.jobCard() ? engine.jobCard().name : 'Ordinary office worker')} · power ${engine.playerBase()}</div>${hpbar(s.hp, s.hpMax)}</div></div>`;
     html += s.team.map(m => {
       const N = m.knownAs ? D.NATURES[m.knownAs] : null;
       const lc = m.loyal >= 70 ? 'hi' : m.loyal >= 40 ? 'mid' : 'lo';
       return `<div class="member click" data-uid="${m.uid}"><div class="m-icon">${FACE(m, m.icon, 'face-s')}</div><div class="m-main"><div>${esc(m.name)}${m.infected ? ' 🩸Infected' : ''} <span class="m-nat" title="${N ? esc(N.name + ':' + N.desc) : 'Nature unknown'}" style="${N ? `color:${N.color}` : ''}">${N ? N.icon + N.name : '?'}</span> <span style="color:var(--dim);font-size:12px">${Math.max(0, m.hp)}/${m.hpMax}</span></div><div class="m-sub">Combat ${m.combat}${m.skill ? ' · ' + esc(SKILLS[m.skill]) : ''}${m.quest === 'done' ? ' · 💞' : ''}${m.ill && D.ILLS ? ` · ${D.ILLS[m.ill.k].icon}${esc(D.ILLS[m.ill.k].name)}` : ''}</div>${s.phase === 'survival' && engine.jobLabel ? `<div class="m-job">${esc(engine.jobLabel(m))}${engine.tired(m) >= 60 ? ` · 😩fatigue ${engine.tired(m)}` : ''}</div>` : ''}${hpbar(m.hp, m.hpMax)}<div class="m-loyal ${lc}" title=" Loyalty ${m.loyal}"><i style="width:${m.loyal}%"></i></div></div></div>`;
     }).join('');
     if (s.phase === 'prep') {
-      html += Object.keys(s.npcs).filter(k => s.npcs[k].believed && NPCS[k].member && !NPCS[k].mocker && !(s.flags.noFamily && (k === 'mom' || k === 'dad'))).map(k => `<div class="member pending click" data-npc="${k}"><div class="m-icon">${NPCS[k].icon}</div><div class="m-main"><div>${NPCS[k].name}</div><div class="m-sub">Believes you · coming to meet you the night before the end</div></div></div>`).join('');
+      html += Object.keys(s.npcs).filter(k => s.npcs[k].believed && NPCS[k].member && !NPCS[k].mocker && !(s.flags.noFamily && (k === 'mom' || k === 'dad'))).map(k => `<div class="member pending click" data-npc="${k}"><div class="m-icon">${FACE(k, NPCS[k].icon, 'face-s')}</div><div class="m-main"><div>${NPCS[k].name}</div><div class="m-sub">Believes you · coming to meet you the night before the end</div></div></div>`).join('');
     }
     $('team').innerHTML = html;
     $('team-count').textContent = `${1 + s.team.length} ${(1 + s.team.length) == 1 ? 'person' : 'people'}`;
@@ -888,10 +935,12 @@
     const m = e.target.closest('[data-uid]'); if (m) { A.play('click'); openProfile(+m.dataset.uid); return; }
     const n = e.target.closest('[data-npc]'); if (n) { A.play('click'); openNpcBio(n.dataset.npc); }
   });
+  // 小标签开头的表情符号换成图标
+  const chipPic = h => h.replace(/>(\p{Extended_Pictographic}\uFE0F?)/u, (m, e) => { const g = GX.emo(e, 'xs'); return g === e ? m : `>${g} `; });
   function renderPerks() {
     const s = engine.s;
-    const chips = engine.originCards().map(c => `<span class="chip" style="border:1px solid ${D.ORIGINS.RARITY[c.rarity].color}" title="${esc(c.desc)}">${c.icon}${esc(c.name)}</span>`);
-    SHOP.filter(i => s.perks[i.id] || (i.id === 'body' && s.shopBought.body)).forEach(i => chips.push(`<span class="chip sys">${i.icon}${i.name}</span>`));
+    const chips = engine.originCards().map(c => `<span class="chip" style="border:1px solid ${D.ORIGINS.RARITY[c.rarity].color}" title="${esc(c.desc)}">${GX.emo(c.icon, 'xs')} ${esc(c.name)}</span>`);
+    SHOP.filter(i => s.perks[i.id] || (i.id === 'body' && s.shopBought.body)).forEach(i => chips.push(`<span class="chip sys">${GX.icon('sys', i.id, 'xs') || i.icon} ${i.name}</span>`));
     if (s.fragments) chips.push(`<span class="chip sys">🧩Access Shard ${s.fragments}/3</span>`);
     if (s.ability) { const X = D.ABILITIES[s.ability.id]; chips.push(`<span class="chip sys" style="border-color:${X.color}">${X.icon}${X.name} Lv${s.ability.lv}</span>`); }
     if (engine.coreAny ? engine.coreAny() : s.cores) chips.push(`<span class="chip sys">💎Cores ${engine.coreText ? engine.coreText() : s.cores}</span>`);
@@ -914,7 +963,7 @@
     if (s.phase === 'prep') { const h = engine.finance().home; chips.push(`<span class="chip">${h.type === 'rent' ? '🔑Renting' : h.type === 'estate' ? '🏞️Ancestral home' : '🏠' + (h.type === 'mortgage' ? 'Mortgaged' : 'Owns home')}${s.flags.soldHouse ? ' (sold)' : s.flags.mortgaged ? ' (mortgaged)' : ''}</span>`); }
     if (s.flags.cat) chips.push('<span class="chip">🐱Tuntun</span>');
     if (s.flags.dog) chips.push('<span class="chip">🐕Momo</span>');
-    $('perks').innerHTML = `<div class="chips">${chips.join('') || '<span class="chip">None yet (check the System Shop)</span>'}</div>`;
+    $('perks').innerHTML = `<div class="chips">${chips.map(chipPic).join('') || '<span class="chip">None yet (check the System Shop)</span>'}</div>`;
   }
 
   // ---------------- 剧情 / 房间 ----------------
@@ -924,6 +973,7 @@
     document.querySelectorAll('.center-tabs button').forEach(b => b.classList.toggle('active', b.dataset.ct === t));
     $('room').hidden = t !== 'room'; $('basehub').hidden = t !== 'room'; $('radar').hidden = t !== 'radar'; $('story').hidden = t !== 'story'; $('story-skip').hidden = t !== 'story';
     if (t !== 'radar') window.GameRadar.stop();
+    if ($('scene')) $('scene').hidden = t !== 'story' || !$('scene').dataset.id;
     if (t === 'room') { $('tasks').hidden = true; window.GameRoom.render($('room'), engine); renderBaseHub(); renderFeed(); }
     else if (t === 'radar') { $('tasks').hidden = true; window.GameRadar.render($('radar'), engine, radarAct); renderFeed(); }
     else { render(); scrollStory(); }
@@ -968,7 +1018,7 @@
     const KIND = { win: 'Win', exit: 'Leave', lose: 'Death' };
     const cards = ids.map(k => {
       const E = D.ENDINGS[k]; const r = g[k];
-      return `<div class="gal-card ${r ? 'got' : ''} k-${E.kind}"><div class="gal-ic">${r ? E.icon : '❔'}</div><div class="gal-main"><div class="gal-nm">${r ? esc(E.name) : '???'}<span class="gal-kind">${KIND[E.kind] || ''}</span>${r ? `<span class="gal-best g-${r.best}">${r.best}</span>` : ''}</div><div class="gal-hint">${esc(E.hint || '')}${r && r.n > 1 ? ` · achieved ${r.n} ${(r.n) == 1 ? 'time' : 'times'}` : ''}</div></div></div>`;
+      return `<div class="gal-card ${r ? 'got' : ''} k-${E.kind}">${r && GX.pic('end-' + k) ? `<div class="gal-pic" style="background-image:url(${GX.pic('end-' + k)})"></div>` : `<div class="gal-ic">${r ? E.icon : '❔'}</div>`}<div class="gal-main"><div class="gal-nm">${r ? esc(E.name) : '???'}<span class="gal-kind">${KIND[E.kind] || ''}</span>${r ? `<span class="gal-best g-${r.best}">${r.best}</span>` : ''}</div><div class="gal-hint">${esc(E.hint || '')}${r && r.n > 1 ? ` · achieved ${r.n} ${(r.n) == 1 ? 'time' : 'times'}` : ''}</div></div></div>`;
     }).join('');
     const b = openModal(`<div class="modal-title">📖 Ending Gallery <small>${got}/${ids.length}</small></div><div class="modal-text">Every ending you reach is recorded here (only in this device's browser).</div><div class="gal-grid">${cards}</div><div class="shop-btns"><button class="btn" id="gal-close">${back ? 'Back' : 'Close'}</button></div>`, 'wide');
     b.querySelector('#gal-close').onclick = () => { closeModal(); if (back) back(); };
@@ -985,7 +1035,7 @@
     $('btn-continue').hidden = !ok;
     $('continue-info').textContent = ok ? `Save: ${sv.name} · ${sv.phase === 'prep' ? `Prep day ${sv.day} ` : `Day ${sv.sDay} `}` : '';
     // 第一次玩（没存档、一个结局都没打出来过）：难度默认选「新手」
-    let played = !!sv; try { played = played || !!localStorage.getItem('doomsday_endings_v1'); } catch (e) { /* 忽略 */ }
+    const played = !!sv || !!(window.GameGallery && window.GameGallery.any());
     if (!played && $('player-diff')) $('player-diff').value = 'story';
   }
   function enterGame() {
@@ -1011,7 +1061,7 @@
   function cardHTML(cat, id) {
     const c = O.find(cat.key, id); const R = O.RARITY[c.rarity];
     return `<div class="gcard-face gcard-back"><div class="q">?</div>${cat.name}</div>
-      <div class="gcard-face gcard-front" style="--rc:${R.color}"><span class="cat">${cat.name}</span><span class="rar">${c.rarity}</span><div class="ic">${c.icon}</div><div class="nm">${esc(c.name)}</div><div class="ds">${esc(c.desc)}</div>${O.finLine(cat.key, id) ? `<div class="fin">💰 ${esc(O.finLine(cat.key, id))}</div>` : ''}</div>`;
+      <div class="gcard-face gcard-front" style="--rc:${R.color}"><span class="cat">${cat.name}</span><span class="rar">${c.rarity}</span><div class="ic">${GX.icon('card', id) || c.icon}</div><div class="nm">${esc(c.name)}</div><div class="ds">${esc(c.desc)}</div>${O.finLine(cat.key, id) ? `<div class="fin">💰 ${esc(O.finLine(cat.key, id))}</div>` : ''}</div>`;
   }
   function renderGacha() {
     $('gacha-cards').innerHTML = O.CATS.map(cat => `<div class="gslot"><div class="gcard" id="gc-${cat.key}"><div class="gcard-inner"><div class="gcard-face gcard-back"><div class="q">?</div>${cat.name}</div></div></div>\n <button class="btn btn-sys" data-re="${cat.key}" hidden>Reroll (${gacha.rerolls})</button></div>`).join('');
@@ -1086,10 +1136,11 @@
   $('btn-sound').onclick = () => { const on = A.toggle(); $('btn-sound').innerHTML = ic(on ? 'sound-on' : 'sound-off'); };
   $('btn-sound').innerHTML = ic(A.enabled ? 'sound-on' : 'sound-off');
   $('btn-menu').innerHTML = ic('hamburger-menu');
-  $('btn-shop').innerHTML = ic('sparkles') + ' System Shop';
+  $('btn-shop').innerHTML = `${ic('sparkles')} <span class="bs-lg">System Shop</span><span class="bs-sm">Shop</span>`;
   // 标题画面：街上游荡的丧尸
   (function titleStreet() {
     const el = $('title-street'); if (!el) return;
+    if (GX.pic('title')) { $('title-screen').classList.add('art'); $('title-screen').style.setProperty('--cover', `url(${GX.pic('title')})`); $('gacha-screen').style.setProperty('--cover', `url(${GX.pic('system') || GX.pic('title')})`); return; }
     el.innerHTML = Array.from({ length: 9 }, (_, i) => `<img src="assets/chars/zombie_hold.png" style="top:${8 + (i * 37) % 84}%;animation-duration:${26 + (i * 13) % 20}s;animation-delay:-${(i * 7) % 26}s;width:${34 + (i % 3) * 8}px" alt="">`).join('')
       + '<img class="hero" src="assets/chars/survivor1_machine.png" alt="">';
   })();

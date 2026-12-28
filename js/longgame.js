@@ -242,7 +242,7 @@
           .concat(mk.pool.filter(i => !mk.done[i]).map(i => ({ i, label: goodsText(D.MARKET[i].get), give: D.MARKET[i].give })));
         const opts = rows.map(x => ({ label: x.label, desc: `用 ${goodsText(x.give)} 换`, disabled: !this.mkCan(x.give), reason: '不够' }));
         opts.push({ label: '回去了', desc: n ? `今天成交 ${n} 笔` : '' });
-        const i = await this.choose('黑市集市', `旧货运站的月台上摆满了地摊。没有人收钱——这里认的是烟酒、金条、子弹和晶核。\n\n你手里：🍚${this.foodTotal()} · 💧${this.waterTotal()} · 💎${s.cores || 0} · 🚬${this.count('cigarette')} · 🪙${this.count('gold')}`, opts, '⚖️');
+        const i = await this.choose('黑市集市', `旧货运站的月台上摆满了地摊。没有人收钱——这里认的是烟酒、金条、子弹和晶核。\n\n你手里：🍚${this.foodTotal()} · 💧${this.waterTotal()} · 💎${s.cores || 0} · 🚬${this.count('cigarette')} · 🪙${this.count('gold')}`, opts, '⚖️', '_market');
         if (i < 0 || i >= rows.length || opts[i].disabled) break;
         const x = rows[i]; this.mkGive(x.give);
         if (x.r) { mk.done['r_' + x.r.id] = 1; x.r.run(s, this); }
@@ -299,7 +299,7 @@
         opts.push({ label: `${a.icon} 请${a.name}今晚派人来守夜`, desc: '今晚防御 +18', k: a.id, t: 'help', disabled: !!s.today.allyHelp, reason: '今晚已经有人来了' });
       });
       opts.push({ label: '算了', desc: '不消耗行动' });
-      const i = await this.choose('联络盟友', '对讲机里沙沙响了一阵，有人回话了。', opts, '🤝');
+      const i = await this.choose('联络盟友', '对讲机里沙沙响了一阵，有人回话了。', opts, '🤝', '_radio');
       const o = opts[i]; if (!o || !o.k || o.disabled) return false;
       const A = D.ALLIES[o.k]; s.allies[o.k].cd = s.sDay + 5;
       if (o.t === 'gift') {
@@ -321,7 +321,7 @@
     },
     async doSail() {
       const s = this.s;
-      const i = await this.choose('扬帆出海', `${s.team.length ? `带上 ${s.team.length} 位同伴，` : ''}离开这座城，去海图上那座小岛。\n\n这会直接进入结局。`, [{ label: '⛵ 出发', desc: '结局：远方的岛' }, { label: '再等等', desc: '' }], '⛵');
+      const i = await this.choose('扬帆出海', `${s.team.length ? `带上 ${s.team.length} 位同伴，` : ''}离开这座城，去海图上那座小岛。\n\n这会直接进入结局。`, [{ label: '⛵ 出发', desc: '结局：远方的岛' }, { label: '再等等', desc: '' }], '⛵', '_sail');
       if (i !== 0) return false;
       this.take('diesel', 8);
       await this.finish('island');
@@ -481,7 +481,7 @@
     const s = this.s; s.sDay = LAST;
     const L = this.endingOptions();
     if (L.length === 1) return this.finish(L[0]);
-    const i = await this.choose('第一百天', `${s.lastWin === false ? '天亮了。防线破了，但你们活了下来。尸王拖着伤退回了城北。' : '天亮了。尸王倒在了你们的墙下。'}\n\n远处传来螺旋桨的声音——最后一班撤离来了。\n\n但你知道，自己还有别的路可以走。`, L.map(id => ({ label: `${D.ENDINGS[id].icon} ${PICK[id] || D.ENDINGS[id].name}`, desc: `结局：${D.ENDINGS[id].name}` })), '🌅');
+    const i = await this.choose('第一百天', `${s.lastWin === false ? '天亮了。防线破了，但你们活了下来。尸王拖着伤退回了城北。' : '天亮了。尸王倒在了你们的墙下。'}\n\n远处传来螺旋桨的声音——最后一班撤离来了。\n\n但你知道，自己还有别的路可以走。`, L.map(id => ({ label: `${D.ENDINGS[id].icon} ${PICK[id] || D.ENDINGS[id].name}`, desc: `结局：${D.ENDINGS[id].name}` })), '🌅', '_last');
     return this.finish(L[i >= 0 && i < L.length ? i : 0]);
   };
   // 评级只有这一套标准（羁绊分、难度倍率加完以后也用它重算）
@@ -507,8 +507,11 @@
   };
 
   // 结局图鉴：跨存档记录（浏览器本地）
-  const GKEY = 'doomsday_endings_v1';
+  // ?slot=xxx 的测试存档位用自己的图鉴，不碰玩家的
+  let GKEY = 'doomsday_endings_v1';
+  try { const sl = new URLSearchParams(root.location.search).get('slot'); if (sl) GKEY += '_' + sl.replace(/\W/g, ''); } catch (e) { /* 没有网址（跑模拟时） */ }
   const Gallery = {
+    any() { return Object.keys(Gallery.read()).length > 0; },
     read() { try { return JSON.parse(root.localStorage.getItem(GKEY) || '{}') || {}; } catch (e) { return {}; } },
     record(id, grade) {
       const g = Gallery.read(); const old = g[id]; const rank = x => 'DCBAS'.indexOf(x);

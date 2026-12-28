@@ -6,6 +6,10 @@
   const A = window.GameAudio;
   const GI = window.GameIcons;
   const ic = (n, cls) => GI.svg(n, cls);
+  // 画好的图标（没有图时退回单色图标 / 表情符号）
+  const GX = window.GameGfx || { icon: () => '', emo: e => e || '', lead: t => esc(t), act: () => '', thumb: () => '', pic: () => null, banner: () => '', sceneFor: () => null, picFor: () => null };
+  if (GX.start) GX.start();   // 页面上的表情符号从这里开始自动换成画好的图标
+  const itemIc = (id, cls) => GX.icon('item', id, cls) || ic(ITEMS[id].gi);
   const ACT_GI = { shop_gold: 'gold-bar', collect: 'tied-scroll', mortgage: 'bank', unrent: 'door', work: 'notebook', resign: 'hand-bag', credit: 'money-stack', loan: 'money-stack', bank: 'bank', stock: 'dice-six-faces-four', sellcar: 'city-car', sellhouse: 'house',
     shop_market: 'shopping-cart', shop_pharmacy: 'first-aid-kit', shop_hardware: 'hammer-nails', shop_outdoor: 'backpack', shop_wholesale: 'truck', shop_online: 'cardboard-box-closed', shop_military: 'kevlar-vest', shop_farm: 'chicken', shop_digital: 'delivery-drone', truck: 'truck',
     up_door: 'padlock', up_storeroom: 'wooden-crate', up_blastdoor: 'shield-reflect', buycar: 'city-car', up_sandbag: 'brick-wall', up_holes: 'crosshair', up_searchlight: 'flashlight', up_efence: 'electric', up_turret: 'crossbow', up_bars: 'shield', up_camera: 'radio-tower', up_shelves: 'wooden-crate', up_tank: 'water-gallon', fort_board: 'planks', fort_steel: 'metal-plate', move_villa: 'family-house', move_bunker: 'biohazard', move_farmhouse: 'house', move_factory: 'toolbox', move_boat: 'water-tank', move_tower: 'radio-tower',
@@ -14,7 +18,7 @@
   const SHOP_GI = { gift: 'cardboard-box-closed', credit: 'money-stack', talk: 'conversation', timecard: 'hourglass', body: 'muscle-up', lottery: 'dice-six-faces-four', combat: 'fist', radar: 'radar-sweep', heal: 'heart-plus', signin: 'calendar', space: 'portal', barrier: 'shield', truth: 'brain',
     ration: 'meal', aqua: 'water-bottle', ammopack: 'bullets', box: 'gift-trap', repair: 'hammer-nails', stealth: 'ghost', scavenger: 'eye-target', leader: 'crown', space2: 'portal', freeze: 'ice-cube', spring: 'well', radar3: 'satellite-communication', appraise: 'magnifying-glass', forecast: 'sun-cloud', mind: 'brain', puppet: 'heart-key' };
   const CAT_COLOR = { food: '#f0a04b', water: '#4fb3ff', med: '#ff6b8b', weapon: '#c9d0da', tool: '#ffd36a', build: '#c99062', energy: '#f2e35c', misc: '#9ad07a' };
-  document.querySelectorAll('[data-gi]').forEach(el => { el.innerHTML = ic(el.dataset.gi); });
+  document.querySelectorAll('[data-gi]').forEach(el => { el.innerHTML = GX.icon(el.dataset.pc || 'act', el.dataset.pk || '', 'xs') || ic(el.dataset.gi); });
   const $ = id => document.getElementById(id);
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fmt = n => '¥' + Math.round(n).toLocaleString('en-US');
@@ -68,6 +72,24 @@
     });
   }
   story.addEventListener('click', () => { fast = true; });
+  // 过夜时的小事折叠成一行，点开才看：一晚上能刷二十多行，会把重要的消息冲走
+  const FOLD_NAME = { work: '白天各人的活', night: '夜里的小事', morning: '早上的小事' };
+  let foldEl = null, foldKey = '';
+  function foldLine(t, key) {
+    const seg = key.split(':')[1];
+    if (!foldEl || foldKey !== key || !foldEl.isConnected) {
+      foldEl = document.createElement('details'); foldEl.className = 'l-fold'; foldKey = key;
+      foldEl.innerHTML = '<summary><b></b><span></span></summary>'; foldEl._n = 0; foldEl._ic = [];
+      story.appendChild(foldEl);
+      while (story.children.length > 220) story.removeChild(story.firstChild);
+    }
+    const p = document.createElement('p'); p.className = 'l-dim'; p.textContent = t; foldEl.appendChild(p);
+    const m = /^\p{Extended_Pictographic}\uFE0F?/u.exec(t); if (m && foldEl._ic.indexOf(m[0]) < 0 && foldEl._ic.length < 7) foldEl._ic.push(m[0]);
+    foldEl._n++;
+    foldEl.querySelector('b').textContent = `${FOLD_NAME[seg]} · ${foldEl._n} 件`;
+    foldEl.querySelector('summary span').textContent = foldEl._ic.join(' ');
+    scrollStory();
+  }
 
   function markMobileStory() {
     if (!isMobile()) return;
@@ -105,7 +127,9 @@
   }
   function openModal(html, cls) {
     const m = $('modal'), b = $('modal-box');
+    closePop();
     b.className = 'modal-box' + (cls ? ' ' + cls : '');
+    b.onclick = null;   // 弹窗盒子是同一个元素，上一个弹窗的点击处理要清掉
     b.innerHTML = html; m.hidden = false; b.scrollTop = 0;
     addCloseX(b, b.querySelector('[id$="-close"], #shop-cancel, [data-it="close"]'));
     return b;
@@ -121,16 +145,21 @@
     const s = engine.s; const t = o.title || ''; if (!s || !t) return null;
     const L = (s.team || []).concat(s.reserve || []).filter(m => m.name && m.name.length >= 2 && PORT.has(m));
     Object.keys(NPCS).forEach(k => { if (PORT.has(k)) L.push({ key: k, name: NPCS[k].name }); });
-    const x = String(o.text || '').replace(/^[\s「“]+/, '');
-    return L.sort((a, b) => b.name.length - a.name.length).find(m => t.indexOf(m.name) === 0 || x.indexOf(m.name) === 0) || null;   // 标题或正文以 TA 的名字开头
+    if (o.who && PORT.has(o.who)) return typeof o.who === 'object' ? { key: PORT.keyOf(o.who), name: o.who.name || (NPCS[o.who.id] || {}).name } : { key: o.who, name: (NPCS[o.who] || {}).name || '' };
+    const bare = z => String(z).replace(/^[^\p{L}\p{N}]+/u, '');      // 去掉开头的图标和引号
+    const x = bare(o.text || ''), h = bare(t);
+    return L.sort((a, b) => b.name.length - a.name.length).find(m => h.indexOf(m.name) === 0 || x.indexOf(m.name) === 0) || L.find(m => t.indexOf(m.name) >= 0) || null;   // 标题或正文以 TA 的名字开头，或者标题里提到 TA
   }
   const CANCEL_RE = /^(算了|不去了|返回|取消|Never mind|Forget it|Back|Cancel)/; // i18n-ok
   function showChoice(o) {
     return new Promise(res => {
-      const btns = o.options.map((op, i) => `<button class="choice" data-i="${i}" ${op.disabled ? 'disabled' : ''}>${esc(op.label)}${op.desc || op.reason ? `<small>${op.desc ? esc(op.desc) : ''}${op.disabled && op.reason ? ` <span class="why">（${esc(op.reason)}）</span>` : ''}</small>` : ''}</button>`).join('');
+      const btns = o.options.map((op, i) => `<button class="choice ${op.pic && GX.pic(op.pic) ? 'has-th' : ''}" data-i="${i}" ${op.disabled ? 'disabled' : ''}>${op.pic ? GX.thumb(op.pic, 'ch-th') : ''}${esc(op.label)}${op.desc || op.reason ? `<small>${op.desc ? esc(op.desc) : ''}${op.disabled && op.reason ? ` <span class="why">（${esc(op.reason)}）</span>` : ''}</small>` : ''}</button>`).join('');
       const sp = speakerOf(o);
-      const face = sp ? `<div class="talk-face">${FACE(sp, '', 'face-l')}<b>${esc(sp.name)}</b></div>` : '';
-      const b = openModal(`<div class="modal-title">${o.icon ? `<span>${o.icon}</span>` : ''}${esc(o.title || '')}</div>${face ? `<div class="talk">${face}<div class="talk-body">` : ''}${o.text ? `<div class="modal-text">${esc(o.text)}</div>` : ''}${face ? '</div></div>' : ''}${btns}`);
+      // 和势力打交道：标题里有势力的名字，就显示他们的头领
+      const fid = !sp && Object.keys(D.FACTIONS).find(k => String(o.title || '').indexOf(D.FACTIONS[k].name) >= 0 && PORT.faction && PORT.faction(k));
+      const face = sp ? `<div class="talk-face">${FACE(sp, '', 'face-l')}<b>${esc(sp.name)}</b></div>` : fid ? `<div class="talk-face">${FACE(PORT.faction(fid), '', 'face-l')}<b>${esc(D.FACTIONS[fid].leader || '')}</b></div>` : '';
+      const pid = GX.picFor(o);
+      const b = openModal(`${pid ? GX.banner(pid, 'top') : ''}<div class="modal-title">${o.icon && !pid && String(o.title || '').indexOf(o.icon) !== 0 ? `<span class="mt-ic">${GX.emo(o.icon)}</span>` : ''}${esc(o.title || '')}</div>${face ? `<div class="talk">${face}<div class="talk-body">` : ''}${o.text ? `<div class="modal-text">${esc(o.text)}</div>` : ''}${face ? '</div></div>' : ''}${btns}`);
       b.querySelectorAll('.choice').forEach(btn => btn.addEventListener('click', () => {
         A.play('click'); closeModal(); fast = false; res(+btn.dataset.i);
       }));
@@ -148,7 +177,7 @@
       const itemOf = id => o.items.find(x => x.id === id);
       const rowHTML = it => {
         const I = ITEMS[it.id];
-        return `<div class="shop-row" data-id="${it.id}"><div class="ic" style="color:${CAT_COLOR[I.cat]}">${ic(I.gi)}</div><div class="info"><div class="nm">${esc(I.name)} <span class="pr">${fmt(it.price)}/${I.unit}</span> <span class="ds">· ${I.fresh ? '不占仓库' : `${I.space} 格`}${it.max < 99 ? ` · 限购 ${it.max}` : ''}${engine.count(it.id) ? ` · 已有 ${engine.count(it.id)}` : ''}</span></div><div class="ds">${esc(I.desc)}</div></div><div class="stepper"><button data-d="-1">−</button><span>0</span><button data-d="1">＋</button></div></div>`;
+        return `<div class="shop-row" data-id="${it.id}"><div class="ic" style="color:${CAT_COLOR[I.cat]}">${itemIc(it.id)}</div><div class="info"><div class="nm">${esc(I.name)} <span class="pr">${fmt(it.price)}/${I.unit}</span> <span class="ds">· ${I.fresh ? '不占仓库' : `${I.space} 格`}${it.max < 99 ? ` · 限购 ${it.max}` : ''}${engine.count(it.id) ? ` · 已有 ${engine.count(it.id)}` : ''}</span></div><div class="ds">${esc(I.desc)}</div></div><div class="stepper"><button data-d="-1">−</button><span>0</span><button data-d="1">＋</button></div></div>`;
       };
       // 这家店卖的大类
       const classes = (D.SUPPLY || []).map(c => Object.assign({}, c, { have: c.items.map(itemOf).filter(Boolean) })).filter(c => c.have.length);
@@ -158,7 +187,7 @@
         const v = c.have.map(it => { const I = ITEMS[it.id]; const n = c.per ? (I[c.per] || 0) : 1; return n ? it.price / n : Infinity; });
         return Math.min.apply(null, v);
       };
-      const clsHTML = c => `<div class="sup-row" data-cls="${c.id}"><div class="sup-ic">${c.icon}</div><div class="info"><div class="nm">${esc(c.name)} <span class="pr">约 ${fmt(Math.round(unitCost(c)))}/${c.per === 'food' ? '份口粮' : c.per === 'water' ? '份水' : '件'}</span></div><div class="ds">${esc(c.tip)}</div><div class="sup-got" data-got="${c.id}"></div></div><div class="sup-btns"><button class="btn btn-sm" data-cd="-10">−10 格</button><button class="btn btn-sm" data-cd="10">＋10 格</button><button class="btn btn-sm" data-cd="max">买满</button><button class="btn btn-sm sup-more" data-more="${c.id}">明细 ▾</button></div></div><div class="sup-detail" data-detail="${c.id}" hidden>${c.have.map(rowHTML).join('')}</div>`;
+      const clsHTML = c => `<div class="sup-row" data-cls="${c.id}"><div class="sup-ic">${itemIc(c.have[0].id)}</div><div class="info"><div class="nm">${esc(c.name)} <span class="pr">约 ${fmt(Math.round(unitCost(c)))}/${c.per === 'food' ? '份口粮' : c.per === 'water' ? '份水' : '件'}</span></div><div class="ds">${esc(c.tip)}</div><div class="sup-got" data-got="${c.id}"></div></div><div class="sup-btns"><button class="btn btn-sm" data-cd="-10">−10 格</button><button class="btn btn-sm" data-cd="10">＋10 格</button><button class="btn btn-sm" data-cd="max">买满</button><button class="btn btn-sm sup-more" data-more="${c.id}">明细 ▾</button></div></div><div class="sup-detail" data-detail="${c.id}" hidden>${c.have.map(rowHTML).join('')}</div>`;
       const head = o.online
         ? `送达：第 ${o.eta} 天${o.eta > 5 ? '（末日之后！）' : ''}${o.day >= 3 ? ' · 物流紧张，可能延误' : ''} · 仓库可下单 ${o.carry} 格${o.reserved ? `（已有 ${o.reserved} 格在路上）` : ''}`
         : `本次最多搬运 ${o.carry} 格 · 仓库剩余 ${o.free} 格${o.reserved ? `（路上的快递还要占 ${o.reserved} 格，记得留位置，不然到货时放不下）` : ''}`;
@@ -167,7 +196,7 @@
         : o.online && o.carry <= 0
           ? `<div class="modal-text bad">⚠️ 现在下不了单：之前网购的货还在路上，要占 ${o.reserved} 格，仓库得给它们留着位置（空位 ${o.free} 格，已经全被占了）。等快递送到，或者先扩大仓库再来。</div>` : '';
       const body = (classes.length ? `<div class="shop-sec">按类囤货</div>${classes.map(clsHTML).join('')}` : '') + (others.length ? `${classes.length ? '<div class="shop-sec">其他商品</div>' : ''}${others.map(rowHTML).join('')}` : '');
-      const b = openModal(`<div class="modal-title">${st.icon} ${esc(st.name)}</div><div class="modal-text">${esc(head)}</div>${full}<div class="shop-list">${body}</div><div class="shop-foot"><div class="shop-sum" id="shop-sum"></div><div class="shop-btns"><button class="btn" id="shop-cancel">不买了</button><button class="btn btn-primary" id="shop-ok">结账（耗时 ${st.slots} 小时）</button></div></div>`, 'wide');
+      const b = openModal(`${GX.banner('store:' + o.storeId, 'top') || GX.banner('store:online', 'top')}<div class="modal-title">${esc(st.name)}</div><div class="modal-text">${esc(head)}</div>${full}<div class="shop-list">${body}</div><div class="shop-foot"><div class="shop-sum" id="shop-sum"></div><div class="shop-btns"><button class="btn" id="shop-cancel">不买了</button><button class="btn btn-primary" id="shop-ok">结账（耗时 ${st.slots} 小时）</button></div></div>`, 'wide');
       const calc = () => {
         let total = 0, space = 0, stored = 0;
         for (const k in cart) { const it = itemOf(k); total += it.price * cart[k]; space += ITEMS[k].space * cart[k]; if (!ITEMS[k].fresh) stored += ITEMS[k].space * cart[k]; }
@@ -209,14 +238,14 @@
           row.querySelector('[data-cd="max"]').disabled = !any;
         });
       };
-      b.addEventListener('click', e => {
+      b.onclick = e => {   // 不能用 addEventListener：每进一次商店会多挂一份，「明细」点一下等于点两下
         const st1 = e.target.closest('.stepper button');
         if (st1) { const id = st1.closest('.shop-row').dataset.id; const d = +st1.dataset.d; if (d > 0 && !canAdd(id)) return; cart[id] = Math.max(0, (cart[id] || 0) + d); if (!cart[id]) delete cart[id]; A.play('click'); render(); return; }
         const cd = e.target.closest('[data-cd]');
         if (cd) { const cid = cd.closest('[data-cls]').dataset.cls; const v = cd.dataset.cd; if (v === 'max') addClass(cid, 9999); else if (+v > 0) addClass(cid, +v); else removeClass(cid, -v); A.play('click'); render(); return; }
         const more = e.target.closest('[data-more]');
         if (more) { const d = b.querySelector(`[data-detail="${more.dataset.more}"]`); d.hidden = !d.hidden; more.textContent = d.hidden ? '明细 ▾' : '收起 ▴'; A.play('click'); }
-      });
+      };
       $('shop-cancel').onclick = () => { closeModal(); res(null); };
       $('shop-ok').onclick = () => { closeModal(); fast = false; res(cart); };
       render();
@@ -228,6 +257,7 @@
     return new Promise(res => {
       const box = $('cinematic'), txt = $('cine-text'), ok = $('cine-ok');
       box.hidden = false; txt.innerHTML = ''; ok.hidden = true;
+      if (GX.pic('outbreak')) box.style.setProperty('--cine', `url(${GX.pic('outbreak')})`);
       let i = 0;
       const next = () => {
         if (i >= lines.length) { ok.hidden = false; return; }
@@ -249,7 +279,7 @@
     return new Promise(res => {
       const st = r.stats; const sc = r.score;
       const rows = sc.parts.map(p => `<tr><td>${esc(p[0])}：${esc(p[1])}</td><td>+${p[2]}</td></tr>`).join('');
-      const b = openModal(`<div class="ending"><div class="e-icon">${r.ending.icon}</div><div class="e-name">结局 · ${esc(r.ending.name)}</div><div class="e-text">${esc(r.text)}</div>${r.ending.kind === 'lose' && engine.review ? (L => L.length ? `<div class="e-review"><b>📋 这一局是怎么输的</b>${L.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : '')(engine.review(r.id)) : ''}${engine.epilogue ? `<div class="e-epi"><b>尾声</b>${engine.epilogue().map(x => `<div>${esc(x)}</div>`).join('')}</div>` : ''}
+      const b = openModal(`<div class="ending">${GX.banner('end-' + r.id, 'top tall') || `<div class="e-icon">${r.ending.icon}</div>`}<div class="e-name">结局 · ${esc(r.ending.name)}</div><div class="e-text">${esc(r.text)}</div>${r.ending.kind === 'lose' && engine.review ? (L => L.length ? `<div class="e-review"><b>📋 这一局是怎么输的</b>${L.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : '')(engine.review(r.id)) : ''}${engine.epilogue ? `<div class="e-epi"><b>尾声</b>${engine.epilogue().map(x => `<div>${esc(x)}</div>`).join('')}</div>` : ''}
         <div class="grade ${sc.grade}">${sc.grade}</div><div style="color:var(--dim)">总评分 ${sc.total}</div>
         <table class="stats-table">${rows}
           <tr><td>击杀丧尸</td><td>${st.kills}</td></tr><tr><td>外出搜刮</td><td>${st.scavs} 次</td></tr>
@@ -268,7 +298,7 @@
   function shopRow(it, deal) {
     const s = engine.s; const why = engine.shopState(it); const n = s.shopBought[it.id] || 0; const pr = engine.shopPrice(it);
     const cnt = it.limit >= 99 ? (n ? ` <span class="ds">· 已兑换 ${n} 次</span>` : '') : it.limit > 1 ? ` <span class="ds">· ${n}/${it.limit}</span>` : '';
-    return `<div class="shop-row ${deal ? 'deal' : ''}"><div class="ic sysic">${ic(SHOP_GI[it.id] || 'sparkles')}</div><div class="info"><div class="nm">${esc(it.name)} <span class="pr">${pr} 积分</span>${deal ? ` <s class="ds">${it.price}</s> <span class="tag-deal">今日 7 折</span>` : ''}${cnt}</div><div class="ds">${esc(it.desc)}</div></div><button class="btn btn-sys btn-sm" data-id="${it.id}" ${why ? 'disabled' : ''}>${why ? esc(why) : '兑换'}</button></div>`;
+    return `<div class="shop-row ${deal ? 'deal' : ''}"><div class="ic sysic">${GX.icon('sys', it.id) || ic(SHOP_GI[it.id] || 'sparkles')}</div><div class="info"><div class="nm">${esc(it.name)} <span class="pr">${pr} 积分</span>${deal ? ` <s class="ds">${it.price}</s> <span class="tag-deal">今日 7 折</span>` : ''}${cnt}</div><div class="ds">${esc(it.desc)}</div></div><button class="btn btn-sys btn-sm" data-id="${it.id}" ${why ? 'disabled' : ''}>${why ? esc(why) : '兑换'}</button></div>`;
   }
   function coreTab() {
     const s = engine.s; const cur = s.ability; const AB = D.ABILITIES; const CT = D.CORE_TIERS;
@@ -337,8 +367,8 @@
   }
   function openSelf() {
     const s = engine.s; const cards = engine.originCards(); const ab = s.ability ? D.ABILITIES[s.ability.id] : null;
-    openModal(`<div class="pf"><div class="pf-head"><div class="pf-ic">🧑</div><div class="pf-hd"><div class="pf-name">${esc(s.name)}<span class="pf-tag">宿主</span></div><div class="pf-sub">战力 ${engine.playerBase()} · 健康 ${Math.max(0, s.hp)}/${s.hpMax} · 体力 ${s.stamina}/${s.staminaMax}</div></div></div>
-      <div class="pf-bio">${cards.map(c => `<p>${c.icon} <b>${esc(c.name)}</b>（${c.rarity}）：${esc(c.desc)}</p>`).join('')}
+    openModal(`<div class="pf"><div class="pf-head"><div class="pf-ic ${PORT.has('player') ? 'has-face' : ''}">${FACE('player', '🧑', 'face-m')}</div><div class="pf-hd"><div class="pf-name">${esc(s.name)}<span class="pf-tag">宿主</span></div><div class="pf-sub">战力 ${engine.playerBase()} · 健康 ${Math.max(0, s.hp)}/${s.hpMax} · 体力 ${s.stamina}/${s.staminaMax}</div></div></div>
+      <div class="pf-bio">${cards.map(c => `<p>${GX.emo(c.icon, 'xs')} <b>${esc(c.name)}</b>（${c.rarity}）：${esc(c.desc)}</p>`).join('')}
       <p>${ab ? `${ab.icon} 异能：<b>${ab.name} Lv${s.ability.lv}</b>——${esc(ab.desc[s.ability.lv - 1])}` : '💎 还没有觉醒异能。'}　晶核 ${s.cores || 0} 颗。</p>
       ${s.phase === 'survival' && engine.karmaName ? `<p>${(s.karma || 0) >= 0 ? '☯️' : '🩸'} 善恶值 <b>${s.karma || 0}</b>（${engine.karmaName()}）。救人、分粮会涨；抢劫、买卖人口、见死不救会掉。跌破 -30，你会走上「末世暴君」的路。</p>` : ''}
       <p class="locked">五天前，你还是一个普通的打工人。然后系统找上了你。</p></div>
@@ -428,7 +458,11 @@
 
   // ---------------- io 接口 ----------------
   const io = {
-    log(t, c) { markMobileStory(); pushFeed(t, c); return enqueue(() => typeLine(t, c)); },
+    log(t, c) {
+      markMobileStory(); pushFeed(t, c);
+      const k = engine && engine._fold && c === 'dim' && /^\p{Extended_Pictographic}/u.test(t) ? `${engine._fold === 'morning' ? engine.s.sDay - 1 : engine.s.sDay}:${engine._fold}` : null;
+      return enqueue(() => (k ? foldLine(t, k) : typeLine(t, c)));
+    },
     system(t) { return enqueue(() => showSystem(t)); },
     choose(o) { return enqueue(() => showChoice(o)); },
     shop(o) { return enqueue(() => showShop(o)); },
@@ -505,14 +539,14 @@
     document.body.dataset.phase = s.phase;
   }
 
-  const collapsed = {};
+  const collapsed = { home: true, train: true };      // 准备期有五十多个行动：改房子、锻炼先收起来，标题上写着有几项
   function renderActions() {
     const groups = engine.listActions();
     const busy = engine.busy;
     $('action-hint').textContent = engine.s.phase === 'survival' ? `行动点 ${engine.s.ap}` : '';
     const s0 = engine.s; const canRoutine = s0.phase === 'survival' || (engine.signinState && engine.signinState().can);
-    $('actions').innerHTML = (canRoutine && engine.dailyRoutine ? `<button class="routine" id="btn-routine" ${busy ? 'disabled' : ''}>☀️ 一键日常<small>${s0.phase === 'survival' ? '签到、和每个人谈心、房间里的日常小事、感化囚犯' : '每日签到'}——不花行动点</small></button>` : '') + groups.map(g => `<div class="act-group ${collapsed[g.id] ? 'collapsed' : ''}" data-g="${g.id}"><div class="act-group-head">${esc(g.name)}</div><div class="act-list">${g.actions.map(a =>
-      `<button class="act" data-id="${a.id}" ${a.enabled && !busy ? '' : 'disabled'}><div class="act-name"><span class="act-ic">${ACT_GI[a.id] ? ic(ACT_GI[a.id]) : (a.icon || '')}</span><span class="act-title">${esc(a.name)}</span><span class="act-cost">${esc(a.cost)}</span></div><div class="act-desc">${esc(a.desc || '')}</div>${a.reason && a.reason !== 'hidden' ? `<div class="act-reason">${esc(a.reason)}</div>` : ''}</button>`).join('')}</div></div>`).join('');
+    $('actions').innerHTML = (canRoutine && engine.dailyRoutine ? `<button class="routine" id="btn-routine" ${busy ? 'disabled' : ''}>☀️ 一键日常<small>${s0.phase === 'survival' ? '签到、和每个人谈心、房间里的日常小事、感化囚犯' : '每日签到'}——不花行动点</small></button>` : '') + groups.map(g => `<div class="act-group ${collapsed[g.id] ? 'collapsed' : ''}" data-g="${g.id}"><div class="act-group-head"><span>${GX.lead(g.name)}</span><em>${g.actions.length}</em></div><div class="act-list">${g.actions.map(a =>
+      `<button class="act" data-id="${a.id}" ${a.enabled && !busy ? '' : 'disabled'}><div class="act-name"><span class="act-ic">${GX.act(a.id) || (ACT_GI[a.id] ? ic(ACT_GI[a.id]) : GX.emo(a.icon))}</span><span class="act-title">${esc(a.name)}</span><span class="act-cost">${esc(a.cost)}</span></div><div class="act-desc">${esc(a.desc || '')}</div>${a.reason && a.reason !== 'hidden' ? `<div class="act-reason">${esc(a.reason)}</div>` : ''}</button>`).join('')}</div></div>`).join('');
   }
   $('actions').addEventListener('click', e => {
     const head = e.target.closest('.act-group-head');
@@ -532,18 +566,29 @@
     render();
   });
 
+  // 剧情区上方的场景图：跟着阶段、天灾、幕数走；夜里换成夜景
+  function renderScene() {
+    const el = $('scene'); if (!el) return; const s = engine.s;
+    const id = GX.sceneFor(s, engine); const u = id && GX.pic(id);
+    el.hidden = !u || centerTab !== 'story'; if (!u) return;
+    if (el.dataset.id !== id) { el.dataset.id = id; el.style.backgroundImage = `url(${u})`; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
+    const act = s.phase === 'survival' && engine.actNum && D.ACTS ? D.ACTS[engine.actNum() - 1] : null;
+    const dis = s.phase === 'survival' && engine.disaster && engine.disaster();
+    const cap = s.phase === 'prep' ? `末日前 ${Math.max(0, CONFIG.prepDays - s.day + 1)} 天` : s.phase === 'survival' ? `末日第 ${s.sDay} 天${act ? ` · ${act.name}` : ''}${dis ? ` · ${D.DISASTERS[dis].name}` : ''}` : '';
+    el.innerHTML = `<span class="sc-cap">${esc(cap)}</span><span class="sc-sub">${esc(SHELTERS[s.shelter.id].name)}</span>`;
+  }
   function renderTasks() {
     const s = engine.s;
     let html = '';
     if (s.phase === 'prep' && s.tasks.length) {
       html = `<div class="tasks-title">【系统任务 · 第 ${s.day} 天】</div>` + s.tasks.map(t => `<div class="task ${t.done ? 'done' : ''}"><span>◆ ${esc(t.text)}</span><span class="rw">${t.reward} 分</span></div>`).join('');
     } else if (s.phase === 'survival' && s.sTask) {
-      html = `<div class="tasks-title">【系统任务】</div><div class="task"><span>◆ ${esc(s.sTask.text)}（截止第 ${s.sTask.deadline} 天）</span><span class="rw">${s.sTask.reward} 分</span></div>`;
+      html = `<div class="tk-col"><div class="tasks-title">【系统任务】</div><div class="task"><span>◆ ${esc(s.sTask.text)}（截止第 ${s.sTask.deadline} 天）</span><span class="rw">${s.sTask.reward} 分</span></div></div>`;
     }
     const DG = engine.dangers ? engine.dangers() : [];
     if (DG.length) html = `<div class="danger-box">${DG.map(d => `<div class="danger"><b>⚠️ ${esc(d.t)}</b><small>${esc(d.fix)}</small></div>`).join('')}</div>` + html;
     if (s.phase === 'survival' && engine.goalState) {
-      const G = engine.goalState(); if (G.length) html += `<div class="tasks-title">【第 ${engine.actNum()} 幕目标】</div>` + G.map(g => `<div class="task ${g.done ? 'done' : ''}"><span>${g.done ? '✓' : '◆'} ${esc(g.t)}</span></div>`).join('');
+      const G = engine.goalState(); if (G.length) html += `<div class="tk-col"><div class="tasks-title">【第 ${engine.actNum()} 幕目标】</div>` + G.map(g => `<div class="task ${g.done ? 'done' : ''}"><span>${g.done ? '✓' : '◆'} ${esc(g.t)}</span></div>`).join('') + '</div>';
     }
     if (s.phase === 'survival') {
       const p = engine.defenseParts();
@@ -562,6 +607,7 @@
     $('tasks').innerHTML = html;
     $('tasks').classList.toggle('collapsed', !tasksOpen);
     $('tasks').hidden = !html || centerTab !== 'story';
+    renderScene();
   }
   let tasksOpen = false;
   try { tasksOpen = localStorage.getItem('doomsday_tasks_open') === '1'; } catch (e) { tasksOpen = false; }
@@ -575,7 +621,7 @@
   // ---------------- 仓库管理 ----------------
   let invCat = 'all', invSort = 'cat';
   const SORT_NAME = { cat: '按分类', count: '按数量', space: '按占地', dur: '按耐久' };
-  const fmtDays = d => (d === Infinity ? '∞' : d);
+  const lastDays = d => (d === Infinity ? '自给自足' : `够 ${d} 天`);
   function minDur(k) { if (!D.DURABLE || !D.DURABLE[k] || !engine.durArr) return null; const a = engine.durArr(k); return a.length ? a[a.length - 1] : null; }
   function durCls(d) { return d >= 50 ? 'ok' : d >= 20 ? 'mid' : 'low'; }
   function renderInventory() {
@@ -586,17 +632,17 @@
     const surv = s.phase === 'survival' && engine.supplyOverview;
     if (surv) {
       const o = engine.supplyOverview();
-      const flow = (inc, need) => `<small class="flow">+${Math.round(inc * 10) / 10} / -${Math.round(need * 10) / 10} 每天</small>`;
-      $('supply-summary').innerHTML = `<div class="sup ${o.foodDays < 4 ? 'warn' : ''}">🍞 食物<b>${o.food}</b>够 ${fmtDays(o.foodDays)} 天${flow(o.foodIn, o.foodNeed)}${o.fresh ? `<small class="flow">其中新鲜 ${o.fresh}</small>` : ''}</div>`
-        + `<div class="sup ${o.waterDays < 4 ? 'warn' : ''}">💧 饮水<b>${o.water}</b>够 ${fmtDays(o.waterDays)} 天${flow(o.waterIn, o.waterNeed)}</div>`
-        + `<div class="sup ${!o.powerSelf && o.powerDays < 3 ? 'warn' : ''}">⚡ 电力<b>${o.powerSelf ? '自给' : o.powerDays}</b>${o.powerSelf ? '每天够用' : '天'}</div>`
-        + `<div class="sup sm ${o.winter && o.wood < 3 ? 'warn' : ''}">🪵 木炭 <b>${o.wood}</b></div><div class="sup sm ${o.meds < 3 ? 'warn' : ''}">💊 药品 <b>${o.meds}</b></div><div class="sup sm">⚙️ 零件 <b>${o.parts}</b></div>`
+      const flow = (inc, need) => `<small class="flow">+${Math.round(inc * 10) / 10} / -${Math.round(need * 10) / 10}</small>`;
+      $('supply-summary').innerHTML = `<div class="sup ${o.foodDays < 4 ? 'warn' : ''}">${GX.icon('item', 'can', 'xs') || '🍞'} 食物<b>${o.food}</b>${lastDays(o.foodDays)}${flow(o.foodIn, o.foodNeed)}${o.fresh ? `<small class="flow">其中新鲜 ${o.fresh}</small>` : ''}</div>`
+        + `<div class="sup ${o.waterDays < 4 ? 'warn' : ''}">${GX.icon('item', 'water', 'xs') || '💧'} 饮水<b>${o.water}</b>${lastDays(o.waterDays)}${flow(o.waterIn, o.waterNeed)}</div>`
+        + `<div class="sup ${!o.powerSelf && o.powerDays < 3 ? 'warn' : ''}">${GX.icon('item', 'battery', 'xs') || '⚡'} 电力<b>${o.powerSelf ? '自给' : o.powerDays}</b>${o.powerSelf ? '每天够用' : `够 ${o.powerDays} 天`}</div>`
+        + `<div class="sup sm ${o.winter && o.wood < 3 ? 'warn' : ''}">${GX.icon('item', 'firewood', 'xs') || '🪵'} 木炭 <b>${o.wood}</b></div><div class="sup sm ${o.meds < 3 ? 'warn' : ''}">${GX.icon('item', 'coldmed', 'xs') || '💊'} 药品 <b>${o.meds}</b></div><div class="sup sm">${GX.icon('item', 'parts', 'xs') || '⚙️'} 零件 <b>${o.parts}</b></div>`
         + (o.warn.length ? `<div class="sup-warn">⚠️ 快坏了：${esc(o.warn.join('、'))}</div>` : '');
     } else {
       const people = 1 + s.team.length + (s.phase === 'prep' ? Object.keys(s.npcs).filter(k => s.npcs[k].believed && !NPCS[k].mocker).length : 0);
       const food = engine.foodTotal(), water = engine.waterTotal();
       const pw = engine.powerDays(); const solar = Math.min(2, engine.count('solar'));
-      $('supply-summary').innerHTML = `<div class="sup ${food < people * 3 ? 'warn' : ''}">🍞 食物<b>${food}</b>${people} 人够 ${Math.floor(food / people)} 天</div><div class="sup ${water < people * 3 ? 'warn' : ''}">💧 饮水<b>${water}</b>够 ${Math.floor(water / people)} 天</div><div class="sup ${!solar && pw < 3 ? 'warn' : ''}">⚡ 电力<b>${solar ? '☀️' + (pw ? '+' + pw : '') : pw}</b>${solar ? '太阳能' : '天'}</div>`;
+      $('supply-summary').innerHTML = `<div class="sup ${food < people * 3 ? 'warn' : ''}">${GX.icon('item', 'can', 'xs') || '🍞'} 食物<b>${food}</b>${people} 人够 ${Math.floor(food / people)} 天</div><div class="sup ${water < people * 3 ? 'warn' : ''}">${GX.icon('item', 'water', 'xs') || '💧'} 饮水<b>${water}</b>够 ${Math.floor(water / people)} 天</div><div class="sup ${!solar && pw < 3 ? 'warn' : ''}">${GX.icon('item', 'battery', 'xs') || '⚡'} 电力<b>${solar ? '☀️' + (pw ? '+' + pw : '') : pw}</b>${solar ? '太阳能' : `够 ${pw} 天`}</div>`;
     }
     const broken = Object.values(s.broken || {}).reduce((x, y) => x + y, 0);
     const stashOn = engine.stashCap && engine.stashCap();
@@ -609,7 +655,7 @@
     keys.sort(cmp[invSort]);
     $('inventory').innerHTML = keys.length ? keys.map(k => {
       const I = ITEMS[k]; const d = minDur(k); const keep = s.keep && s.keep[k]; const lock = s.lock && s.lock[k];
-      return `<div class="inv-cell ${pendingPops[k] ? 'pop' : ''}" data-item="${k}" style="--cc:${CAT_COLOR[I.cat]}" title="${esc(`${I.name}（${CAT_NAMES[I.cat]}）×${s.inv[k]}，每${I.unit}占 ${I.space} 格\n${I.desc}`)}">${ic(I.gi)}<span class="q">${s.inv[k]}</span>${lock ? '<span class="lk">🔒</span>' : keep ? `<span class="lk kp">保${keep}</span>` : ''}${d != null ? `<span class="dur ${durCls(d)}"><i style="width:${Math.max(4, d)}%"></i></span>` : ''}</div>`;
+      return `<div class="inv-cell ${pendingPops[k] ? 'pop' : ''}" data-item="${k}" style="--cc:${CAT_COLOR[I.cat]}" title="${esc(`${I.name}（${CAT_NAMES[I.cat]}）×${s.inv[k]}，每${I.unit}占 ${I.space} 格\n${I.desc}`)}">${itemIc(k)}<span class="q">${s.inv[k]}</span>${lock ? '<span class="lk">🔒</span>' : keep ? `<span class="lk kp">保${keep}</span>` : ''}${d != null ? `<span class="dur ${durCls(d)}"><i style="width:${Math.max(4, d)}%"></i></span>` : ''}</div>`;
     }).join('') : `<div class="inv-empty">${Object.keys(s.inv).length ? '这一类没有东西。' : '仓库空空如也。<br>五天后，这里的每一格都关乎生死。'}</div>`;
   }
   $('inv-tools').addEventListener('click', e => {
@@ -637,7 +683,7 @@
     const stashOn = engine.stashCap && engine.stashCap();
     const why = engine.repairWhy ? engine.repairWhy() : '';
     const uses = itemUses(id);
-    const html = `<div class="sheet-h"><span class="sh-ic" style="--cc:${CAT_COLOR[I.cat]}">${ic(I.gi)}</span><div><b>${esc(I.name)} ×${have}</b><small>${D.SUPPLY_OF && D.SUPPLY_OF[id] ? esc(D.SUPPLY.find(c => c.id === D.SUPPLY_OF[id]).name) : CAT_NAMES[I.cat]} · 每${I.unit}占 ${I.space} 格${(D.MATERIALS || []).indexOf(id) >= 0 ? ' · 放建材堆放区' : ` · 共 ${have * I.space} 格`}</small></div></div>
+    const html = `<div class="sheet-h"><span class="sh-ic" style="--cc:${CAT_COLOR[I.cat]}">${itemIc(id)}</span><div><b>${esc(I.name)} ×${have}</b><small>${D.SUPPLY_OF && D.SUPPLY_OF[id] ? esc(D.SUPPLY.find(c => c.id === D.SUPPLY_OF[id]).name) : CAT_NAMES[I.cat]} · 每${I.unit}占 ${I.space} 格${(D.MATERIALS || []).indexOf(id) >= 0 ? ' · 放建材堆放区' : ` · 共 ${have * I.space} 格`}</small></div></div>
       <div class="sheet-ds">${esc(I.desc)}</div>
       ${dur ? `<div class="sheet-sec">耐久</div><div class="dur-list">${dur.map((d, i) => `<div class="dur-row"><span>#${i + 1}</span><span class="dur big ${durCls(d)}"><i style="width:${Math.max(3, d)}%"></i></span><b>${Math.round(d)}%</b></div>`).join('')}</div>
         <div class="sheet-tip">低于 50% 效率下降，低于 20% 随时会坏，到 0 就彻底坏了。</div>
@@ -765,7 +811,7 @@
     else if (!why) act = `<button class="btn btn-sm btn-sys" data-build="${k}">建造 ◆${F.ap || 1}</button>${aw ? '' : `<button class="btn btn-sm" data-passign="${k}">👷 派人建</button>`}`;
     else if (!aw) act = `<button class="btn btn-sm btn-sys" data-passign="${k}">👷 派人建</button><small>${esc(why)}</small>`;
     else act = `<button class="btn btn-sm" disabled>${esc(why)}</button>`;
-    return `<div class="fac ${done ? 'built' : pj ? 'proj' : (why && aw) ? 'lock' : 'can'}" data-fk="${k}"><div class="fac-ic">${F.icon}</div><div class="fac-main"><div class="fac-nm">${esc(F.name)}<span class="fac-cat">${catName}</span>${(F.ap || 1) > 1 ? '<span class="fac-cat">一整天</span>' : ''}${F.lv ? `<span class="fac-cat">${D.BASE_LEVELS[F.lv - 1][1]}</span>` : ''}${sk}</div><div class="fac-ds">${esc(F.desc)}</div>${foot}</div>
+    return `<div class="fac ${done ? 'built' : pj ? 'proj' : (why && aw) ? 'lock' : 'can'}" data-fk="${k}"><div class="fac-ic">${GX.icon('build', k) || F.icon}</div><div class="fac-main"><div class="fac-nm">${esc(F.name)}<span class="fac-cat">${catName}</span>${(F.ap || 1) > 1 ? '<span class="fac-cat">一整天</span>' : ''}${F.lv ? `<span class="fac-cat">${D.BASE_LEVELS[F.lv - 1][1]}</span>` : ''}${sk}</div><div class="fac-ds">${esc(F.desc)}</div>${foot}</div>
       <div class="fac-act">${act}</div></div>`;
   }
   // 势力列表
@@ -917,7 +963,8 @@
     const wear = Math.min(sh.wear, engine.structTotal());
     const def = engine.defense();
     const lv = def >= 140 ? 5 : def >= 100 ? 4 : def >= 70 ? 3 : def >= 40 ? 2 : 1;
-    $('shelter').innerHTML = `<div class="shelter-card"><div class="sh-name">${S.icon} ${esc(S.name)} <span style="color:var(--amber)">${'★'.repeat(lv)}${'☆'.repeat(5 - lv)}</span></div><div>防御 <span class="sh-def">${def}</span>${wear ? ` <span style="color:#e07a7a">（破损 -${wear}）</span>` : ''} · 仓库 ${engine.cap()} 格</div><div class="chips">${ups.join('') || '<span class="chip">尚未改造</span>'}</div></div>`;
+    const chipsH = ups.map(chipPic).join('');
+    $('shelter').innerHTML = `<div class="shelter-card">${GX.banner('shelter-' + sh.id, 'card')}<div class="sh-name">${GX.pic('shelter-' + sh.id) ? '' : S.icon + ' '}${esc(S.name)} <span style="color:var(--amber)">${'★'.repeat(lv)}${'☆'.repeat(5 - lv)}</span></div><div>防御 <span class="sh-def">${def}</span>${wear ? ` <span style="color:#e07a7a">（破损 -${wear}）</span>` : ''} · 仓库 ${engine.cap()} 格</div><div class="chips">${chipsH || '<span class="chip">尚未改造</span>'}</div></div>`;
   }
 
   function hpbar(hp, max) { const r = Math.max(0, hp) / max; return `<div class="hpbar"><div class="${r < 0.35 ? 'low' : r < 0.65 ? 'mid' : ''}" style="width:${Math.max(0, Math.min(100, r * 100))}%"></div></div>`; }
@@ -926,14 +973,14 @@
     const sk = s.skills;
     const skills = [sk.fitness && `体能${sk.fitness}`, sk.firstaid && `急救${sk.firstaid}`, sk.combat && `格斗${sk.combat}`, sk.driving && `驾驶${sk.driving}`].filter(Boolean).join(' · ');
     const ab = s.ability ? D.ABILITIES[s.ability.id] : null;
-    let html = `<div class="member click" data-uid="0"><div class="m-icon">🧑</div><div class="m-main"><div>${esc(s.name)}（你）${s.pInfected ? ' 🩸感染' : ''}${ab ? ` <span class="m-ab" style="color:${ab.color}">${ab.icon}${ab.name} Lv${s.ability.lv}</span>` : ''}</div><div class="m-sub">${skills || (engine.jobCard() ? engine.jobCard().name : '普通打工人')} · 战力 ${engine.playerBase()}</div>${hpbar(s.hp, s.hpMax)}</div></div>`;
+    let html = `<div class="member click" data-uid="0"><div class="m-icon">${FACE('player', '🧑', 'face-s')}</div><div class="m-main"><div>${esc(s.name)}（你）${s.pInfected ? ' 🩸感染' : ''}${ab ? ` <span class="m-ab" style="color:${ab.color}">${ab.icon}${ab.name} Lv${s.ability.lv}</span>` : ''}</div><div class="m-sub">${skills || (engine.jobCard() ? engine.jobCard().name : '普通打工人')} · 战力 ${engine.playerBase()}</div>${hpbar(s.hp, s.hpMax)}</div></div>`;
     html += s.team.map(m => {
       const N = m.knownAs ? D.NATURES[m.knownAs] : null;
       const lc = m.loyal >= 70 ? 'hi' : m.loyal >= 40 ? 'mid' : 'lo';
       return `<div class="member click" data-uid="${m.uid}"><div class="m-icon">${FACE(m, m.icon, 'face-s')}</div><div class="m-main"><div>${esc(m.name)}${m.infected ? ' 🩸感染' : ''} <span class="m-nat" title="${N ? esc(N.name + '：' + N.desc) : '性格未知'}" style="${N ? `color:${N.color}` : ''}">${N ? N.icon + N.name : '？'}</span> <span style="color:var(--dim);font-size:12px">${Math.max(0, m.hp)}/${m.hpMax}</span></div><div class="m-sub">战斗 ${m.combat}${m.skill ? ' · ' + esc(SKILLS[m.skill]) : ''}${m.quest === 'done' ? ' · 💞' : ''}${m.ill && D.ILLS ? ` · ${D.ILLS[m.ill.k].icon}${esc(D.ILLS[m.ill.k].name)}` : ''}</div>${s.phase === 'survival' && engine.jobLabel ? `<div class="m-job">${esc(engine.jobLabel(m))}${engine.tired(m) >= 60 ? ` · 😩疲劳 ${engine.tired(m)}` : ''}</div>` : ''}${hpbar(m.hp, m.hpMax)}<div class="m-loyal ${lc}" title="忠诚 ${m.loyal}"><i style="width:${m.loyal}%"></i></div></div></div>`;
     }).join('');
     if (s.phase === 'prep') {
-      html += Object.keys(s.npcs).filter(k => s.npcs[k].believed && NPCS[k].member && !NPCS[k].mocker && !(s.flags.noFamily && (k === 'mom' || k === 'dad'))).map(k => `<div class="member pending click" data-npc="${k}"><div class="m-icon">${NPCS[k].icon}</div><div class="m-main"><div>${NPCS[k].name}</div><div class="m-sub">已相信你 · 末日前夜会来汇合</div></div></div>`).join('');
+      html += Object.keys(s.npcs).filter(k => s.npcs[k].believed && NPCS[k].member && !NPCS[k].mocker && !(s.flags.noFamily && (k === 'mom' || k === 'dad'))).map(k => `<div class="member pending click" data-npc="${k}"><div class="m-icon">${FACE(k, NPCS[k].icon, 'face-s')}</div><div class="m-main"><div>${NPCS[k].name}</div><div class="m-sub">已相信你 · 末日前夜会来汇合</div></div></div>`).join('');
     }
     $('team').innerHTML = html;
     $('team-count').textContent = `${1 + s.team.length} 人`;
@@ -942,10 +989,12 @@
     const m = e.target.closest('[data-uid]'); if (m) { A.play('click'); openProfile(+m.dataset.uid); return; }
     const n = e.target.closest('[data-npc]'); if (n) { A.play('click'); openNpcBio(n.dataset.npc); }
   });
+  // 小标签开头的表情符号换成图标
+  const chipPic = h => h.replace(/>(\p{Extended_Pictographic}\uFE0F?)/u, (m, e) => { const g = GX.emo(e, 'xs'); return g === e ? m : `>${g} `; });
   function renderPerks() {
     const s = engine.s;
-    const chips = engine.originCards().map(c => `<span class="chip" style="border:1px solid ${D.ORIGINS.RARITY[c.rarity].color}" title="${esc(c.desc)}">${c.icon}${esc(c.name)}</span>`);
-    SHOP.filter(i => s.perks[i.id] || (i.id === 'body' && s.shopBought.body)).forEach(i => chips.push(`<span class="chip sys">${i.icon}${i.name}</span>`));
+    const chips = engine.originCards().map(c => `<span class="chip" style="border:1px solid ${D.ORIGINS.RARITY[c.rarity].color}" title="${esc(c.desc)}">${GX.emo(c.icon, 'xs')} ${esc(c.name)}</span>`);
+    SHOP.filter(i => s.perks[i.id] || (i.id === 'body' && s.shopBought.body)).forEach(i => chips.push(`<span class="chip sys">${GX.icon('sys', i.id, 'xs') || i.icon} ${i.name}</span>`));
     if (s.fragments) chips.push(`<span class="chip sys">🧩权限碎片 ${s.fragments}/3</span>`);
     if (s.ability) { const X = D.ABILITIES[s.ability.id]; chips.push(`<span class="chip sys" style="border-color:${X.color}">${X.icon}${X.name} Lv${s.ability.lv}</span>`); }
     if (engine.coreAny ? engine.coreAny() : s.cores) chips.push(`<span class="chip sys">💎晶核 ${engine.coreText ? engine.coreText() : s.cores}</span>`);
@@ -968,7 +1017,7 @@
     if (s.phase === 'prep') { const h = engine.finance().home; chips.push(`<span class="chip">${h.type === 'rent' ? '🔑租房' : h.type === 'estate' ? '🏞️祖宅' : '🏠' + (h.type === 'mortgage' ? '有房贷' : '自有住房')}${s.flags.soldHouse ? '（已卖）' : s.flags.mortgaged ? '（已抵押）' : ''}</span>`); }
     if (s.flags.cat) chips.push('<span class="chip">🐱囤囤</span>');
     if (s.flags.dog) chips.push('<span class="chip">🐕末末</span>');
-    $('perks').innerHTML = `<div class="chips">${chips.join('') || '<span class="chip">暂无（去系统商城看看）</span>'}</div>`;
+    $('perks').innerHTML = `<div class="chips">${chips.map(chipPic).join('') || '<span class="chip">暂无（去系统商城看看）</span>'}</div>`;
   }
 
   // ---------------- 剧情 / 房间 ----------------
@@ -978,6 +1027,7 @@
     document.querySelectorAll('.center-tabs button').forEach(b => b.classList.toggle('active', b.dataset.ct === t));
     $('room').hidden = t !== 'room'; $('basehub').hidden = t !== 'room'; $('radar').hidden = t !== 'radar'; $('story').hidden = t !== 'story'; $('story-skip').hidden = t !== 'story';
     if (t !== 'radar') window.GameRadar.stop();
+    if ($('scene')) $('scene').hidden = t !== 'story' || !$('scene').dataset.id;
     if (t === 'room') { $('tasks').hidden = true; window.GameRoom.render($('room'), engine); renderBaseHub(); renderFeed(); }
     else if (t === 'radar') { $('tasks').hidden = true; window.GameRadar.render($('radar'), engine, radarAct); renderFeed(); }
     else { render(); scrollStory(); }
@@ -1022,7 +1072,7 @@
     const KIND = { win: '通关', exit: '离开', lose: '死亡' };
     const cards = ids.map(k => {
       const E = D.ENDINGS[k]; const r = g[k];
-      return `<div class="gal-card ${r ? 'got' : ''} k-${E.kind}"><div class="gal-ic">${r ? E.icon : '❔'}</div><div class="gal-main"><div class="gal-nm">${r ? esc(E.name) : '？？？'}<span class="gal-kind">${KIND[E.kind] || ''}</span>${r ? `<span class="gal-best g-${r.best}">${r.best}</span>` : ''}</div><div class="gal-hint">${esc(E.hint || '')}${r && r.n > 1 ? ` · 达成 ${r.n} 次` : ''}</div></div></div>`;
+      return `<div class="gal-card ${r ? 'got' : ''} k-${E.kind}">${r && GX.pic('end-' + k) ? `<div class="gal-pic" style="background-image:url(${GX.pic('end-' + k)})"></div>` : `<div class="gal-ic">${r ? E.icon : '❔'}</div>`}<div class="gal-main"><div class="gal-nm">${r ? esc(E.name) : '？？？'}<span class="gal-kind">${KIND[E.kind] || ''}</span>${r ? `<span class="gal-best g-${r.best}">${r.best}</span>` : ''}</div><div class="gal-hint">${esc(E.hint || '')}${r && r.n > 1 ? ` · 达成 ${r.n} 次` : ''}</div></div></div>`;
     }).join('');
     const b = openModal(`<div class="modal-title">📖 结局图鉴 <small>${got}/${ids.length}</small></div><div class="modal-text">每一局的结局都会记在这里（只存在这台设备的浏览器里）。</div><div class="gal-grid">${cards}</div><div class="shop-btns"><button class="btn" id="gal-close">${back ? '返回' : '关闭'}</button></div>`, 'wide');
     b.querySelector('#gal-close').onclick = () => { closeModal(); if (back) back(); };
@@ -1039,7 +1089,7 @@
     $('btn-continue').hidden = !ok;
     $('continue-info').textContent = ok ? `存档：${sv.name} · ${sv.phase === 'prep' ? `准备期第 ${sv.day} 天` : `末日第 ${sv.sDay} 天`}` : '';
     // 第一次玩（没存档、一个结局都没打出来过）：难度默认选「新手」
-    let played = !!sv; try { played = played || !!localStorage.getItem('doomsday_endings_v1'); } catch (e) { /* 忽略 */ }
+    const played = !!sv || !!(window.GameGallery && window.GameGallery.any());
     if (!played && $('player-diff')) $('player-diff').value = 'story';
   }
   function enterGame() {
@@ -1065,7 +1115,7 @@
   function cardHTML(cat, id) {
     const c = O.find(cat.key, id); const R = O.RARITY[c.rarity];
     return `<div class="gcard-face gcard-back"><div class="q">?</div>${cat.name}</div>
-      <div class="gcard-face gcard-front" style="--rc:${R.color}"><span class="cat">${cat.name}</span><span class="rar">${c.rarity}</span><div class="ic">${c.icon}</div><div class="nm">${esc(c.name)}</div><div class="ds">${esc(c.desc)}</div>${O.finLine(cat.key, id) ? `<div class="fin">💰 ${esc(O.finLine(cat.key, id))}</div>` : ''}</div>`;
+      <div class="gcard-face gcard-front" style="--rc:${R.color}"><span class="cat">${cat.name}</span><span class="rar">${c.rarity}</span><div class="ic">${GX.icon('card', id) || c.icon}</div><div class="nm">${esc(c.name)}</div><div class="ds">${esc(c.desc)}</div>${O.finLine(cat.key, id) ? `<div class="fin">💰 ${esc(O.finLine(cat.key, id))}</div>` : ''}</div>`;
   }
   function renderGacha() {
     $('gacha-cards').innerHTML = O.CATS.map(cat => `<div class="gslot"><div class="gcard" id="gc-${cat.key}"><div class="gcard-inner"><div class="gcard-face gcard-back"><div class="q">?</div>${cat.name}</div></div></div>
@@ -1141,10 +1191,11 @@
   $('btn-sound').onclick = () => { const on = A.toggle(); $('btn-sound').innerHTML = ic(on ? 'sound-on' : 'sound-off'); };
   $('btn-sound').innerHTML = ic(A.enabled ? 'sound-on' : 'sound-off');
   $('btn-menu').innerHTML = ic('hamburger-menu');
-  $('btn-shop').innerHTML = ic('sparkles') + ' 系统商城';
+  $('btn-shop').innerHTML = `${ic('sparkles')} <span class="bs-lg">系统商城</span><span class="bs-sm">商城</span>`;
   // 标题画面：街上游荡的丧尸
   (function titleStreet() {
     const el = $('title-street'); if (!el) return;
+    if (GX.pic('title')) { $('title-screen').classList.add('art'); $('title-screen').style.setProperty('--cover', `url(${GX.pic('title')})`); $('gacha-screen').style.setProperty('--cover', `url(${GX.pic('system') || GX.pic('title')})`); return; }
     el.innerHTML = Array.from({ length: 9 }, (_, i) => `<img src="assets/chars/zombie_hold.png" style="top:${8 + (i * 37) % 84}%;animation-duration:${26 + (i * 13) % 20}s;animation-delay:-${(i * 7) % 26}s;width:${34 + (i % 3) * 8}px" alt="">`).join('')
       + '<img class="hero" src="assets/chars/survivor1_machine.png" alt="">';
   })();

@@ -222,7 +222,7 @@
         if (this.foodTotal() > 0) this.useFood(1);
         if (pr.loyal >= 100) {
           drop(); this.karma(4, 'Win over');
-          this.recruit({ key: 'convert' + pr.pid, name: pr.name, icon: pr.icon || '🧍', hp: 90, combat: pr.kind === 'gang' ? 3 : 2, desc: 'Someone who walked out of your prison cell', nature: { good: 60, selfish: 30, thief: 10 } }, { noCount: true });
+          this.recruit({ key: 'convert' + pr.pid, name: pr.name, anon: pr.anon, icon: pr.icon || '🧍', hp: 90, combat: pr.kind === 'gang' ? 3 : 2, desc: 'Someone who walked out of your prison cell', nature: { good: 60, selfish: 30, thief: 10 } }, { noCount: true });
         } else this.log(`⛓️ You gave ${pr.name} an extra bowl and talked for a long time. (${pr.loyal}/100)`, 'dim');
       } else if (act === 'free') {
         drop(); this.karma(3); this.log(`⛓️ ${pr.name} looks back once on the way out and says nothing.`, 'dim');
@@ -446,7 +446,7 @@
       }
       // 免疫血清要冷藏：断电 3 天就失效
       if (this.count('serum') && s.phase === 'survival') {
-        if (s.dark) { s.serumWarm = (s.serumWarm || 0) + 1; if (s.serumWarm >= 3) { const n = this.count('serum'); this.take('serum', n); s.serumWarm = 0; this.log(`🧪 The power was out too long; ${n} vials of immune serum have spoiled.`, 'bad'); } else this.log(`🧪 No power: the immune serum is warming up (another ${3 - s.serumWarm} ${(3 - s.serumWarm) == 1 ? 'day' : 'days'} without power and it's ruined).`, 'dim'); }
+        if (s.dark) { s.serumWarm = (s.serumWarm || 0) + 1; if (s.serumWarm >= 3) { const n = this.count('serum'); this.take('serum', n); s.serumWarm = 0; this.log(`🧪 The power was out too long; ${n} vials of immune serum have spoiled.`, 'bad'); } else this.log(`🧪 No power: the immune serum is warming up (another ${3 - s.serumWarm} ${(3 - s.serumWarm) == 1 ? 'day' : 'days'} without power and it's ruined).`, 'bad'); }
         else s.serumWarm = 0;
       }
       // 用水标准影响卫生
@@ -511,7 +511,7 @@
           const i = await this.choose('Isolation room', `In the middle of the night, something is slamming against the isolation room door.\n\nThrough the little window in the door, you see ${m.name}'s eyes have gone grey-white, and their nails have gouged long pale scratches into the door.\n\nThat thing isn't them anymore.`, [
             { label: 'End it yourself', desc: 'Morale -8' },
             { label: 'Lock the door and wait for it to go quiet', desc: 'A gamble: maybe they can still be saved, maybe it breaks out' },
-          ], '🚪');
+          ], '🚪', '_iso');
           if (i === 1 && Math.random() < 0.35) { m.infected = 0; m.hp = Math.max(10, Math.round(m.hpMax * 0.3)); this.log(`🚪 On the third morning, the pounding stops. ${m.name} knocks weakly: "...It's me." A miracle.`, 'good'); this.morale(8); }
           else if (i === 1) { s.team = s.team.filter(x => x !== m); s.stats.deaths++; this.hurt('all', 10, 'zombie'); this.morale(-12); this.log(`🧟 ${m.name} smashes the door open! It takes everything you have to drag it out...`, 'bad'); }
           else { s.team = s.team.filter(x => x !== m); s.stats.deaths++; this.morale(-8); this.log(`🕯️ You laid ${m.name} to rest. Another wooden marker in the yard.`, 'bad'); }
@@ -745,7 +745,7 @@
   S('night_intruder', { days: [8, D.CONFIG.surviveDays - 1], repeat: true, icon: '🔦', title: 'Night intruder', cond: s => s.sDay - (s.flags.intruderDay || 0) >= 9,
     text: 'In the middle of the night a rustling wakes you. Your flashlight finds a man so thin he\'s barely recognizable, crouched in the storeroom, stuffing cans into his coat.',
     options: [
-      { label: 'Lock in the cell', desc: 'Interrogate, win over, or let go later', req: (s, G) => (!G.prisonCap() ? 'No prison cell' : s.prisoners.length >= G.prisonCap() ? 'The cell is full' : null), run: (s, G) => { s.flags.intruderDay = s.sDay; G.capture({ name: 'Thief', icon: '🥷', kind: 'thief' }); } },
+      { label: 'Lock in the cell', desc: 'Interrogate, win over, or let go later', req: (s, G) => (!G.prisonCap() ? 'No prison cell' : s.prisoners.length >= G.prisonCap() ? 'The cell is full' : null), run: (s, G) => { s.flags.intruderDay = s.sDay; G.capture({ name: 'Thief', icon: '🥷', kind: 'thief', anon: true }); } },
       { label: 'Beat him and throw him out', desc: 'Karma -2', run: (s, G) => { s.flags.intruderDay = s.sDay; G.karma(-2); G.log('He scrambles away, cans rolling across the floor.', 'dim'); } },
       { label: 'Let him take the cans', desc: 'Food -3, karma +3', run: (s, G) => { s.flags.intruderDay = s.sDay; G.useFood(3); G.karma(3); G.log('He stares for a long time, then disappears into the dark holding the cans.', 'event'); } },
     ] });

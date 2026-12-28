@@ -77,7 +77,7 @@
     ] });
   S('tiger3', { icon: '🔪', title: 'A-Biao\'s secret', text: 'Late at night, someone knocks at your back door. It\'s A-Biao, the Black Tiger Gang\'s second-in-command, his face bruised.\n\n"Boss Tiger has lost it. He wants to feed living people to the cult\'s thing," he whispers. "I want out. Will you take me? I know every hidden door in the cold store."',
     options: [
-      { label: 'Take him in', desc: 'A-Biao joins; Black Tiger strength -20; you might be found out', run: (s, G) => { rec(G, NPCS.abiao); const f = G.fac('tiger'); if (f) f.power -= 20; if (Math.random() < 0.4) { G.facRep('tiger', -30, 'you took in a traitor'); G.log('The next day the gang hangs a sign on your door: "A traitor\'s friend is an enemy."', 'bad'); } } },
+      { label: 'Take him in', desc: 'A-Biao joins; Black Tiger strength -20; you might be found out', run: (s, G) => { rec(G, NPCS.abiao); const f = G.fac('tiger'); if (f) f.power = Math.max(1, f.power - 20); if (Math.random() < 0.4) { G.facRep('tiger', -30, 'you took in a traitor'); G.log('The next day the gang hangs a sign on your door: "A traitor\'s friend is an enemy."', 'bad'); } } },
       { label: 'Hand him over to Boss Tiger', desc: 'Relations +25; A-Biao won\'t come to a good end', run: (s, G) => { G.facRep('tiger', 25, 'you handed over the traitor'); G.karma && G.karma(-8); G.log('The next day, a man hangs from a lamppost in the south of the city. You don\'t go to look.', 'bad'); } },
       { label: '"Go. I never saw you."', desc: '', run: (s, G) => { G.log('A-Biao nods and disappears into the night.', 'dim'); } },
     ] });
@@ -108,14 +108,14 @@
     ] });
   S('iron4', { icon: '🎖️', title: 'Huo Tie\'s choice', text: 'Huo Tie comes himself. He\'s much older than the rumors said.\n\n"I know Wen Lan is stealing medicine. I know there are refugees in the camp," he says. "I\'ve been pretending not to."\n"The cult is feeding the Zombie King. I need allies. Are you in?"',
     options: [
-      { label: '"Let\'s take on the cult together."', desc: 'Iron Guard relations +30; they\'ll help you fight the cult', run: (s, G) => { G.facRep('iron', 30, 'allied against the cult'); s.flags.ironPact = 1; const c = G.fac('cult'); if (c) c.power -= 15; } },
+      { label: '"Let\'s take on the cult together."', desc: 'Iron Guard relations +30; they\'ll help you fight the cult', run: (s, G) => { G.facRep('iron', 30, 'allied against the cult'); s.flags.ironPact = 1; const c = G.fac('cult'); if (c) c.power = Math.max(1, c.power - 15); } },
       { label: '"We each look after our own."', desc: '', run: (s, G) => { G.log('Huo Tie nods: "I understand."', 'dim'); } },
     ] });
   // 新纪元教团
   S('cult1', { icon: '🕯️', title: 'The man in white', text: 'A man in white stands at your door, smiling, holding out a leaflet: "Do you believe in eternal life?"',
     options: [
-      { label: 'Hear him out', desc: 'Knowledge 3: you spot the holes in their story', run: (s, G) => { s.docs = s.docs || []; if (s.docs.indexOf(12) < 0) G.foundDoc(12); if (G.socLv('knowledge') >= 3) { const c = G.fac('cult'); if (c) c.power -= 8; G.log('You note their passwords and meeting times. The cult\'s influence weakens.', 'good'); } } },
-      { label: 'Pretend to join and gather intel', desc: 'Charm 3', req: (s, G) => (G.socLv('charm') < 3 ? 'Needs Charm 3' : null), run: (s, G) => { s.flags.cultIntel = 1; const c = G.fac('cult'); if (c) c.power -= 12; G.log('You sit through one of their gatherings. Now you know where the altar is.', 'good'); } },
+      { label: 'Hear him out', desc: 'Knowledge 3: you spot the holes in their story', run: (s, G) => { s.docs = s.docs || []; if (s.docs.indexOf(12) < 0) G.foundDoc(12); if (G.socLv('knowledge') >= 3) { const c = G.fac('cult'); if (c) c.power = Math.max(1, c.power - 8); G.log('You note their passwords and meeting times. The cult\'s influence weakens.', 'good'); } } },
+      { label: 'Pretend to join and gather intel', desc: 'Charm 3', req: (s, G) => (G.socLv('charm') < 3 ? 'Needs Charm 3' : null), run: (s, G) => { s.flags.cultIntel = 1; const c = G.fac('cult'); if (c) c.power = Math.max(1, c.power - 12); G.log('You sit through one of their gatherings. Now you know where the altar is.', 'good'); } },
       { label: 'Chase him off', desc: '', run: (s, G) => { G.facRep('cult', -10); G.log('The man in white keeps smiling: "You\'ll come back."', 'dim'); } },
     ] });
   S('cult2', { icon: '👁️', title: 'The open eye', text: (s, G) => { const m = pickOne(s.team); s._cultMem = m ? m.uid : null; return `Under ${m ? m.name : 'someone'}'s bed you find a leaflet with an open eye drawn on it, and a handful of pills.\n\nThe cult is already inside your base.`; },
@@ -185,7 +185,7 @@
         { label: 'Negotiate', desc: `Charm ${this.socLv('charm')}: talk them into taking something and leaving`, disabled: this.socLv('charm') < 2, reason: 'Needs Charm 2' },
         { label: 'Hand over supplies', desc: 'Lose 15% of your supplies; no one gets hurt' },
       ];
-      const i = await this.choose(`🔫 ${F.name} attack`, `Midnight. Flashlight beams sweep past the windows. It's ${F.icon}${F.name}'s people, armed.\n\nThey don't throw themselves at the walls like zombies — they look for weak spots, raid the warehouse, and take people.`, opts, '🔫');
+      const i = await this.choose(`🔫 ${F.name} attack`, `Midnight. Flashlight beams sweep past the windows. It's ${F.icon}${F.name}'s people, armed.\n\nThey don't throw themselves at the walls like zombies — they look for weak spots, raid the warehouse, and take people.`, opts, '🔫', '_raid');
       const lose = async () => {
         const hurtN = rint(1, 3); const L = this.people().sort(() => Math.random() - 0.5).slice(0, hurtN);
         L.forEach(p => { const h = rint(8, 20); this.hurt(p.isPlayer ? 'player' : p.ref.uid, h, 'fight'); });
@@ -205,13 +205,13 @@
       if (i === 1) {
         const sp = this.squadPower(s.team.filter(m => m.work === 'guard' && !m.away).slice(0, 4));
         if (sp * (0.7 + Math.random() * 0.8) >= pw * 0.6) {
-          this.log(`🎯 The moment they come over the wall, the ambush closes around them.`, 'good'); this.add('ammo', rint(2, 4)); this.facRep(fid, -10); if (f) f.power -= 10;
-          if (this.capture && this.prisonCap && this.prisonCap() && (s.prisoners || []).length < this.prisonCap()) this.capture({ name: `${F.name}'s people`, icon: F.icon, kind: fid === 'tiger' ? 'gang' : 'bandit' });
+          this.log(`🎯 The moment they come over the wall, the ambush closes around them.`, 'good'); this.add('ammo', rint(2, 4)); this.facRep(fid, -10); if (f) f.power = Math.max(1, f.power - 10);
+          if (this.capture && this.prisonCap && this.prisonCap() && (s.prisoners || []).length < this.prisonCap()) this.capture({ name: `${F.name}'s people`, icon: F.icon, kind: fid === 'tiger' ? 'gang' : 'bandit', anon: true });
           this.socGain('courage', 1); return;
         }
         this.log('They saw through the ambush.', 'bad'); return lose();
       }
-      if (def * (0.7 + Math.random() * 0.6) >= pw) { this.log(`🛡️ You held. ${F.name} leaves a few bodies behind and pulls back.`, 'good'); this.add('ammo', rint(1, 2)); s.stats.nightsWon++; this.facRep(fid, -5); if (f) f.power -= 5; return; }
+      if (def * (0.7 + Math.random() * 0.6) >= pw) { this.log(`🛡️ You held. ${F.name} leaves a few bodies behind and pulls back.`, 'good'); this.add('ammo', rint(1, 2)); s.stats.nightsWon++; this.facRep(fid, -5); if (f) f.power = Math.max(1, f.power - 5); return; }
       return lose();
     },
     kidnap(m, fid) {
@@ -224,7 +224,7 @@
       const k = await this.choose(`Rescue ${h.m.name}`, `${h.m.name} is being held at ${F.icon}${F.name}'s base. Days left: ${h.until - s.sDay}.`, [
         { label: 'Storm in and rescue them', desc: '2 action points; bring your squad', disabled: s.ap < 2, reason: 'Needs 2 action points' },
         { label: 'Pay the ransom', desc: '25 food portions today', disabled: this.foodTotal() < 25, reason: 'Not enough food' },
-        { label: 'Never mind', desc: '' }], '😱');
+        { label: 'Never mind', desc: '' }], '😱', '_raid', h.m);
       if (k === 1) { this.useFood(25); s.hostages.splice(i, 1); s.team.push(h.m); this.log(`💰 You paid the ransom. ${h.m.name} came back thinner, but alive.`, 'good'); this.refresh(); this.save(); return; }
       if (k === 0) return this.runCustom({ ap: 2, stamina: 30 }, async () => {
         const n0 = (this.fac(h.fid) || {}).power;

@@ -245,9 +245,39 @@ async function randomShelter(g) {
   const L = g.facKnown(); if (L.length && Math.random() < 0.5) await g.factionMenu(L[Math.floor(Math.random() * L.length)]);
 }
 
+// CHECK=1：每一步核对数值和文字，RELOAD=0.03：随机存档再读档。问题按种类汇总打印
+const BUGS = {};
+const bug = (k, d) => { const b = BUGS[k] = BUGS[k] || { n: 0, ex: d }; b.n++; };
+const BADTXT = /undefined|NaN|\[object|Infinity|\$\{|null/;
+function checkText(t, where) { if (t == null) return; if (BADTXT.test(String(t))) bug('文字异常 ' + where, String(t).slice(0, 160)); }
+function check(g, where) {
+  const s = g.s; if (!s) return; const at = `${where} ${s.phase} D${s.day}/S${s.sDay}`;
+  const num = (k, v, lo, hi) => { if (typeof v !== 'number' || !isFinite(v)) bug('不是数字 ' + k, at + ' = ' + v); else if (v < lo || v > hi) bug('超范围 ' + k, at + ' = ' + v); };
+  num('money', s.money, -1e-6, 1e9); num('points', s.points, 0, 1e7); num('hp', s.hp, s.phase === 'ending' ? -999 : 0, s.hpMax + 1e-6); num('stamina', s.stamina, 0, s.staminaMax + 1e-6); num('morale', s.morale, 0, 100);
+  if (s.phase === 'survival') { num('ap', s.ap, 0, 12); num('tonight', s.tonight, 0, 5000); num('defense', g.defense(), 0, 9999); num('hyg', s.hyg == null ? 80 : s.hyg, 0, 100); }
+  Object.keys(s.inv).forEach(k => { num('inv.' + k, s.inv[k], 1, 99999); if (!D.ITEMS[k]) bug('未知物品', k); if (s.inv[k] % 1) bug('物品不是整数 ' + k, at + ' = ' + s.inv[k]); });
+  if (s.phase === 'prep' && g.used() > g.cap() + 1e-6) bug('准备期仓库超容量', `${at} ${g.used()}/${g.cap()}`);
+  const uid = {}; (s.team || []).concat(s.reserve || []).forEach(m => {
+    if (uid[m.uid]) bug('队员编号重复', at + ' ' + m.name); uid[m.uid] = 1;
+    num('m.hp', m.hp, s.phase === 'ending' ? -999 : 0, m.hpMax + 1e-6); num('m.loyal', m.loyal, 0, 100); num('m.tired', m.tired || 0, 0, 100); num('m.stress', m.stress || 0, 0, 100); if (!m.name) bug('队员没有名字', at);
+    if (m.work === 'build' && !(s.projects || {})[m.proj]) bug('派去盖不存在的工程', at + ' ' + m.name + ' ' + m.proj);
+  });
+  const nm = (s.team || []).map(m => m.name).filter((n, i, a) => a.indexOf(n) !== i); if (nm.length) bug('队里有同名的人', at + ' ' + nm.join(','));
+  Object.keys(s.builds || {}).forEach(k => { if (s.builds[k] && !D.BUILDS[k]) bug('未知建筑', k); });
+  Object.keys(s.fac || {}).forEach(k => { const f = s.fac[k]; if (f && typeof f === 'object' && 'rep' in f) { num('fac.rep', f.rep, -100, 100); num('fac.power', f.power, 0, 9999); } });
+  const L = g.listActions(); if (s.phase !== 'ending' && !L.flatMap(x => x.actions).some(a => a.enabled)) bug('没有能做的行动', at);
+  L.forEach(x => x.actions.forEach(a => { checkText(a.name, '行动名'); checkText(a.desc, '行动说明 ' + a.id); checkText(a.reason === 'hidden' ? '' : a.reason || '', '行动原因 ' + a.id); checkText(a.cost, '行动花费 ' + a.id); }));
+  if (g.dangers) g.dangers().forEach(d => { checkText(d.t, '预警'); checkText(d.fix, '预警'); });
+}
 async function playOne() {
   const g = new ctx.GameEngine({});
   g.io = Object.assign(g.io, makeIO(g));
+  if (process.env.CHECK) {
+    const ch = g.io.choose; g.io.choose = o => { checkText(o.title, '弹窗标题'); checkText(o.text, '弹窗 ' + o.title); o.options.forEach(x => { checkText(x.label, '选项 ' + o.title); checkText(x.desc, '选项说明 ' + o.title); }); if (!o.options.some(x => !x.disabled)) bug('弹窗没有能选的', o.title); return ch(o); };
+    const lg = g.io.log; g.io.log = (t, c) => { checkText(t, '剧情'); return lg && lg(t, c); };
+    const sy = g.io.system; g.io.system = t => { checkText(t, '系统提示'); return sy ? sy(t) : Promise.resolve(); };
+    const act = g.act.bind(g); g.act = async id => { const r = await act(id); check(g, 'act ' + id); if (g.busy) bug('行动后还在忙', id); if (process.env.RELOAD && g.s.phase !== 'ending' && Math.random() < +process.env.RELOAD) { const j = JSON.stringify(g.s); g.load(JSON.parse(j)); if (JSON.stringify(g.s).length < j.length * 0.9) bug('读档后丢数据', id); check(g, '读档'); } return r; };
+  }
   const O = D.ORIGINS;
   if (process.env.LOADFROM) {
     const st = JSON.parse(fs.readFileSync(process.env.LOADFROM, 'utf8'));
@@ -337,6 +367,7 @@ async function playOne() {
   for (let i = 0; i < N; i++) res.push(await playOne());
   const cnt = (f) => res.reduce((m, r) => { const k = f(r); m[k] = (m[k] || 0) + 1; return m; }, {});
   const avg = f => (res.reduce((a, r) => a + f(r), 0) / res.length).toFixed(1);
+  if (process.env.CHECK) { const K = Object.keys(BUGS); console.log(K.length ? `⚠ 发现 ${K.length} 种问题` : '✓ 没有发现异常'); K.sort((a, b) => BUGS[b].n - BUGS[a].n).forEach(k => console.log(`  ${BUGS[k].n}× ${k}：${BUGS[k].ex}`)); }
   console.log(`bot=${BOT} 局数=${N}`);
   console.log('结局', cnt(r => r.ending));
   console.log('评级', cnt(r => r.grade));

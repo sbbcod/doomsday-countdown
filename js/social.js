@@ -107,7 +107,7 @@
       const i = await this.choose('人赃并获', `${m.name}低着头，一句话也不说。\n\n怎么处理？`, [
         { label: '赶 TA 走', desc: '追回被偷的东西' },
         { label: '再给 TA 一次机会', desc: 'TA 的忠诚 +15，以后看紧点' },
-      ], '🦝');
+      ], '🦝', '_spy');
       if (i === 0) { this.dropMember(m); this.addFood(Math.max(2, s.stolenFood || 0)); this.morale(3); this.log(`${m.name}背着自己的小包走了。你们从 TA 的铺盖里翻出了不少吃的。`, 'event'); }
       else { this.loyal(m, 15); this.log(`${m.name}哭着说再也不会了。`, 'dim'); }
       s.thefts = 0; s.thiefUid = null; s.stolenFood = 0;

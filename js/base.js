@@ -222,7 +222,7 @@
         if (this.foodTotal() > 0) this.useFood(1);
         if (pr.loyal >= 100) {
           drop(); this.karma(4, '感化');
-          this.recruit({ key: 'convert' + pr.pid, name: pr.name, icon: pr.icon || '🧍', hp: 90, combat: pr.kind === 'gang' ? 3 : 2, desc: '从囚室里走出来的人', nature: { good: 60, selfish: 30, thief: 10 } }, { noCount: true });
+          this.recruit({ key: 'convert' + pr.pid, name: pr.name, anon: pr.anon, icon: pr.icon || '🧍', hp: 90, combat: pr.kind === 'gang' ? 3 : 2, desc: '从囚室里走出来的人', nature: { good: 60, selfish: 30, thief: 10 } }, { noCount: true });
         } else this.log(`⛓️ 你给${pr.name}多打了一碗饭，聊了很久。（${pr.loyal}/100）`, 'dim');
       } else if (act === 'free') {
         drop(); this.karma(3); this.log(`⛓️ ${pr.name}走的时候回头看了一眼，什么也没说。`, 'dim');
@@ -446,7 +446,7 @@
       }
       // 免疫血清要冷藏：断电 3 天就失效
       if (this.count('serum') && s.phase === 'survival') {
-        if (s.dark) { s.serumWarm = (s.serumWarm || 0) + 1; if (s.serumWarm >= 3) { const n = this.count('serum'); this.take('serum', n); s.serumWarm = 0; this.log(`🧪 断电太久，${n} 支免疫血清变质了。`, 'bad'); } else this.log(`🧪 没电了，免疫血清在回温（再断 ${3 - s.serumWarm} 天就会失效）。`, 'dim'); }
+        if (s.dark) { s.serumWarm = (s.serumWarm || 0) + 1; if (s.serumWarm >= 3) { const n = this.count('serum'); this.take('serum', n); s.serumWarm = 0; this.log(`🧪 断电太久，${n} 支免疫血清变质了。`, 'bad'); } else this.log(`🧪 没电了，免疫血清在回温（再断 ${3 - s.serumWarm} 天就会失效）。`, 'bad'); }
         else s.serumWarm = 0;
       }
       // 用水标准影响卫生
@@ -511,7 +511,7 @@
           const i = await this.choose('隔离室', `隔离室的门在半夜被撞得砰砰响。\n\n透过门上的小窗，你看见${m.name}的眼睛变成了灰白色，指甲把门板抓出了一道道白痕。\n\nTA 已经不是 TA 了。`, [
             { label: '亲手结束这一切', desc: '士气 -8' },
             { label: '锁死门，等它自己安静下来', desc: '赌一把：也许还有救，也许它会破门而出' },
-          ], '🚪');
+          ], '🚪', '_iso');
           if (i === 1 && Math.random() < 0.35) { m.infected = 0; m.hp = Math.max(10, Math.round(m.hpMax * 0.3)); this.log(`🚪 第三天早上，撞门声停了。${m.name}虚弱地敲了敲门：「……是我。」奇迹发生了。`, 'good'); this.morale(8); }
           else if (i === 1) { s.team = s.team.filter(x => x !== m); s.stats.deaths++; this.hurt('all', 10, 'zombie'); this.morale(-12); this.log(`🧟 ${m.name}撞开了门！你们费了好大劲才把它拖出去……`, 'bad'); }
           else { s.team = s.team.filter(x => x !== m); s.stats.deaths++; this.morale(-8); this.log(`🕯️ 你送走了${m.name}。院子里又多了一块木牌。`, 'bad'); }
@@ -745,7 +745,7 @@
   S('night_intruder', { days: [8, D.CONFIG.surviveDays - 1], repeat: true, icon: '🔦', title: '半夜摸进来的人', cond: s => s.sDay - (s.flags.intruderDay || 0) >= 9,
     text: '半夜，你被一阵窸窸窣窣的声音弄醒。手电一照——一个瘦得脱了相的人正蹲在仓库里，往怀里塞罐头。',
     options: [
-      { label: '关进囚室', desc: '审问、感化，或者以后放走', req: (s, G) => (!G.prisonCap() ? '没有囚室' : s.prisoners.length >= G.prisonCap() ? '囚室满了' : null), run: (s, G) => { s.flags.intruderDay = s.sDay; G.capture({ name: '偷东西的人', icon: '🥷', kind: 'thief' }); } },
+      { label: '关进囚室', desc: '审问、感化，或者以后放走', req: (s, G) => (!G.prisonCap() ? '没有囚室' : s.prisoners.length >= G.prisonCap() ? '囚室满了' : null), run: (s, G) => { s.flags.intruderDay = s.sDay; G.capture({ name: '偷东西的人', icon: '🥷', kind: 'thief', anon: true }); } },
       { label: '打一顿，赶出去', desc: '善恶 -2', run: (s, G) => { s.flags.intruderDay = s.sDay; G.karma(-2); G.log('他连滚带爬地跑了，罐头掉了一地。', 'dim'); } },
       { label: '让他把罐头带走', desc: '食物 -3，善恶 +3', run: (s, G) => { s.flags.intruderDay = s.sDay; G.useFood(3); G.karma(3); G.log('他愣了很久，抱着罐头消失在黑暗里。', 'event'); } },
     ] });

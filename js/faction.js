@@ -129,7 +129,7 @@
         const fa = s.fac[a], fb = s.fac[b]; if (!fa || !fb || fa.dead || fb.dead || n < Math.max(D.FACTIONS[a].from, D.FACTIONS[b].from)) return;
         if (Math.random() > 0.06) return;
         const win = fa.power * Math.random() > fb.power * Math.random() ? a : b; const lose = win === a ? b : a;
-        s.fac[lose].power -= rint(3, 8); s.fac[win].power -= rint(1, 3);
+        s.fac[lose].power = Math.max(0, s.fac[lose].power - rint(3, 8)); s.fac[win].power = Math.max(1, s.fac[win].power - rint(1, 3));
         const W = D.FACTIONS[win], L = D.FACTIONS[lose];
         if (s.fac[a].known || s.fac[b].known) this.log(`📻 ${W.icon}${W.name}和${L.icon}${L.name}${pickOne(['在加油站交火', '为一车柴油打了起来', '在码头械斗', '在旧商场里火并'])}，${W.name}占了上风。`, 'dim');
         if (s.fac[lose].power <= 0) this.facFall(lose, win);
@@ -144,19 +144,19 @@
     },
     facFall(id, by) {
       const s = this.s; const f = s.fac[id], F = D.FACTIONS[id]; if (!f || f.dead) return;   // 已经垮过的不会再垮一次
-      f.dead = true; f.q = null; f.power = Math.min(f.power, 0);
+      f.dead = true; f.q = null; f.power = 0;
       Object.keys(s.fac).forEach(k => { const q = s.fac[k] && s.fac[k].q; if (q && q.target === id) s.fac[k].q = null; });   // 针对它的委托作废
       if (s.today && s.today.raider === id && s.today.night === 'human') s.today.night = 'quiet';
       if (s.flags.humanRaid === id) s.flags.humanRaid = null;
       (s.hostages || []).filter(h => h.fid === id).forEach(h => { s.hostages = s.hostages.filter(x => x !== h); if (s.team.length < 10) s.team.push(h.m); else (s.reserve = s.reserve || []).push(h.m); this.log(`🔓 ${F.name}一垮，被他们扣着的${h.m.name}自己跑了回来。`, 'good'); });
       const W = by ? D.FACTIONS[by] : null;
       this.log(`📻 ${F.icon}${F.name}${W ? `被${W.icon}${W.name}打垮了` : '垮了'}。${F.leader ? `${F.leader}下落不明。` : ''}城里的格局变了。`, 'big');
-      if (by && s.fac[by]) s.fac[by].power += 12;
+      if (by && s.fac[by] && !s.fac[by].dead) s.fac[by].power += 12;
       if (id === 'tiger') { s.flags.gangDone = true; }
       if (Math.random() < 0.4 && this.recruit && D.SURVIVORS && D.SURVIVORS.length && s.team.length < 12) {
-        const here = {}; s.team.concat(s.reserve || []).forEach(m => { here[m.name] = 1; if (m.key) { here[m.key] = 1; here[String(m.key).split('_')[0]] = 1; } }); (s.metSurvivors || []).forEach(n => { here[n] = 1; });
+        const here = {}; this.allPeople().forEach(m => { here[m.name] = 1; if (m.key) { here[m.key] = 1; here[String(m.key).split('_')[0]] = 1; } }); (s.metSurvivors || []).forEach(n => { here[n] = 1; });
         const pool = D.SURVIVORS.filter(t => !here[t.name] && !here[t.key] && !here[t.id]);
-        if (pool.length) { const t = pickOne(pool); this.log(`🚪 ${F.name}垮了以后，有个人找到了你们的门口。`, 'event'); this.recruit(Object.assign({}, t, { key: (t.key || t.name) + '_' + id })); }
+        if (pool.length) { const t = pickOne(pool); this.log(`🚪 ${F.name}垮了以后，有个人找到了你们的门口。`, 'event'); (s.metSurvivors = s.metSurvivors || []).push(t.id || t.name); this.recruit(Object.assign({}, t, { key: (t.key || t.id || t.name) + '_' + id })); }
       }
     },
     // ---------------- 委托 ----------------

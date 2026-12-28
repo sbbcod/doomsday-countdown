@@ -103,7 +103,7 @@
       if (z.hp <= 0) return;
       z.hp -= n; z.hitT = 0.15;
       this.fx.push({ k: 'dmg', x: z.x, lane: z.lane, n: Math.round(n), t: 0.7, kind });
-      if (z.hp <= 0) { this.kills++; this.killsBy[z.type] = (this.killsBy[z.type] || 0) + 1; this.fx.push({ k: 'die', x: z.x, lane: z.lane, icon: TYPES[z.type].icon, t: 0.6 }); }
+      if (z.hp <= 0) { this.kills++; this.killsBy[z.type] = (this.killsBy[z.type] || 0) + 1; this.fx.push({ k: 'die', x: z.x, lane: z.lane, id: z.id, type: z.type, jitter: z.jitter, icon: TYPES[z.type].icon, t: 0.6 }); }
     }
 
     step(dt) {

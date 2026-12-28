@@ -745,6 +745,7 @@
         ['小豆', '妞妞', '阿宝'].forEach(n => G.recruit({ name: n, icon: '🧒', hp: 55, combat: 0 }));
         G.points(50, '守护孩子'); G.morale(12); } },
       { label: '给他们送一些物资', desc: '消耗 6 份食物', req: (s, G) => (G.foodTotal() < 6 ? '食物不够' : null), run: (s, G) => { G.useFood(6); G.points(15, '雪中送炭'); G.log('孩子们在窗口冲你们挥手。'); } },
+      { label: '先记下位置，离开', run: (s, G) => G.log('那盏灯在你身后亮了很久。', 'dim') },
     ] });
 
   add({ id: 'fans_find', phase: 'survival', days: [6, 20], weight: 3, icon: '📺', title: '粉丝',

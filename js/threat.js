@@ -39,7 +39,7 @@
     // ---------------- 晶核 ----------------
     coreCount(t) { const s = this.s; if (!s) return 0; return (t || 1) === 1 ? (s.cores || 0) : (s['cores' + t] || 0); },
     addCoreN(t, n) { const s = this.s; if ((t || 1) === 1) s.cores = (s.cores || 0) + n; else s['cores' + t] = (s['cores' + t] || 0) + n; },
-    coreText() { return [1, 2, 3, 4].filter(t => this.coreCount(t)).map(t => `${D.CORE_TIERS[t].icon}${this.coreCount(t)}`).join(' ') || '0'; },
+    coreText() { return [1, 2, 3, 4].filter(t => this.coreCount(t)).map(t => `${D.CORE_TIERS[t].icon} ${this.coreCount(t)}`).join(' ') || '0'; },
     coreAny() { return [1, 2, 3, 4].some(t => this.coreCount(t) > 0); },
     // 高阶拆成 3 颗低一阶的
     breakCore(t) {

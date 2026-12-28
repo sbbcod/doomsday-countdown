@@ -222,7 +222,7 @@
           const so = sites.map(k => {
             const v = SCAV[k]; const L = party.filter(x => x.trip === k).concat([m]); const pw = this.tripPower(L); const d = this.scavDanger(k); const st = this.siteStock(k);
             const risk = pw >= d * 1.2 ? 'Safe' : pw >= d ? 'Risky' : pw >= d * 0.7 ? 'Dangerous' : 'Deadly';
-            return { label: `${v.icon} ${v.name}${L.length > 1 ? ` (with ${names(L.slice(0, -1))})` : ''}`, desc: `Party strength ${pw} / Danger ${d} (${risk}) · supplies ${Math.round(st * 100)}% · ${v.desc}` };
+            return { pic: 'scav:' + k, label: `${v.icon} ${v.name}${L.length > 1 ? ` (with ${names(L.slice(0, -1))})` : ''}`, desc: `Party strength ${pw} / Danger ${d} (${risk}) · supplies ${Math.round(st * 100)}% · ${v.desc}` };
           });
           so.push({ label: 'Never mind', desc: '' });
           const j = await this.choose(`${m.name} · Where to go`, 'They leave tonight and come back the morning after next. They won\'t be home to defend for those two nights.\nPeople sent to the same place travel together: safer in numbers.', so, '🚶');
@@ -374,7 +374,7 @@
       const tiredF = ov ? 0.5 : 1;
       team.forEach(m => {
         if (m.away && !go[m.trip]) return;
-        if (worked.has(m)) m.tired = Math.min(100, (m.tired || 0) + D.JOBS[this.jobOf(m)].tired * tiredF);
+        if (worked.has(m)) m.tired = Math.max(0, Math.min(100, (m.tired || 0) + D.JOBS[this.jobOf(m)].tired * tiredF));
         else {
           m.tired = Math.max(0, (m.tired || 0) - (m.iso ? 20 : 30));
           if (!m.iso && !m.away && (this.jobOf(m) === 'rest' || m._down || hurtIdle.indexOf(m) >= 0)) m.hp = Math.min(m.hpMax, m.hp + 4);

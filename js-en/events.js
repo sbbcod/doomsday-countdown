@@ -745,6 +745,7 @@
         ['Xiao Dou', 'Niuniu', 'A-Bao'].forEach(n => G.recruit({ name: n, icon: '🧒', hp: 55, combat: 0 }));
         G.points(50, 'Protecting the children'); G.morale(12); } },
       { label: 'Send them some supplies', desc: 'Uses 6 food', req: (s, G) => (G.foodTotal() < 6 ? 'Not enough food' : null), run: (s, G) => { G.useFood(6); G.points(15, 'Help in a time of need'); G.log('The children wave to you from the window.'); } },
+      { label: 'Note the place and leave', run: (s, G) => G.log('The light stayed on behind you for a long time.', 'dim') },
     ] });
 
   add({ id: 'fans_find', phase: 'survival', days: [6, 20], weight: 3, icon: '📺', title: 'A fan',
